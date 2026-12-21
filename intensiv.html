@@ -1219,7 +1219,7 @@ function getPaymentMode(region){
   if(region === 'ua') return 'wayforpay';
   if(isRussia) return 'tribute_only';
   if(isKazakhstan) return 'stripe_paypal';
-  return 'paypal';
+  return 'stripe_paypal';
 }
 
 /* Base numeric prices (kept for reference / legacy calls) */
