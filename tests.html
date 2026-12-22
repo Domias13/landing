@@ -913,7 +913,7 @@ async function initLocale(){
   LOCALE.ua=(country==='UA')||(!country&&ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':'USD';
-  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe','rubles']:(LOCALE.country==='RU'||!LOCALE.country?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe','rubles']):(LOCALE.ukBrowser?['wayforpay']:['wayforpay','rubles'])));
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe','rubles']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe','rubles']):(LOCALE.ukBrowser?['wayforpay']:['wayforpay','rubles'])));
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
@@ -1168,7 +1168,7 @@ function renderDrawer(){
       <div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
     if(disc&&bundlePayLink()){
-      h+=`<a class="gold block" data-pay="wayforpay" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
+      h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
       <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
     }else if(disc){
       h+=`<p class="muted mt">Скидка набора применяется при заказе через Telegram: отправьте готовый текст заказа — Роман пришлёт ссылку на оплату набора и доступы ко всем материалам.</p>
