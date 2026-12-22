@@ -774,8 +774,8 @@ function paySystemOf(url){
   return 'other';
 }
 function payLabel(sys,tariff){
-  if(sys==='wayforpay')return L('Оплатить картой','Оплатити карткою')+' · '+fmtUAH(tariff.uah);
-  if(sys==='stripe')return L('Оплатить картой','Оплатити карткою')+' · '+fmtUSD(tariff.price);
+  if(sys==='wayforpay')return L('Оплатить картой','Оплатити карткою');
+  if(sys==='stripe')return L('Оплатить картой','Оплатити карткою');
   return 'Оплатить в рублях · СБП, МИР';
 }
 function payLinksHtml(tariff){
