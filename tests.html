@@ -1533,10 +1533,15 @@ function consultDetailsHtml(){
       <li>${esc(L('После созвона вы получаете PDF-документ с полным разбором вашей ситуации, рекомендациями и психологическими упражнениями или инструментами под вашу ситуацию. Объём около 15 страниц, документ остаётся у вас.','Після дзвінка ви отримуєте PDF-документ із повним розбором вашої ситуації, рекомендаціями та психологічними вправами чи інструментами під вашу ситуацію. Обсяг близько 15 сторінок, документ залишається у вас.'))}</li>
     </ul></section>`;
 }
+
 function payIconsHtml(){
-  const badge=(t)=>`<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(237,230,218,.22);border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#e8e0d2;background:rgba(237,230,218,.05)">${t}</span>`;
+  const box=(inner)=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:34px;border:1px solid rgba(237,230,218,.25);border-radius:7px;background:#f5f0e8;padding:3px 6px">${inner}</span>`;
+  const visa=`<svg viewBox="0 0 48 16" width="40" height="14"><text x="24" y="13" text-anchor="middle" font-family="Arial" font-weight="900" font-style="italic" font-size="14" fill="#1a1f71">VISA</text></svg>`;
+  const mc=`<svg viewBox="0 0 44 28" width="38" height="24"><circle cx="17" cy="14" r="10" fill="#eb001b"/><circle cx="27" cy="14" r="10" fill="#f79e1b" fill-opacity="0.85"/></svg>`;
+  const apple=`<svg viewBox="0 0 60 24" width="46" height="18"><text x="30" y="17" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13" fill="#111"> Pay</text></svg>`;
+  const gpay=`<svg viewBox="0 0 60 24" width="46" height="18"><text x="30" y="17" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13"><tspan fill="#4285f4">G</tspan><tspan fill="#5f6368"> Pay</tspan></text></svg>`;
   return `<div style="margin-top:14px;text-align:center">
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${badge('💳 Visa')}${badge('Mastercard')}${badge(' Apple Pay')}${badge('G Pay')}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${box(visa)}${box(mc)}${box(apple)}${box(gpay)}</div>
     <p class="muted" style="margin:10px 0 0;font-size:13px">🔒 ${esc(L('Все платежи шифруются по протоколу TLS и обрабатываются платёжной системой. Мы не храним данные вашей карты.','Усі платежі шифруються за протоколом TLS і обробляються платіжною системою. Ми не зберігаємо дані вашої картки.'))}</p>
   </div>`;
 }
