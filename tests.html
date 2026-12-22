@@ -1410,6 +1410,16 @@ function reviewCard(r,productTitle){
   return `<section class="rcard"><div class="stars">★★★★★</div><p>${esc(r[0])}</p>
     <p class="rsub" style="margin:10px 0 0">${esc(r[1])}${productTitle?' · '+esc(productTitle):''}</p></section>`;
 }
+
+function reviewShotsHtml(id){
+  if(id!=='intensive')return '';
+  const imgs=["https://i.ibb.co/4RXGBkDy/Screenshot-20260225-070317.png", "https://i.ibb.co/GvZY9PMP/Screenshot-20260225-073516.png", "https://i.ibb.co/S4q1LCTf/Screenshot-20260304-063607.png", "https://i.ibb.co/b5xSCPGY/Screenshot-20260307-080052.png", "https://i.ibb.co/bj4RzcGw/Screenshot-20260225-084353.png", "https://i.ibb.co/qYwk49gQ/Screenshot-20260304-063819.png", "https://i.ibb.co/twZX8kcs/Screenshot-20260304-063655.png"];
+  return `<section class="section"><div class="section-head"><p class="eyebrow">Отзывы</p>
+    <h2>Скриншоты отзывов участниц</h2></div>
+    <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory">
+    ${imgs.map(u=>`<img src="${u}" alt="Отзыв участницы интенсива" loading="lazy" style="width:260px;max-width:78vw;border-radius:18px;border:1px solid rgba(237,230,218,.18);scroll-snap-align:start">`).join('')}
+    </div></section>`;
+}
 function pageProduct(id){
   const p=PRODUCTS[id];if(!p){pageMaterials();return}
   const s=SHOWCASE[id];
@@ -1484,6 +1494,7 @@ function pageProduct(id){
     <div class="grid c2">${p.reviews.slice(1).map(r=>reviewCard(r)).join('')}
     ${authorCard()}</div>
   </section>
+  ${reviewShotsHtml(id)}
   <section class="section" id="tariffs-block"><div class="section-head"><p class="eyebrow">Доступ</p><h2>Выберите вариант</h2>
     <p class="lead">${paymentText()} Доступ — сразу после оплаты.</p></div>
     <div class="grid ${p.tariffs.length>2?'c4':'c2'}" style="${p.tariffs.length===3?'grid-template-columns:repeat(3,1fr)':''}" id="tariffgrid">
