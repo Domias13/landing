@@ -774,8 +774,8 @@ function paySystemOf(url){
   return 'other';
 }
 function payLabel(sys,tariff){
-  if(sys==='wayforpay')return L('Оплатить картой в гривне','Оплатити карткою у гривні');
-  if(sys==='stripe')return L('Оплатить картой в долларах','Оплатити карткою у доларах');
+  if(sys==='wayforpay')return L('Оплатить','Оплатити');
+  if(sys==='stripe')return L('Оплатить','Оплатити');
   return 'Оплатить в рублях · СБП, МИР';
 }
 function payLinksHtml(tariff){
