@@ -1510,7 +1510,7 @@ function pageProduct(id){
   ${id==='intensive'?`<section class="section"><div class="section-head"><p class="eyebrow">Видеоотзывы</p>
     <h2>Видеоотзывы участниц</h2></div>
     <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory">
-    ${[1,2,3,4].map(n=>`<video controls preload="metadata" playsinline src="src/video${n}.mp4" style="width:280px;max-width:80vw;border-radius:18px;border:1px solid rgba(237,230,218,.18);scroll-snap-align:start;background:#000"></video>`).join('')}
+    ${[2,3].map(n=>`<video controls preload="metadata" playsinline src="src/video${n}.mp4" style="width:280px;max-width:80vw;border-radius:18px;border:1px solid rgba(237,230,218,.18);scroll-snap-align:start;background:#000"></video>`).join('')}
     </div></section>`:''}
       <h2 style="margin-top:28px">Что внутри</h2>
       <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
@@ -1616,12 +1616,13 @@ function pageConsult(){
     <div>
       <section class="rcard"><div class="authorline"><img class="author-avatar" src="img/d76e0731547b.jpg" alt="Роман Вельд">
         <div><h3 style="margin:0;font-family:var(--serif);font-size:23px">Роман Вельд</h3><p class="rsub" style="margin:2px 0 0">Психология отношений · @back4heart</p></div></div>
-        <p class="small mt">Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Личные разборы беру ограниченно, чтобы уделить внимание каждому кейсу.</p>
+        <p class="small mt">Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Беру не больше 30 личных разборов в месяц, чтобы уделить внимание каждому кейсу.</p>
         <a class="gold block" href="https://t.me/back4heart" target="_blank" rel="noopener" style="margin-bottom:0">Написать Роману в Telegram</a>
         <p class="muted center" style="margin:12px 0 0">Расскажите в двух-трёх предложениях, что происходит, — Роман ответит, подойдёт ли консультация и как проходит встреча.</p>
       </section>
     </div>
   </div></section>
+  <section class="section">${consultDetailsHtml()}</section>
   <section class="section"><div class="section-head"><p class="eyebrow">Что вы получите</p>
     <h2>Разбор вашей ситуации — по фактам</h2></div>
     <div class="grid c4">
@@ -1641,8 +1642,8 @@ function pageConsult(){
         <a class="outline" href="#/product/translator">Подробнее о гайде</a></section>
       <section class="rcard"><p class="badge">Интенсив + разбор</p><h3 style="font-family:var(--serif);font-size:23px">Аудиоинтенсив + личный разбор</h3>
         <p class="small">7 дней аудиоинтенсива после расставания и личный разбор вашего кейса: где вы сейчас и какой шаг будет следующим.</p>
-        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.intensive.tariffs[2]))}</span>${oldHtml(PRODUCTS.intensive.tariffs[2],'font-size:17px')}</p>
-        <div class="paylinks">${payLinksHtml(PRODUCTS.intensive.tariffs[2])}</div>
+        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.intensive.tariffs[1]))}</span>${oldHtml(PRODUCTS.intensive.tariffs[1],'font-size:17px')}</p>
+        <div class="paylinks">${payLinksHtml(PRODUCTS.intensive.tariffs[1])}</div>
         <a class="outline" href="#/product/intensive">Подробнее об интенсиве</a></section>
     </div>
   </section>
