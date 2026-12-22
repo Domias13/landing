@@ -408,6 +408,15 @@ body.locale-ready #locale-loader{display:none}
 @keyframes marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:640px){.marquee-track img{width:150px}}
 </style>
+
+<style>
+.bundle-row{margin:0 -10px;padding:4px 10px 14px}
+.bundle-card{flex-basis:300px;border-radius:22px}
+.bundle-card .bh{width:100%;aspect-ratio:4/5;background-size:cover;background-position:center}
+.bundle-card .outline,.bundle-card .add{width:calc(100% - 32px);margin:8px 16px 0;box-sizing:border-box}
+.bundle-card .add{margin-bottom:16px}
+@media(max-width:640px){.bundle-card{flex-basis:82vw}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1277,6 +1286,26 @@ function productCard(id){
     <button class="add" data-add="${id}">Добавить в набор</button>
   </div></article>`;
 }
+
+function bundleHeaderHtml(){
+  const n=bundle.size;
+  const sum=[...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0);
+  const total=sum*(1-discount(n));
+  const next=n<2?'Ещё 1 материал — и скидка 10%':n===2?'Ещё 1 материал — и скидка 15%':n===3?'Ещё 1 материал — и скидка 25%':'Максимальная скидка 25% уже ваша';
+  return `<div style="text-align:center">
+    <p style="display:inline-block;background:rgba(224,182,124,.18);color:var(--gold);border-radius:999px;padding:7px 18px;font-weight:700;margin:0 0 14px">Выгоднее вместе</p>
+    <h2 style="text-align:center;margin:0 0 12px">Собери свой набор<br>со скидкой до 25%</h2>
+    <p class="lead" style="text-align:center">Материалы дополняют друг друга. Листай, читай, о чём каждый, и добавляй те, что откликаются.</p>
+    <p class="bundle-timer" style="color:var(--muted);margin:16px 0 2px"></p>
+    <p style="font-size:38px;font-weight:800;letter-spacing:.04em;margin:0" class="bundle-clock"></p>
+    <p class="muted" style="margin:8px 0 18px">2 — 10% · 3 — 15% · 4 — 25%</p>
+    <div style="background:rgba(237,230,218,.06);border:1px solid rgba(224,182,124,.25);border-radius:24px;padding:20px;margin:0 auto 20px;max-width:520px">
+      <p style="margin:0">В наборе: ${n} ${n===1?'материал':n>1&&n<5?'материала':'материалов'}</p>
+      <p style="font-size:36px;font-weight:800;margin:6px 0">${fmtMoney(total)}</p>
+      <p style="color:var(--gold);margin:0">${next}</p>
+    </div></div>`;
+}
+setInterval(()=>{document.querySelectorAll('.bundle-clock').forEach(el=>{el.textContent=bundleDiscountActive()?('00:'+fmtCountdown(bundleTimeLeft())):'00:00:00'})},1000);
 function bundleRow(excludeTitle){
   return `<div class="bundle-row">${ORDER.map(id=>{const p=PRODUCTS[id];return `<div class="bundle-card" data-bundle-card="${id}">
     <div class="bh" style="background-image:url('${p.img}')"></div>
@@ -1370,8 +1399,7 @@ function pageMaterials(){
   app.innerHTML=`
   ${heroHtml('Материалы back4heart','Гайды и интенсив, которые можно открыть с телефона сразу после оплаты. Соберите набор — скидка до 25%.','Каталог · 4 материала','img/4ade9ab6986b.jpg',true)}
   <section class="section" style="margin-top:34px"><div class="grid c4">${ORDER.map(productCard).join('')}</div></section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
-    <h2>Соберите свой набор</h2><p class="lead">2 материала — скидка 10% · 3 — 15% · все 4 — 25%. Скидка применяется при заказе набора через Telegram.</p></div>
+  <section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
     <div class="center"><button class="gold" id="openbundle">Открыть мой набор</button></div>
@@ -1571,9 +1599,7 @@ function pageProduct(id){
     ${trustHtml(id)}
     <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)} Вопросы по оплате или доступу — <a href="https://t.me/back4heart" target="_blank" rel="noopener">Telegram</a> или <a href="mailto:info@back4heart.site">info@back4heart.site</a>.</span></div>
   </section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
-    <h2 style="text-align:center">Собери свой набор со скидкой до 25%</h2>
-    <p class="lead">Материал под ваш результат уже в наборе. Добавьте ещё: 2 материала — скидка 10%, 3 — 15%, все 4 — 25%.</p></div>
+  <section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
     <div class="center"><button class="gold" id="openbundle">Открыть мой набор и оформить</button></div>
@@ -1870,9 +1896,7 @@ function offerScreen(){
   <section class="section"><div class="section-head"><p class="eyebrow">Как устроена работа</p><h2>Четыре шага</h2></div>
     <div class="grid c4">${p.steps.map((s,i)=>`<section class="rcard"><div class="stepnum">${i+1}</div><h3>${esc(s[0])}</h3><p class="small">${esc(s[1])}</p></section>`).join('')}</div>
   </section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
-    <h2 style="text-align:center">Собери свой набор со скидкой до 25%</h2>
-    <p class="lead">Материал под ваш результат уже в наборе. Добавьте ещё: 2 материала — скидка 10%, 3 — 15%, все 4 — 25%.</p></div>
+  <section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
     <div class="center"><button class="gold" id="openbundle">Открыть мой набор и оформить</button></div>
