@@ -379,7 +379,7 @@ body.locale-ready #locale-loader{display:none}
 .nav nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .nav nav::-webkit-scrollbar{display:none}
 .nav nav a{white-space:nowrap}
-#float-write{bottom:150px !important}
+#float-write{bottom:84px !important}
 </style>
 </head>
 <body>
@@ -1436,7 +1436,7 @@ function pageProduct(id){
   const p=PRODUCTS[id];if(!p){pageMaterials();return}
   const s=SHOWCASE[id];
   document.body.classList.add('has-buybar');
-  if(!document.getElementById('float-write')){const fw=document.createElement('a');fw.id='float-write';fw.href='https://t.me/back4heart';fw.target='_blank';fw.rel='noopener';fw.textContent='✍ Написать Роману';fw.style.cssText='position:fixed;right:16px;bottom:86px;z-index:900;background:#211c17;color:#e8c48f;border:1px solid rgba(224,182,124,.5);border-radius:999px;padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';document.body.appendChild(fw)}
+  if(!document.getElementById('float-write')){const fw=document.createElement('a');fw.id='float-write';fw.href='https://t.me/back4heart';fw.target='_blank';fw.rel='noopener';fw.textContent='✍ Написать Роману';fw.style.cssText='position:fixed;right:16px;bottom:84px;z-index:900;background:#211c17;color:#e8c48f;border:1px solid rgba(224,182,124,.5);border-radius:999px;padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';document.body.appendChild(fw)}
   app.innerHTML=`
   <button class="back" id="backbtn">← Все материалы</button>
   ${heroHtml(p.title,p.tagline,p.badge+' · Роман Вельд',p.img)}
