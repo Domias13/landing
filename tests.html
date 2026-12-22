@@ -1514,6 +1514,314 @@ function pageProduct(id){
     </div></section>`:''}
       <h2 style="margin-top:28px">Что внутри</h2>
       <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <a class="${p.free?'gold block':'outline'}" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${p.free?esc(p.free.label):esc(L('Сначала бесплатный фрагмент в Telegram','Спочатку безкоштовний фрагмент у Telegram'))}</a>
+    </div>
+    <div>
+      <section class="rcard"><p class="badge">✓ Уже в вашем наборе</p>
+        <h3 style="font-family:var(--serif);font-size:24px;margin-top:8px">${esc(p.title)}</h3>
+        <p class="rsub">${esc(p.format)}</p>
+        <span class="price">${fmtMoney(priceOf(p))}</span>${oldHtml(p)}
+        ${anchorHtml(id,p)}${trustHtml(id)}
+        <div class="paylinks" style="margin-top:16px">${payLinksHtml(p.tariffs[0])}</div>
+        
+      </section>
+      ${saveResultHtml()}
+      <div class="mt">${authorCard()}</div>
+    </div>
+  </div></section>
+  <section class="section"><div class="section-head"><p class="eyebrow">Как устроена работа</p><h2>Четыре шага</h2></div>
+    <div class="grid c4">${p.steps.map((s,i)=>`<section class="rcard"><div class="stepnum">${i+1}</div><h3>${esc(s[0])}</h3><p class="small">${esc(s[1])}</p></section>`).join('')}</div>
+  </section>
+  <section class="section" id="tariffs-block"><div class="section-head"><p class="eyebrow">Доступ</p><h2>Выберите вариант</h2>
+    <p class="lead">${paymentText()} Доступ — сразу после оплаты.</p></div>
+    <div class="grid ${p.tariffs.length>2?'c4':'c2'}" style="${p.tariffs.length===3?'grid-template-columns:repeat(3,1fr)':''}" id="tariffgrid">
+    ${p.tariffs.map(tr=>`<section class="rcard"><h3>${esc(tr.name)}</h3><p class="small">${esc(tr.note)}</p>
+      <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(tr))}</span>${oldHtml(tr,'font-size:17px')}</p>
+      <div class="paylinks">${payLinksHtml(tr)}</div>
+    </section>`).join('')}</div>
+    ${trustHtml(id)}
+    <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)} Вопросы по оплате или доступу — <a href="https://t.me/back4heart" target="_blank" rel="noopener">Telegram</a> или <a href="mailto:info@back4heart.site">info@back4heart.site</a>.</span></div>
+  </section>
+  <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
+    <h2>Соберите свой набор со скидкой до 25%</h2>
+    <p class="lead">Материал под ваш результат уже в наборе. Добавьте ещё: 2 материала — скидка 10%, 3 — 15%, все 4 — 25%.</p></div>
+    ${bundleRow()}
+    <p class="center mt" id="bundle-state"></p>
+    <div class="center"><button class="gold" id="openbundle">Открыть мой набор и оформить</button></div>
+  </section>
+  <section class="section"><div class="grid c2">${consultCard()}
+    <section class="rcard"><p class="rsub"><span class="dot"></span>Продолжить</p>
+    <h3 style="font-family:var(--serif);font-size:24px;font-weight:600">Другие тесты</h3>
+    <p class="small">Посмотрите на ситуацию с другой стороны: ещё 14 тестов о расставании, его поведении, границах и новых отношениях.</p>
+    <a class="outline" href="#/tests">Все тесты</a>
+    <a class="outline" href="#/materials">Все материалы</a></section>
+  </div></section>`;
+  app.querySelector('#openbundle').onclick=openDrawer;
+  bindAdd();bindSaveResult();window.scrollTo(0,0);
+}
+
+
+function consultDetailsHtml(){
+  return `<section class="rcard" style="margin:22px 0"><div class="authorline">
+    <img src="img/d76e0731547b.jpg" alt="Роман Вельд" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)">
+    <div><h3 style="margin:0;font-family:var(--serif);font-size:24px">${esc(L('Как проходит личный разбор','Як проходить особистий розбір'))}</h3>
+    <p class="rsub" style="margin:2px 0 0">${esc(L('Аудиосозвон · 60 минут · конфиденциально · не больше 30 разборов в месяц','Аудіодзвінок · 60 хвилин · конфіденційно'))}</p></div></div>
+    <ul class="ticks mt">
+      <li>${esc(L('Созвон по аудио, без камеры: так легче свободно говорить и не стесняться. Из личной практики Романа, именно аудиоформат позволяет женщине спокойно рассказать всё как есть.','Дзвінок по аудіо, без камери: так легше вільно говорити й не соромитися.'))}</li>
+      <li>${esc(L('60 минут разбираем вашу ситуацию по фактам: что он говорит, что делает и что повторялось.','60 хвилин розбираємо вашу ситуацію за фактами.'))}</li>
+      <li>${esc(L('После созвона вы получаете PDF-документ с полным разбором вашей ситуации, рекомендациями и психологическими упражнениями или инструментами под вашу ситуацию. Объём около 15 страниц, документ остаётся у вас.','Після дзвінка ви отримуєте PDF-документ із повним розбором вашої ситуації, близько 15 сторінок.'))}</li>
+    </ul></section>`;
+}
+function payIconsHtml(){
+  const box=(inner)=>`<span style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:34px;border:1px solid rgba(237,230,218,.25);border-radius:7px;background:#f5f0e8;padding:3px 6px">${inner}</span>`;
+  const visa=`<svg viewBox="0 0 48 16" width="40" height="14"><text x="24" y="13" text-anchor="middle" font-family="Arial" font-weight="900" font-style="italic" font-size="14" fill="#1a1f71">VISA</text></svg>`;
+  const mc=`<svg viewBox="0 0 44 28" width="38" height="24"><circle cx="17" cy="14" r="10" fill="#eb001b"/><circle cx="27" cy="14" r="10" fill="#f79e1b" fill-opacity="0.85"/></svg>`;
+  const apple=`<svg viewBox="0 0 60 24" width="46" height="18"><text x="30" y="17" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13" fill="#111"> Pay</text></svg>`;
+  const gpay=`<svg viewBox="0 0 60 24" width="46" height="18"><text x="30" y="17" text-anchor="middle" font-family="Arial" font-weight="700" font-size="13"><tspan fill="#4285f4">G</tspan><tspan fill="#5f6368"> Pay</tspan></text></svg>`;
+  return `<div style="margin-top:14px;text-align:center"><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${box(visa)}${box(mc)}${box(apple)}${box(gpay)}</div>
+  <p class="muted" style="margin:10px 0 0;font-size:13px">🔒 ${esc(L('Все платежи шифруются по протоколу TLS и обрабатываются платёжной системой. Мы не храним данные вашей карты.','Усі платежі шифруються за протоколом TLS. Ми не зберігаємо дані вашої картки.'))}</p></div>`;
+}
+function pageAbout(){
+  app.innerHTML=`
+  ${heroHtml('Обо мне','Роман Вельд. Психология отношений для женщин, которые переживают расставание, развод или запутались в поведении мужчины.','Автор back4heart','img/d76e0731547b.jpg')}
+  <section class="section" style="margin-top:30px"><div class="grid c2">
+    <div><h2>Кто я и чем помогаю</h2>
+      <p class="lead">Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Автор тестов и материалов back4heart.</p>
+      <p class="quote">«Я не продаю надежду. Я продаю структуру. Когда вы посреди чего-то трудного, вам нужна не мотивационная речь — вам нужна карта».</p>
+      <ul class="ticks mt"><li>Тесты, которые показывают ваш сценарий</li><li>Гайды и аудиоинтенсив с конкретными шагами</li><li>Личные разборы по аудио с PDF после встречи</li></ul>
+    </div>
+    <div>${authorCard()}
+      <section class="rcard mt"><h3 style="font-family:var(--serif);font-size:23px;margin-top:0">С чего начать</h3>
+      <p class="small">Пройдите тест под вашу ситуацию или напишите мне в Telegram.</p>
+      <a class="gold block" href="#/tests">Пройти тест</a>
+      <a class="outline" href="https://t.me/back4heart" target="_blank" rel="noopener">Написать Роману в Telegram</a></section>
+    </div></div></section>
+  <section class="section">${consultDetailsHtml()}</section>`;
+  window.scrollTo(0,0);
+}
+function pageConsult(){
+  app.innerHTML=`
+  ${heroHtml('Личная консультация','Разобрать вашу конкретную ситуацию с Романом: что происходит, что показывают факты и какой шаг будет бережным для вас.','Индивидуальная работа · онлайн','img/d76e0731547b.jpg')}
+  <section class="section" style="margin-top:30px"><div class="grid c2">
+    <div>
+      <h2>Когда консультация уместнее гайда</h2>
+      <ul class="ticks">
+        <li>Ситуация сложная: развод, дети, общие обязательства, долгая история</li>
+        <li>Вы прошли тесты и материалы, но не видите свой следующий шаг</li>
+        <li>Он вернулся или написал — и нужно спокойно решить, как отвечать</li>
+        <li>Вы хотите взгляд со стороны, а не ещё один общий совет</li>
+      </ul>
+      <p class="lead mt">На консультации мы опираемся на факты вашей истории: что он говорит, что делает и что повторялось. Без обещаний «он точно вернётся» и без обвинений в ваш адрес.</p>
+    </div>
+    <div>
+      <section class="rcard"><div class="authorline"><img class="author-avatar" src="img/d76e0731547b.jpg" alt="Роман Вельд">
+        <div><h3 style="margin:0;font-family:var(--serif);font-size:23px">Роман Вельд</h3><p class="rsub" style="margin:2px 0 0">Психология отношений · @back4heart</p></div></div>
+        <p class="small mt">Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Личные разборы беру ограниченно, чтобы уделить внимание каждому кейсу.</p>
+        <a class="gold block" href="https://t.me/back4heart" target="_blank" rel="noopener" style="margin-bottom:0">Написать Роману в Telegram</a>
+        <p class="muted center" style="margin:12px 0 0">Расскажите в двух-трёх предложениях, что происходит, — Роман ответит, подойдёт ли консультация и как проходит встреча.</p>
+      </section>
+    </div>
+  </div></section>
+  <section class="section"><div class="section-head"><p class="eyebrow">Что вы получите</p>
+    <h2>Разбор вашей ситуации — по фактам</h2></div>
+    <div class="grid c4">
+      <section class="rcard"><div class="stepnum">1</div><h3>Картину по фактам</h3><p class="small">Что он говорит, что делает и что повторялось — без гаданий и обвинений в ваш адрес.</p></section>
+      <section class="rcard"><div class="stepnum">2</div><h3>Взгляд со стороны</h3><p class="small">Спокойный разбор именно вашей истории, а не общий совет из интернета.</p></section>
+      <section class="rcard"><div class="stepnum">3</div><h3>Фокус и следующий шаг</h3><p class="small">Что делать дальше и как отвечать, если он вернулся или написал.</p></section>
+      <section class="rcard"><div class="stepnum">4</div><h3>Честную рекомендацию</h3><p class="small">Если вашей задаче лучше подойдёт гайд или тест, Роман скажет об этом прямо.</p></section>
+    </div>
+  </section>
+  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Консультация вместе с материалом</h2>
+    <p class="lead">Так вы сначала получаете структуру из материала, а на встрече разбираем именно вашу ситуацию.</p></div>
+    <div class="grid c2">
+      <section class="rcard"><p class="badge">Гайд + консультация</p><h3 style="font-family:var(--serif);font-size:23px">«Перевод с мужского» + личный разбор</h3>
+        <p class="small">92 страницы гайда о его словах, молчании и возвращениях — и личная консультация, где разбираем ваши вопросы и фокус дальнейших действий.</p>
+        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.translator.tariffs[1]))}</span></p>
+        <div class="paylinks">${payLinksHtml(PRODUCTS.translator.tariffs[1])}</div>
+        <a class="outline" href="#/product/translator">Подробнее о гайде</a></section>
+      <section class="rcard"><p class="badge">Интенсив + разбор</p><h3 style="font-family:var(--serif);font-size:23px">Аудиоинтенсив + личный разбор</h3>
+        <p class="small">7 дней аудиоинтенсива после расставания и личный разбор вашего кейса: где вы сейчас и какой шаг будет следующим.</p>
+        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.intensive.tariffs[2]))}</span>${oldHtml(PRODUCTS.intensive.tariffs[2],'font-size:17px')}</p>
+        <div class="paylinks">${payLinksHtml(PRODUCTS.intensive.tariffs[2])}</div>
+        <a class="outline" href="#/product/intensive">Подробнее об интенсиве</a></section>
+    </div>
+  </section>
+  <section class="section"><div class="section-head"><p class="eyebrow">Частые вопросы</p><h2>Перед встречей</h2></div>
+    ${faqHtml([
+      ['Как проходит консультация?','Онлайн, в удобном для вас формате. После оплаты или сообщения в Telegram Роман согласует с вами время и попросит коротко описать ситуацию, чтобы встреча была предметной.'],
+      ['Что, если я ещё не уверена, нужна ли консультация?','Напишите в Telegram и опишите ситуацию в двух-трёх предложениях. Если вашей задаче лучше подойдёт гайд или тест, Роман честно скажет об этом.'],
+      ['Это психотерапия?','Нет. Консультация — это разбор ситуации и стратегии действий, а не терапия и не кризисная помощь. Если в отношениях есть угрозы или насилие, приоритет — безопасность и помощь специалистов.'],
+      ['Можно ли сначала пройти тест?','Конечно. Тест покажет ваш главный сценарий за две минуты, и на консультацию вы придёте уже с более ясным запросом.']
+    ])}
+    <div class="center mt"><a class="gold" href="#/tests">Сначала пройти тест</a></div>
+  </section>`;
+  window.scrollTo(0,0);
+}
+/* ---------- test flow ---------- */
+function go(cb){app.classList.add('leaving');setTimeout(()=>{app.classList.remove('leaving');cb()},180)}
+function testHero(){const m=meta(current.id);return heroHtml(m[0],m[1],'Тест Романа Вельда · 2 минуты',TEST_IMG[current.id]||'img/4ade9ab6986b.jpg',true)}
+function startTest(id){
+  if(!P.data[id]){pageTests();return}
+  current={id,t:P.data[id]};step=0;answers=[];scores={};resultState=null;
+  track('test_start',{test:id,test_title:testTitle(id)});
+  question();
+}
+function question(){
+  const t=current.t,total=t.questions.length;
+  const q=t.questions[step];
+  app.innerHTML=`<div class="narrow">${testHero()}
+  <div class="qwrap" id="qwrap">
+    <div class="progress"><i style="width:${Math.round(step/total*100)}%"></i></div>
+    <p class="question">${esc(q.q)}</p>
+    ${q.a.map((a,i)=>`<button class="answer" data-a="${i}">${esc(a[0])}</button>`).join('')}
+    <p class="muted center" style="margin-top:8px">Вопрос ${step+1} из ${total}</p>
+  </div></div>`;
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    if(b.classList.contains('selected'))return;
+    b.classList.add('selected');
+    app.querySelectorAll('[data-a]').forEach(x=>{if(x!==b)x.classList.add('dim')});
+    setTimeout(()=>go(()=>answer(+b.dataset.a)),240);
+  });
+  requestAnimationFrame(()=>{const qEl=document.getElementById('qwrap');if(qEl)qEl.scrollIntoView({block:'center',behavior:'smooth'})});
+}
+function winningCodes(){const top=Math.max(...Object.values(scores));return Object.keys(scores).filter(k=>scores[k]===top)}
+function answer(i){
+  const t=current.t,code=t.questions[step].a[i][1];
+  answers.push(code);if(code)scores[code]=(scores[code]||0)+1;step++;
+  const total=t.questions.length;
+  if(step===4){interim();return}
+  if(step===total){
+    let codes=winningCodes();
+    if(['redflagsDating','kontrol'].includes(current.id)&&(scores.G||0)>=2)codes=['G'];
+    checking(()=>resultScreen1(codes));return;
+  }
+  question();
+}
+function interim(){
+  const t=current.t,codes=winningCodes();
+  let label='один сценарий';
+  if(codes.length===1){const v=t.insight&&t.insight[codes[0]];label=(v&&v[0])||(t.result[codes[0]]&&t.result[codes[0]].title)||label}
+  const left=t.questions.length-step;
+  app.innerHTML=`<div class="narrow"><section class="bigcard">
+  <div class="authorline" style="margin-bottom:20px"><img class="author-avatar" src="img/d76e0731547b.jpg" alt="Роман Вельд"><span class="author-name">Роман Вельд</span></div>
+  <h2>${codes.length===1?'Вы уже на полпути':'Пока нет явного лидера'}</h2>
+  <p>${codes.length===1?'По первым ответам предварительно лидирует: '+esc(label)+'. Это ещё не вывод, а направление, которое стоит проверить оставшимися вопросами.':'В первых ответах несколько сценариев набрали одинаковое число совпадений. Остальные вопросы помогут уточнить картину.'}</p>
+  <p>Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. Осталось ещё ${left} ${left===1?'вопрос':left<5?'вопроса':'вопросов'}.</p>
+  <button class="gold block" id="next">Продолжить</button></section></div>`;
+  app.querySelector('#next').onclick=()=>go(question);
+  window.scrollTo(0,0);
+}
+function checking(cb){
+  app.innerHTML=`<div class="narrow"><section class="bigcard"><h2>Анализируем ваши ответы…</h2>
+  <div class="checkline" id="c1"><span class="check">✓</span>Сопоставляем выбранные варианты</div>
+  <div class="checkline" id="c2"><span class="check">✓</span>Определяем главный сценарий</div>
+  <div class="checkline" id="c3"><span class="check">✓</span>Готовим ваш результат</div></section></div>`;
+  window.scrollTo(0,0);
+  ['c1','c2','c3'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('on')},350*(i+1)));
+  setTimeout(()=>go(cb),1700);
+}
+function quizResult(results,codes){
+  if(codes.length===1)return results[codes[0]];
+  const rs=codes.map(k=>results[k]);const cards=rs.flatMap(x=>x.cards||[]);
+  cards.push(['Как читать результат','В ответах поровну проявились несколько сценариев. Это смешанный результат, а не диагноз; полезно учитывать обе стороны ситуации.']);
+  return {title:'В ответах проявились несколько сценариев',sub:rs.map(x=>x.title).join(' · '),cards,now:[...new Set(rs.flatMap(x=>x.now||[]))]};
+}
+function routeProductId(codes){
+  if(['redflagsDating','kontrol'].includes(current.id)&&codes.includes('G'))return null;
+  const map=P.outcomeProductMap[current.id]||{};
+  const values=codes.map(k=>Object.prototype.hasOwnProperty.call(map,k)?map[k]:(P.productMap[current.id]||null));
+  const available=[...new Set(values.filter(Boolean))];
+  if(!available.length)return null;
+  return available.length===1?available[0]:(P.productMap[current.id]||null);
+}
+function reasonFor(pid,codes){
+  const r=P.recommendationReasons[current.id]||{};
+  const texts=codes.map(k=>r[k]&&r[k][pid]).filter(Boolean);
+  return texts.length?[...new Set(texts)].join(' '):((r.default&&r.default[pid])||'');
+}
+function resultScreen1(codes){
+  const t=current.t,r0=quizResult(t.result,codes);
+  const r={title:r0.title,sub:r0.sub||'',cards:(r0.cards||[]).slice(0,4),now:r0.now||[],later:r0.later||t.later||[]};
+  resultState={codes,r,pid:routeProductId(codes)};
+  track('test_result',{test:current.id,test_title:testTitle(current.id),result_title:r.title,result_codes:codes.join(','),product:resultState.pid||'consultation'});
+  app.innerHTML=`<div class="narrow">${testHero()}
+  <p class="eyebrow">Ваш результат</p><h2 style="font-size:clamp(28px,5vw,36px)">${esc(r.title)}</h2>
+  ${r.sub?`<p class="lead">${esc(r.sub)}</p>`:''}
+  ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
+  <button class="gold block" id="next">Что с этим делать</button>
+  ${saveResultHtml()}</div>`;
+  bindSaveResult();
+  app.querySelector('#next').onclick=()=>go(resultScreen2);
+  window.scrollTo(0,0);
+}
+function resultScreen2(){
+  const r=resultState.r;
+  const now=r.now.length?r.now:['Понаблюдайте за конкретными ситуациями: что произошло, что вы почувствовали и чего хотели.'];
+  const later=r.later.length?r.later:['Выберите один небольшой шаг, который поможет проверить свои потребности и границы.'];
+  app.innerHTML=`<div class="narrow">${testHero()}
+  <div class="imgcard"><img src="${TEST_IMG[current.id]||'img/4ade9ab6986b.jpg'}" alt=""></div>
+  <h2>Что можно изменить</h2>
+  <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Сейчас</p>${now.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
+  <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Что попробовать дальше</p>${later.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
+  ${isSafetyResult(resultState.codes)?'':ifNothingHtml(r)}
+  <button class="gold block" id="next">Как восстановиться</button>
+  ${saveResultHtml()}</div>`;
+  bindSaveResult();
+  app.querySelector('#next').onclick=()=>go(offerScreen);
+  window.scrollTo(0,0);
+}
+function isSafetyResult(codes){
+  return ['redflagsDating','kontrol'].includes(current.id)&&(codes||[]).includes('G');
+}
+function offerScreen(){
+  const codes=resultState.codes,pid=routeProductId(codes);
+  if(isSafetyResult(codes)){
+    // Threat/control result: the consultation first, then the product
+    // cards with prices below.
+    app.innerHTML=`<div class="narrow">${testHero()}
+    <p class="eyebrow">${esc(L('Ваш сценарий: «'+scenarioName(resultState.r)+'»','Ваш сценарій: «'+scenarioName(resultState.r)+'»'))}</p>
+    <h2>${esc(L('Разобрать вашу ситуацию лично','Розібрати вашу ситуацію особисто'))}</h2>
+    <section class="rcard" style="margin-bottom:13px"><p>${esc(P.consultation.text)}</p></section>
+    <a class="gold block" href="#/consult">${esc(L('Подробнее о консультации','Докладніше про консультацію'))}</a>
+    <a class="outline" data-tg="consult_offer" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману в Telegram','Написати Роману в Telegram'))}</a>
+    <section class="section" style="margin-top:36px"><h2 style="font-size:26px">${esc(L('Материалы, которые могут помочь','Матеріали, які можуть допомогти'))}</h2>
+    <div class="grid c2" style="grid-template-columns:1fr">${ORDER.map(productCard).join('')}</div></section>
+    <button class="back" id="alltests">${esc(L('← Все тесты','← Усі тести'))}</button></div>`;
+    app.querySelector('#alltests').onclick=()=>{location.hash='#/tests'};
+    bindAdd();window.scrollTo(0,0);return;
+  }
+  if(!pid){
+    app.innerHTML=`<div class="narrow">${testHero()}
+    <p class="eyebrow">${esc(L('Ваш сценарий: «'+scenarioName(resultState.r)+'»','Ваш сценарій: «'+scenarioName(resultState.r)+'»'))}</p>
+    <h2>Разобрать вашу ситуацию лично</h2>
+    ${ifNothingHtml(resultState.r)}
+    <section class="rcard" style="margin-bottom:13px"><p>${esc(P.consultation.text)}</p></section>
+    <a class="gold block" href="#/consult">Подробнее о консультации</a>
+    <a class="outline" data-tg="consult_offer" href="https://t.me/back4heart" target="_blank" rel="noopener">Написать Роману в Telegram</a>
+    ${saveResultHtml()}
+    <section class="section" style="margin-top:36px"><h2 style="font-size:26px">Материалы, которые могут помочь</h2>
+    <div class="grid c2" style="grid-template-columns:1fr">${ORDER.map(productCard).join('')}</div></section>
+    <button class="back" id="alltests">← Все тесты</button></div>`;
+    app.querySelector('#alltests').onclick=()=>{location.hash='#/tests'};
+    bindAdd();bindSaveResult();window.scrollTo(0,0);return;
+  }
+  const p=PRODUCTS[pid],reason=reasonFor(pid,codes);
+  if(!bundle.has(pid))toggleBundle(pid,true);
+  const scenario=scenarioName(resultState.r);
+  app.innerHTML=`
+  ${heroHtml(L('Ваш сценарий: «'+scenario+'»','Ваш сценарій: «'+scenario+'»'),p.title+' — '+L('ответ именно на этот результат. ','відповідь саме на цей результат. ')+p.format,'Материал под ваш результат · Роман Вельд',p.img)}
+  <section class="section" style="margin-top:30px">
+    <div class="section-head"><p class="eyebrow">${esc(L('Ваш результат','Ваш результат'))}</p>
+    <h2>${esc(resultState.r.title)}</h2>
+    <p class="lead">${esc(L('Поэтому ниже — не «ещё один гайд», а материал под именно этот сценарий: '+p.title+'.','Тому нижче — не «ще один гайд», а матеріал саме під цей сценарій: '+p.title+'.'))}</p></div>
+    ${ifNothingHtml(resultState.r)}
+  </section>
+  <section class="section" style="margin-top:30px"><div class="grid c2">
+    <div>
+      <p class="lead">${esc(p.desc)}</p>
+      ${reason?`<section class="rcard mt"><p class="rsub"><span class="dot"></span>Почему именно этот материал</p><p>${esc(reason)}</p></section>`:''}
+      <h2 style="margin-top:28px">Что внутри</h2>
+      <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
       <a class="${p.free?'gold block':'outline'}" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${p.free?esc(p.free.label):esc(L('Сначала бесплатный фрагмент в Telegram','Спочатку безкоштовний фрагмент у Telegram'))}</a>
     </div>
     <div>
@@ -1549,7 +1857,6 @@ function pageProduct(id){
   app.querySelector('#openbundle').onclick=openDrawer;
   bindAdd();bindSaveResult();window.scrollTo(0,0);
 }
-
 /* ---------- exit offer to bot ---------- */
 let exitShown=false;
 function exitProduct(){
