@@ -1256,6 +1256,31 @@ function testCards(ids){
 function bindTests(scope){(scope||app).querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>{location.hash='#/test/'+b.dataset.test})}
 function faqHtml(faq){return faq.map(f=>`<details class="faq"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}
 /* ---------- pages ---------- */
+
+function homeExtraHtml(){
+  const rev=[['«Купила гайд в момент, когда снова зависла в ожидании его сообщения. Стало заметно спокойнее.»','Марина, 31 год'],
+  ['«Один только Аудит первого месяца уже стоит своих денег. Ясность пришла сразу.»','Jamie R.'],
+  ['«Годами называла себя покладистой. Прочитать про избегание конфликтов — просидела над этим час.»','Sarah K.']];
+  return `<section class="section"><div class="section-head"><p class="eyebrow">${esc(L('Отзывы','Відгуки'))}</p>
+    <h2>${esc(L('Что говорят читательницы','Що кажуть читачки'))}</h2></div>
+    <div class="grid c3">${rev.map(r=>`<section class="rcard"><div class="stars">★★★★★</div><p>${esc(r[0])}</p><p class="rsub">${esc(r[1])}</p></section>`).join('')}</div>
+  </section>
+  <section class="section"><div class="section-head"><p class="eyebrow">${esc(L('После оплаты','Після оплати'))}</p>
+    <h2>${esc(L('Как вы получите материал','Як ви отримаєте матеріал'))}</h2></div>
+    <div class="grid c3">
+      <section class="rcard"><div class="stepnum">1</div><h3>${esc(L('Оплачиваете картой','Оплачуєте карткою'))}</h3><p class="small">${esc(L('Visa, Mastercard, Apple Pay или Google Pay. Платёж шифруется, данные карты мы не храним.','Visa, Mastercard, Apple Pay або Google Pay. Платіж шифрується, дані картки ми не зберігаємо.'))}</p></section>
+      <section class="rcard"><div class="stepnum">2</div><h3>${esc(L('Сразу получаете доступ','Одразу отримуєте доступ'))}</h3><p class="small">${esc(L('Ссылка на материал приходит сразу после оплаты, интенсив открывается в Telegram.','Посилання на матеріал приходить одразу після оплати, інтенсив відкривається в Telegram.'))}</p></section>
+      <section class="rcard"><div class="stepnum">3</div><h3>${esc(L('Читаете с телефона','Читаєте з телефона'))}</h3><p class="small">${esc(L('Без регистрации и приложений. Материал остаётся у вас навсегда.','Без реєстрації та застосунків. Матеріал залишається у вас назавжди.'))}</p></section>
+    </div></section>
+  <section class="section"><div class="section-head"><p class="eyebrow">FAQ</p>
+    <h2>${esc(L('Частые вопросы','Часті запитання'))}</h2></div>
+    ${[['Как оплатить?','Картой Visa или Mastercard, Apple Pay или Google Pay. Для Украины оплата в гривне, для России и Беларуси доступна оплата в рублях через СБП и МИР.'],
+       ['Когда придёт материал?','Сразу после оплаты: ссылка на PDF или доступ в Telegram. Если что-то не пришло, напишите Роману в Telegram @back4heart.'],
+       ['Это заменяет терапию?','Нет. Материалы и тесты помогают понять ситуацию и сделать следующий шаг, но не заменяют психотерапию или кризисную помощь.'],
+       ['Что если мне не подойдёт?','Сначала возьмите бесплатный фрагмент или первый день интенсива в Telegram-боте и решите после него.']]
+       .map(f=>`<details class="faq"><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}
+  </section>`;
+}
 function pageHome(){
   app.innerHTML=`
   <section class="hero" style="background-image:linear-gradient(180deg,rgba(20,16,13,.05) 40%,rgba(20,16,13,.88) 100%),url('img/4ade9ab6986b.jpg')">
@@ -1286,7 +1311,7 @@ function pageHome(){
     <div>${testCards(['granicy','toksichnye','kontrol','ocenka'])}
     <a class="outline" href="#/tests" style="margin-top:2px">Все 15 тестов</a></div></div>
   </section>
-  <section class="section"><div class="grid c2">${authorCard()}${consultCard()}</div></section>`;
+  <section class="section"><div class="grid c2">${authorCard()}${consultCard()}</div></section>${homeExtraHtml()}`;
   bindAdd();bindTests();window.scrollTo(0,0);
 }
 function pageMaterials(){
@@ -1378,6 +1403,7 @@ function pageProduct(id){
   const p=PRODUCTS[id];if(!p){pageMaterials();return}
   const s=SHOWCASE[id];
   document.body.classList.add('has-buybar');
+  if(!document.getElementById('float-write')){const fw=document.createElement('a');fw.id='float-write';fw.href='https://t.me/back4heart';fw.target='_blank';fw.rel='noopener';fw.textContent='✍ Написать Роману';fw.style.cssText='position:fixed;right:16px;bottom:86px;z-index:900;background:#211c17;color:#e8c48f;border:1px solid rgba(224,182,124,.5);border-radius:999px;padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';document.body.appendChild(fw)}
   app.innerHTML=`
   <button class="back" id="backbtn">← Все материалы</button>
   ${heroHtml(p.title,p.tagline,p.badge+' · Роман Вельд',p.img)}
