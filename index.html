@@ -423,6 +423,10 @@ body.locale-ready #locale-loader{display:none}
 .ph{aspect-ratio:900/985;background-size:contain;background-position:center top;background-color:#14100d}
 .marquee-track img{aspect-ratio:900/985;object-fit:contain;background:#14100d}
 </style>
+
+<style>
+#float-write{display:none !important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1522,7 +1526,7 @@ function pageProduct(id){
         ${p.free?`<a class="gold block" data-tg="free_day1" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${esc(p.free.label)}</a>`:''}
         <button class="add" data-add="${id}" style="margin-top:12px">Добавить в набор</button>
         <button class="outline" data-scroll-tariffs>Выбрать вариант и оплатить</button>
-        <button class="outline" id="openbundle2">Открыть мой набор</button>
+        
         <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)}</span></div>
       </section>
     </div>
