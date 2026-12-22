@@ -774,8 +774,8 @@ function paySystemOf(url){
   return 'other';
 }
 function payLabel(sys,tariff){
-  if(sys==='wayforpay')return L('Оплатить через WayForPay','Оплатити через WayForPay')+' · '+fmtUAH(tariff.uah);
-  if(sys==='stripe')return L('Оплатить картой · Stripe','Оплатити карткою · Stripe')+' · '+fmtUSD(tariff.price);
+  if(sys==='wayforpay')return L('Оплатить картой','Оплатити карткою')+' · '+fmtUAH(tariff.uah);
+  if(sys==='stripe')return L('Оплатить картой','Оплатити карткою')+' · '+fmtUSD(tariff.price);
   return 'Оплатить в рублях · СБП, МИР';
 }
 function payLinksHtml(tariff){
@@ -787,9 +787,9 @@ function payLinksHtml(tariff){
   return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-price="${priceOf(tariff)}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('');
 }
 function paymentText(){
-  if(LOCALE.ua)return 'Оплата через WayForPay у гривні.';
-  if(LOCALE.lang==='uk')return 'Оплата через WayForPay у гривні або карткою через Stripe.';
-  return 'Оплата через WayForPay в гривне, картой через Stripe или в рублях через СБП и МИР.';
+  if(LOCALE.ua)return 'Оплата карткою у гривні.';
+  if(LOCALE.lang==='uk')return 'Оплата карткою у гривні.';
+  return 'Оплата картой или в рублях через СБП и МИР.';
 }
 function translateData(x){
   if(typeof x==='string')return UA_DICT[x]||UI_DICT[x]||x;
@@ -910,7 +910,7 @@ async function initLocale(){
   LOCALE.ua=(country==='UA')||(!country&&ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':'USD';
-  LOCALE.systems=LOCALE.ua?['wayforpay']:((LOCALE.ukBrowser)?['wayforpay','stripe']:['wayforpay','stripe','rubles']);
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe','rubles']:(LOCALE.country==='RU'||!LOCALE.country?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe','rubles']):(LOCALE.ukBrowser?['wayforpay']:['wayforpay','rubles'])));
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
@@ -989,9 +989,9 @@ document.addEventListener('click',function(e){
 });
 /* ---------- conversion helpers ---------- */
 function paymentShort(){
-  if(LOCALE.ua)return L('Оплата через WayForPay в гривне','Оплата через WayForPay у гривні');
-  if(LOCALE.lang==='uk')return L('Оплата через WayForPay или картой через Stripe','Оплата через WayForPay або карткою через Stripe');
-  return 'Оплата картой: WayForPay, Stripe или в рублях';
+  if(LOCALE.ua)return L('Оплата картой в гривне','Оплата карткою у гривні');
+  if(LOCALE.lang==='uk')return L('Оплата картой в гривне','Оплата карткою у гривні');
+  return 'Оплата картой или в рублях';
 }
 function trustHtml(id){
   const items=[
