@@ -390,6 +390,15 @@ body.locale-ready #locale-loader{display:none}
 .rcard{background:rgba(20,17,14,.72)}
 @media(max-width:640px){#app>.section{padding:24px 16px;margin:18px 0}}
 </style>
+
+<style>
+.bundle-card{flex-basis:280px;padding:0;overflow:hidden;background:#1c1814}
+.bundle-card .bh{aspect-ratio:3/4;border-radius:0;margin:0;background-size:cover}
+.bundle-card h3,.bundle-card p,.bundle-card .outline,.bundle-card .add{margin-left:16px;margin-right:16px}
+.bundle-card .add{margin-bottom:16px;width:calc(100% - 32px)}
+.bundle-card .outline{display:block;text-align:center}
+@media(max-width:640px){.bundle-card{flex-basis:78vw}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -1552,7 +1561,7 @@ function pageProduct(id){
     <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)} Вопросы по оплате или доступу — <a href="https://t.me/back4heart" target="_blank" rel="noopener">Telegram</a> или <a href="mailto:info@back4heart.site">info@back4heart.site</a>.</span></div>
   </section>
   <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
-    <h2>Соберите свой набор со скидкой до 25%</h2>
+    <h2 style="text-align:center">Собери свой набор со скидкой до 25%</h2>
     <p class="lead">Материал под ваш результат уже в наборе. Добавьте ещё: 2 материала — скидка 10%, 3 — 15%, все 4 — 25%.</p></div>
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
@@ -1851,7 +1860,7 @@ function offerScreen(){
     <div class="grid c4">${p.steps.map((s,i)=>`<section class="rcard"><div class="stepnum">${i+1}</div><h3>${esc(s[0])}</h3><p class="small">${esc(s[1])}</p></section>`).join('')}</div>
   </section>
   <section class="section"><div class="section-head"><p class="eyebrow">Выгоднее вместе</p>
-    <h2>Соберите свой набор со скидкой до 25%</h2>
+    <h2 style="text-align:center">Собери свой набор со скидкой до 25%</h2>
     <p class="lead">Материал под ваш результат уже в наборе. Добавьте ещё: 2 материала — скидка 10%, 3 — 15%, все 4 — 25%.</p></div>
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
