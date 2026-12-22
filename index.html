@@ -1122,12 +1122,13 @@ function closeDrawer(){drawer.classList.remove('open');scrim.classList.remove('o
 document.getElementById('cartbtn').onclick=openDrawer;
 scrim.onclick=closeDrawer;
 function bundleOrderText(){
-  const disc=discount(bundle.size),sum=bundleSum(),total=sum*(1-disc);
-  const lines=[...bundle].map(id=>`• ${PRODUCTS[id].title} — ${fmtMoney(priceOf(PRODUCTS[id]))}`).join('\n')+(UTM.utm_source?'\nutm_source: '+UTM.utm_source+(UTM.utm_campaign?' · '+UTM.utm_campaign:''):'');
+  const disc=discount(bundle.size),sum=bundleSum(),withConsult=bundleConsult&&consultAllowed(),total=sum*(1-disc)+(withConsult?consultPrice():0);
+  const lines=[...bundle].map(id=>`• ${PRODUCTS[id].title} — ${fmtMoney(priceOf(PRODUCTS[id]))}`).join('\n')+(withConsult?'\n• '+L('Личная консультация со скидкой 50%','Особиста консультація зі знижкою 50%')+' — '+fmtMoney(consultPrice()):'')+(UTM.utm_source?'\nutm_source: '+UTM.utm_source+(UTM.utm_campaign?' · '+UTM.utm_campaign:''):'');
   return L(`Здравствуйте! Хочу заказать набор материалов back4heart со скидкой ${Math.round(disc*100)}%:\n${lines}\nИтого: ${fmtMoney(total)} (вместо ${fmtMoney(sum)}). Пришлите, пожалуйста, ссылку на оплату.`,`Вітаю! Хочу замовити набір матеріалів back4heart зі знижкою ${Math.round(disc*100)}%:\n${lines}\nРазом: ${fmtMoney(total)} (замість ${fmtMoney(sum)}). Надішліть, будь ласка, посилання на оплату.`);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 function renderDrawer(){
+  if(!consultAllowed())bundleConsult=false;
   const n=bundle.size,disc=discount(n),sum=bundleSum(),total=sum*(1-disc)+((bundleConsult&&consultAllowed())?consultPrice():0);
   let h=`<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><p class="eyebrow">Ваш выбор</p><h2>Мой набор</h2></div><button class="back" id="dclose" style="font-size:22px;padding:6px 10px" aria-label="Закрыть">×</button></div>`;
   if(!n){
@@ -1143,7 +1144,7 @@ function renderDrawer(){
     const rest=ORDER.filter(id=>!bundle.has(id));
     if(rest.length){
       const nextDisc=discount(Math.min(4,n+1));
-      h+=`<p class="eyebrow" style="margin-top:20px">${esc(L('Добавить ещё — скидка вырастет до '+Math.round(nextDisc*100)+'%','Додати ще — знижка зросте до '+Math.round(nextDisc*100)+'%'))}</p>`+rest.map(id=>{const p=PRODUCTS[id];const newTotal=(sum+priceOf(p))*(1-nextDisc);return `<div class="ditem">
+      h+=`<p class="eyebrow" style="margin-top:20px">${esc(L('Добавить ещё — скидка вырастет до '+Math.round(nextDisc*100)+'%','Додати ще — знижка зросте до '+Math.round(nextDisc*100)+'%'))}</p>`+rest.map(id=>{const p=PRODUCTS[id];const newTotal=(sum+priceOf(p))*(1-nextDisc)+((bundleConsult&&consultAllowed())?consultPrice():0);return `<div class="ditem">
         <div class="thumb" style="background-image:url('${p.img}')"></div>
         <div style="flex:1"><h3>${esc(p.title)}</h3><p class="muted" style="margin:0">${fmtMoney(priceOf(p))} · ${esc(p.badge)}</p>
         <p class="muted" style="margin:4px 0 0">${esc(L('С ним набор: ','З ним набір: '))}<strong style="color:var(--gold)">${fmtMoney(newTotal)}</strong> ${esc(L('со скидкой '+Math.round(nextDisc*100)+'%','зі знижкою '+Math.round(nextDisc*100)+'%'))}</p></div>
@@ -1160,7 +1161,7 @@ function renderDrawer(){
     }
     h+=`<div class="mt">
       <div class="totrow"><span>Материалы (${n})</span><span>${fmtMoney(sum)}</span></div>
-      ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum-total)}</span></div>`:''}
+      ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum*disc)}</span></div>`:''}
       ${(bundleConsult&&consultAllowed())?`<div class="totrow"><span>${esc(L('Консультация со скидкой 50%','Консультація зі знижкою 50%'))}</span><span>${fmtMoney(consultPrice())}</span></div>`:''}
       <div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
