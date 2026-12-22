@@ -1119,6 +1119,7 @@ const BUNDLE_STRIPE_CONSULT_LINKS={'intensive,redflags,translator':'https://buy.
 
 /* bundle discount timer: 60 minutes from first visit, then discount ends */
 function bundleDeadline(){
+  if(location.search.includes('reset-timer')){localStorage.removeItem('bundleDeadline')}
   let d=+localStorage.getItem('bundleDeadline')||0;
   if(!d){d=Date.now()+60*60*1000;localStorage.setItem('bundleDeadline',String(d))}
   return d;
