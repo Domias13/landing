@@ -1074,6 +1074,8 @@ function esc(x){return String(x??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&
 function meta(id){return META[id]||['Тест Романа Вельда','9 вопросов · 2 минуты']}
 function testTitle(id){const t=P.tests.find(x=>x[3]==='/'+id);return t?t[1]:meta(id)[0]}
 function discount(n){return n>=4?.25:n===3?.15:n===2?.10:0}
+const BUNDLE_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/bcdc04d5dafef','https://secure.wayforpay.com/button/bf9d04c7848b4'],'redflags,translator':['https://secure.wayforpay.com/button/b3e292f39d227','https://secure.wayforpay.com/button/bf5787775a656'],'goodgirl,translator':['https://secure.wayforpay.com/button/b146c2638717c','https://secure.wayforpay.com/button/b0b8f9610734e'],'intensive,redflags':['https://secure.wayforpay.com/button/b074ceaec7385','https://secure.wayforpay.com/button/b05b80345bf22'],'goodgirl,intensive':['https://secure.wayforpay.com/button/b5264d817fe22','https://secure.wayforpay.com/button/bf6a93a9d68e8'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b32b74c7bbf46','https://secure.wayforpay.com/button/b1ee62a670f1f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bef3844042702','https://secure.wayforpay.com/button/b84d9bea76998'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b344aa9459bcf','https://secure.wayforpay.com/button/b25d6f3d1a5b9'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/beb2a96736cf9','https://secure.wayforpay.com/button/b0d61038b8509'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/b77d45ed9bac2','https://secure.wayforpay.com/button/ba1aedc125d3d'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b989cc9bdaebd','https://secure.wayforpay.com/button/b7afa4e26fb1f']};
+function bundlePayLink(){const key=[...bundle].sort().join(',');const l=BUNDLE_LINKS[key];if(!l)return null;return LOCALE.ua?l[0]:l[1]}
 function bundleSum(){return [...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0)}
 let toastT=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1148,7 +1150,10 @@ function renderDrawer(){
       ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum-total)}</span></div>`:''}
       <div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
-    if(disc){
+    if(disc&&bundlePayLink()){
+      h+=`<a class="gold block" data-pay="wayforpay" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
+      <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
+    }else if(disc){
       h+=`<p class="muted mt">Скидка набора применяется при заказе через Telegram: отправьте готовый текст заказа — Роман пришлёт ссылку на оплату набора и доступы ко всем материалам.</p>
       <div class="orderbox"><label for="ordertext">${esc(L('Текст заказа — его можно скопировать вручную:','Текст замовлення — його можна скопіювати вручну:'))}</label>
       <textarea id="ordertext" readonly rows="7" aria-label="${esc(L('Текст заказа набора','Текст замовлення набору'))}">${esc(bundleOrderText())}</textarea></div>
