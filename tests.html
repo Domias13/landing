@@ -1078,7 +1078,10 @@ function meta(id){return META[id]||['Тест Романа Вельда','9 во
 function testTitle(id){const t=P.tests.find(x=>x[3]==='/'+id);return t?t[1]:meta(id)[0]}
 function discount(n){return n>=4?.25:n===3?.15:n===2?.10:0}
 const BUNDLE_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/bcdc04d5dafef','https://secure.wayforpay.com/button/bf9d04c7848b4'],'redflags,translator':['https://secure.wayforpay.com/button/b3e292f39d227','https://secure.wayforpay.com/button/bf5787775a656'],'goodgirl,translator':['https://secure.wayforpay.com/button/b146c2638717c','https://secure.wayforpay.com/button/b0b8f9610734e'],'intensive,redflags':['https://secure.wayforpay.com/button/b074ceaec7385','https://secure.wayforpay.com/button/b05b80345bf22'],'goodgirl,intensive':['https://secure.wayforpay.com/button/b5264d817fe22','https://secure.wayforpay.com/button/bf6a93a9d68e8'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b32b74c7bbf46','https://secure.wayforpay.com/button/b1ee62a670f1f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bef3844042702','https://secure.wayforpay.com/button/b84d9bea76998'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b344aa9459bcf','https://secure.wayforpay.com/button/b25d6f3d1a5b9'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/beb2a96736cf9','https://secure.wayforpay.com/button/b0d61038b8509'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/b77d45ed9bac2','https://secure.wayforpay.com/button/ba1aedc125d3d'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b989cc9bdaebd','https://secure.wayforpay.com/button/b7afa4e26fb1f']};
-function bundlePayLink(){const key=[...bundle].sort().join(',');const l=BUNDLE_LINKS[key];if(!l)return null;return LOCALE.ua?l[0]:l[1]}
+function bundlePayLink(){const key=[...bundle].sort().join(',');const l=(bundleConsult?BUNDLE_CONSULT_LINKS:BUNDLE_LINKS)[key];if(!l)return null;return LOCALE.ua?l[0]:l[1]}
+const BUNDLE_CONSULT_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/b9a97c3e29129','https://secure.wayforpay.com/button/b5ab97f106113'],'redflags,translator':['https://secure.wayforpay.com/button/b86854031e582','https://secure.wayforpay.com/button/b2910959d2a65'],'goodgirl,translator':['https://secure.wayforpay.com/button/b69328b3096b7','https://secure.wayforpay.com/button/b5d90fcc6bcaf'],'intensive,redflags':['https://secure.wayforpay.com/button/be406e0ca1678','https://secure.wayforpay.com/button/b0d790d2e6ab0'],'goodgirl,intensive':['https://secure.wayforpay.com/button/beeb8832108e3','https://secure.wayforpay.com/button/b541a45f723a5'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b5f8a5106ca83','https://secure.wayforpay.com/button/b61e7d7a3825f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bb3a75697026a','https://secure.wayforpay.com/button/b6938bce79294'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b3f3d821ab95f','https://secure.wayforpay.com/button/b4945d700bae3'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/b0cba2db40d88','https://secure.wayforpay.com/button/b470493671547'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/bd90a37736068','https://secure.wayforpay.com/button/b246a73ab2e81'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b4a4b2172ed51','https://secure.wayforpay.com/button/b50f5a338bbf6']};
+let bundleConsult=false;
+function consultPrice(){return LOCALE.ua?1100:25}
 function bundleSum(){return [...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0)}
 let toastT=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1124,7 +1127,7 @@ function bundleOrderText(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
 function renderDrawer(){
-  const n=bundle.size,disc=discount(n),sum=bundleSum(),total=sum*(1-disc);
+  const n=bundle.size,disc=discount(n),sum=bundleSum(),total=sum*(1-disc)+((bundleConsult&&n>=2)?consultPrice():0);
   let h=`<div style="display:flex;align-items:flex-start;gap:12px"><div style="flex:1"><p class="eyebrow">Ваш выбор</p><h2>Мой набор</h2></div><button class="back" id="dclose" style="font-size:22px;padding:6px 10px" aria-label="Закрыть">×</button></div>`;
   if(!n){
     h+=`<p class="lead">Пока пусто.</p><p class="muted">Добавьте материалы со страниц продуктов или после теста. Скидка набора: 2 материала — 10%, 3 — 15%, 4 — 25%.</p>
@@ -1145,12 +1148,19 @@ function renderDrawer(){
         <p class="muted" style="margin:4px 0 0">${esc(L('С ним набор: ','З ним набір: '))}<strong style="color:var(--gold)">${fmtMoney(newTotal)}</strong> ${esc(L('со скидкой '+Math.round(nextDisc*100)+'%','зі знижкою '+Math.round(nextDisc*100)+'%'))}</p></div>
         <button class="add" data-add="${id}" data-short="1" style="width:auto;padding:10px 16px;flex:none">Добавить</button></div>`}).join('');
     }
-    h+=`<div class="ditem"><div style="flex:1"><h3>${esc(L('Личная консультация с Романом','Особиста консультація з Романом'))}</h3>
+    if(n>=2){
+      h+=`<div class="ditem"><div style="flex:1"><h3>${esc(L('Личная консультация с Романом','Особиста консультація з Романом'))}</h3>
+      <p class="muted" style="margin:0">${esc(L('Со скидкой 50% в наборе: ','Зі знижкою 50% у наборі: '))}<strong style="color:var(--gold)">${fmtMoney(consultPrice())}</strong> <span class="oldprice">${fmtMoney(consultPrice()*2)}</span></p></div>
+      <button class="add" id="consult-toggle" style="width:auto;padding:10px 16px;flex:none">${bundleConsult?esc(L('✓ Добавлена','✓ Додано')):esc(L('Добавить','Додати'))}</button></div>`;
+    }else{
+      h+=`<div class="ditem"><div style="flex:1"><h3>${esc(L('Личная консультация с Романом','Особиста консультація з Романом'))}</h3>
       <p class="muted" style="margin:0">${esc(L('Если ситуация сложнее одного материала: разбор по фактам и ваш следующий шаг.','Якщо ситуація складніша за один матеріал: розбір за фактами й ваш наступний крок.'))}</p></div>
       <a class="outline" href="#/consult" style="width:auto;padding:10px 16px;margin:0">${esc(L('Подробнее','Докладніше'))}</a></div>`;
+    }
     h+=`<div class="mt">
       <div class="totrow"><span>Материалы (${n})</span><span>${fmtMoney(sum)}</span></div>
       ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum-total)}</span></div>`:''}
+      ${(bundleConsult&&n>=2)?`<div class="totrow"><span>${esc(L('Консультация со скидкой 50%','Консультація зі знижкою 50%'))}</span><span>${fmtMoney(consultPrice())}</span></div>`:''}
       <div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
     if(disc&&bundlePayLink()){
@@ -1173,6 +1183,7 @@ function renderDrawer(){
   }
   drawer.innerHTML=h;
   drawer.querySelector('#dclose').onclick=closeDrawer;
+  const ct=drawer.querySelector('#consult-toggle');if(ct)ct.onclick=()=>{bundleConsult=!bundleConsult;renderDrawer()};
   drawer.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>toggleBundle(b.dataset.rm));
   drawer.querySelectorAll('a[href^="#/"]').forEach(a=>a.onclick=closeDrawer);
   bindAdd(drawer);
