@@ -1890,22 +1890,24 @@ function showExitOffer(){
   const h=location.hash;
   if(!(h.includes('product/')||bundle.size))return;
   exitShown=true;sessionStorage.setItem('exitOffer','1');
-  const pid=exitProduct();
-  const param=pid==='intensive'?('day1_intensive_'+LOCALE.lang):('frag_'+pid+'_'+LOCALE.lang);
-  const title=LOCALE.lang==='uk'?'Не готові зараз?':'Не готовы сейчас?';
-  const text=pid==='intensive'
-    ?(LOCALE.lang==='uk'?'Заберіть перший день інтенсиву безкоштовно в Telegram. Без оплати і без зобов’язань.':'Заберите первый день интенсива бесплатно в Telegram. Без оплаты и без обязательств.')
-    :(LOCALE.lang==='uk'?'Заберіть безкоштовний фрагмент матеріалу в Telegram і поверніться, коли будете готові.':'Заберите бесплатный фрагмент материала в Telegram и вернитесь, когда будете готовы.');
-  const btn=LOCALE.lang==='uk'?'Забрати безкоштовно':'Забрать бесплатно';
-  const no=LOCALE.lang==='uk'?'Ні, я далі чекатиму його повідомлення':'Нет, я продолжу ждать его сообщения';
+  const uk=LOCALE.lang==='uk';
+  const title=uk?'Не готові зараз? Оберіть один безкоштовний матеріал':'Не готовы сейчас? Выберите один бесплатный материал';
+  const text=uk?'Можна забрати лише один із чотирьох. Оберіть той, що зараз найближчий до вашої ситуації, інші залишаться у платних матеріалах.':'Забрать можно только один из четырёх. Выберите тот, что сейчас ближе к вашей ситуации, остальные останутся в платных материалах.';
+  const opts=[
+    ['day1_intensive_','🎧 '+(uk?'Перший день інтенсиву безкоштовно':'Первый день интенсива бесплатно')],
+    ['frag_translator_','💬 '+(uk?'Фрагмент «Перекладу з чоловічої»':'Фрагмент «Перевода с мужского»')],
+    ['frag_redflags_','🚩 '+(uk?'Фрагмент про червоні прапори':'Фрагмент про красные флаги')],
+    ['frag_goodgirl_','🌿 '+(uk?'Фрагмент «Пастки хорошої дівчинки»':'Фрагмент «Ловушки хорошей девочки»')],
+  ];
+  const no=uk?'Ні, я далі чекатиму його повідомлення':'Нет, я продолжу ждать его сообщения';
   const ov=document.createElement('div');
   ov.id='exit-offer';
   ov.innerHTML=`<div style="position:fixed;inset:0;background:rgba(10,8,6,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px">
-    <div style="max-width:420px;width:100%;background:#211c17;border:1px solid rgba(224,182,124,.35);border-radius:24px;padding:28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
-      <h2 style="margin:0 0 12px;font-family:var(--serif);font-size:28px;color:#f5efe4">${title}</h2>
-      <p style="margin:0 0 22px;color:#cfc6b8;line-height:1.55">${text}</p>
-      <a class="gold block" href="${botUrl(param)}" target="_blank" rel="noopener">${btn}</a>
-      <button id="exit-close" style="margin-top:14px;background:none;border:none;color:#a79c8e;font-size:15px;cursor:pointer">${no}</button>
+    <div style="max-width:440px;width:100%;background:#211c17;border:1px solid rgba(224,182,124,.35);border-radius:24px;padding:28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
+      <h2 style="margin:0 0 12px;font-family:var(--serif);font-size:26px;color:#f5efe4">${title}</h2>
+      <p style="margin:0 0 18px;color:#cfc6b8;line-height:1.55">${text}</p>
+      ${opts.map(o=>`<a class="gold block" style="margin-bottom:10px" href="${botUrl(o[0]+LOCALE.lang)}" target="_blank" rel="noopener">${o[1]}</a>`).join('')}
+      <button id="exit-close" style="margin-top:8px;background:none;border:none;color:#a79c8e;font-size:15px;cursor:pointer">${no}</button>
     </div></div>`;
   document.body.appendChild(ov);
   ov.querySelector('#exit-close').onclick=()=>ov.remove();
