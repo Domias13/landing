@@ -1077,15 +1077,26 @@ let current=null,step=0,answers=[],scores={},resultState=null;
 function esc(x){return String(x??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function meta(id){return META[id]||['Тест Романа Вельда','9 вопросов · 2 минуты']}
 function testTitle(id){const t=P.tests.find(x=>x[3]==='/'+id);return t?t[1]:meta(id)[0]}
-function discount(n){return n>=4?.25:n===3?.15:n===2?.10:0}
+function discount(n){if(!bundleDiscountActive())return 0;return n>=4?.25:n===3?.15:n===2?.10:0}
 const BUNDLE_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/bcdc04d5dafef','https://secure.wayforpay.com/button/bf9d04c7848b4'],'redflags,translator':['https://secure.wayforpay.com/button/b3e292f39d227','https://secure.wayforpay.com/button/bf5787775a656'],'goodgirl,translator':['https://secure.wayforpay.com/button/b146c2638717c','https://secure.wayforpay.com/button/b0b8f9610734e'],'intensive,redflags':['https://secure.wayforpay.com/button/b074ceaec7385','https://secure.wayforpay.com/button/b05b80345bf22'],'goodgirl,intensive':['https://secure.wayforpay.com/button/b5264d817fe22','https://secure.wayforpay.com/button/bf6a93a9d68e8'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b32b74c7bbf46','https://secure.wayforpay.com/button/b1ee62a670f1f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bef3844042702','https://secure.wayforpay.com/button/b84d9bea76998'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b344aa9459bcf','https://secure.wayforpay.com/button/b25d6f3d1a5b9'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/beb2a96736cf9','https://secure.wayforpay.com/button/b0d61038b8509'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/b77d45ed9bac2','https://secure.wayforpay.com/button/ba1aedc125d3d'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b989cc9bdaebd','https://secure.wayforpay.com/button/b7afa4e26fb1f']};
 function bundlePayLink(){const key=[...bundle].sort().join(',');if(LOCALE.country==='BY'){return ((bundleConsult&&consultAllowed())?BUNDLE_STRIPE_CONSULT_LINKS:BUNDLE_STRIPE_LINKS)[key]||null}const l=((bundleConsult&&consultAllowed())?BUNDLE_CONSULT_LINKS:BUNDLE_LINKS)[key];if(!l)return null;return LOCALE.ua?l[0]:l[1]}
 const BUNDLE_CONSULT_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/b9a97c3e29129','https://secure.wayforpay.com/button/b5ab97f106113'],'redflags,translator':['https://secure.wayforpay.com/button/b86854031e582','https://secure.wayforpay.com/button/b2910959d2a65'],'goodgirl,translator':['https://secure.wayforpay.com/button/b69328b3096b7','https://secure.wayforpay.com/button/b5d90fcc6bcaf'],'intensive,redflags':['https://secure.wayforpay.com/button/be406e0ca1678','https://secure.wayforpay.com/button/b0d790d2e6ab0'],'goodgirl,intensive':['https://secure.wayforpay.com/button/beeb8832108e3','https://secure.wayforpay.com/button/b541a45f723a5'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b5f8a5106ca83','https://secure.wayforpay.com/button/b61e7d7a3825f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bb3a75697026a','https://secure.wayforpay.com/button/b6938bce79294'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b3f3d821ab95f','https://secure.wayforpay.com/button/b4945d700bae3'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/b0cba2db40d88','https://secure.wayforpay.com/button/b470493671547'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/bd90a37736068','https://secure.wayforpay.com/button/b246a73ab2e81'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b4a4b2172ed51','https://secure.wayforpay.com/button/b50f5a338bbf6']};
 let bundleConsult=false;
 function consultPrice(){return LOCALE.ua?1100:25}
-function consultAllowed(){const n=bundle.size;if(n<2)return false;const total=bundleSum()*(1-discount(n))+consultPrice();return total>=(LOCALE.ua?2200:50)}
+function consultAllowed(){const n=bundle.size;if(n<2||!bundleDiscountActive())return false;const total=bundleSum()*(1-discount(n))+consultPrice();return total>=(LOCALE.ua?2200:50)}
 const BUNDLE_STRIPE_LINKS={'intensive,redflags':'https://buy.stripe.com/fZuaEZ6aCaBXgo20Kk3ZK0T','intensive,translator':'https://buy.stripe.com/14AcN742uaBX3Bg3Ww3ZK0U','redflags,translator':'https://buy.stripe.com/6oU9AV6aC8tP6Ns9gQ3ZK0V','goodgirl,translator':'https://buy.stripe.com/dRmaEZ6aC11n3Bg8cM3ZK0W','goodgirl,intensive':'https://buy.stripe.com/5kQ00l6aCdO98VAfFe3ZK0X','goodgirl,redflags':'https://buy.stripe.com/3cI28t7eG8tPdbQakU3ZK0Y','intensive,redflags,translator':'https://buy.stripe.com/4gM3cx0QiaBX7RwgJi3ZK0Z','goodgirl,intensive,translator':'https://buy.stripe.com/dRm9AV1UmbG17Rw1Oo3ZK11','goodgirl,redflags,translator':'https://buy.stripe.com/9B6dRb2YqdO96NsboY3ZK13','goodgirl,intensive,redflags':'https://buy.stripe.com/dRm7sN8iK9xT7Rwdx63ZK15','goodgirl,intensive,redflags,translator':'https://buy.stripe.com/8x228tgPg25r7Rw3Ww3ZK17'};
 const BUNDLE_STRIPE_CONSULT_LINKS={'intensive,redflags,translator':'https://buy.stripe.com/8x2dRbfLc11n6Ns3Ww3ZK10','goodgirl,intensive,translator':'https://buy.stripe.com/bJe00l9mOh0l1t8ct23ZK12','goodgirl,redflags,translator':'https://buy.stripe.com/bJe5kFfLcdO90p40Kk3ZK14','goodgirl,intensive,redflags':'https://buy.stripe.com/3cI4gBcz0bG15Jo9gQ3ZK16','goodgirl,intensive,redflags,translator':'https://buy.stripe.com/3cI6oJcz0fWhfjY9gQ3ZK18'};
+
+/* bundle discount timer: 60 minutes from first visit, then discount ends */
+function bundleDeadline(){
+  let d=+localStorage.getItem('bundleDeadline')||0;
+  if(!d){d=Date.now()+60*60*1000;localStorage.setItem('bundleDeadline',String(d))}
+  return d;
+}
+function bundleTimeLeft(){return Math.max(0,bundleDeadline()-Date.now())}
+function bundleDiscountActive(){return bundleTimeLeft()>0}
+function fmtCountdown(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+setInterval(()=>{document.querySelectorAll('.bundle-timer').forEach(el=>{el.textContent=bundleDiscountActive()?('Скидка на набор действует ещё '+fmtCountdown(bundleTimeLeft())):'Скидка на набор закончилась'})},1000);
 function bundleSum(){return [...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0)}
 let toastT=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1166,9 +1177,9 @@ function renderDrawer(){
       <div class="totrow"><span>Материалы (${n})</span><span>${fmtMoney(sum)}</span></div>
       ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum*disc)}</span></div>`:''}
       ${(bundleConsult&&consultAllowed())?`<div class="totrow"><span>${esc(L('Консультация со скидкой 50%','Консультація зі знижкою 50%'))}</span><span>${fmtMoney(consultPrice())}</span></div>`:''}
-      <div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
+      <p class="bundle-timer" style="color:var(--gold);font-weight:700;text-align:center;margin:14px 0 0"></p><div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
-    if(disc&&bundlePayLink()){
+    if(disc&&bundleDiscountActive()&&bundlePayLink()){
       h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
       <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
     }else if(disc){
@@ -1849,7 +1860,7 @@ function showExitOffer(){
     ?(LOCALE.lang==='uk'?'Заберіть перший день інтенсиву безкоштовно в Telegram. Без оплати і без зобов’язань.':'Заберите первый день интенсива бесплатно в Telegram. Без оплаты и без обязательств.')
     :(LOCALE.lang==='uk'?'Заберіть безкоштовний фрагмент матеріалу в Telegram і поверніться, коли будете готові.':'Заберите бесплатный фрагмент материала в Telegram и вернитесь, когда будете готовы.');
   const btn=LOCALE.lang==='uk'?'Забрати безкоштовно':'Забрать бесплатно';
-  const no=LOCALE.lang==='uk'?'Ні, дякую':'Нет, спасибо';
+  const no=LOCALE.lang==='uk'?'Ні, я далі чекатиму його повідомлення':'Нет, я продолжу ждать его сообщения';
   const ov=document.createElement('div');
   ov.id='exit-offer';
   ov.innerHTML=`<div style="position:fixed;inset:0;background:rgba(10,8,6,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px">
