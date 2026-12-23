@@ -441,7 +441,7 @@ body.locale-ready #locale-loader{display:none}
 </style>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QCMC7J0KG1');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QCMC7J0KG1',{send_page_view:false});(function(){var h=location.hash.replace(/^#\/?/,'');var q=new URLSearchParams(location.search);var path=location.pathname;if(/^(tests|materials|consult|about)$/.test(h)||/^(product|test)\/[A-Za-z0-9_-]+$/.test(h))path='/'+h;else if(!h&&q.get('test'))path='/test/'+q.get('test');window.__b4hGaPagePath=path;gtag('event','page_view',{page_path:path,page_location:location.href,page_title:document.title});})();</script>
 <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(90131660,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});</script>
 
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','580442482874902');fbq('track','PageView');</script>
@@ -1173,7 +1173,7 @@ function payLinksHtml(tariff){
     .filter((l,i,arr)=>l.sys!=='wayforpay'||arr.filter(x=>x.sys==='wayforpay').length<2||l.cur===(LOCALE.ua?'₴':'$'))
     .sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys));
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
-  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${priceOf(tariff)}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('')+payIconsHtml();
+  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:'')}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('')+payIconsHtml();
 }
 function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
@@ -1313,7 +1313,7 @@ async function initLocale(){
 }
 
 
-/* ---------- analytics funnel + UTM (no pixel IDs yet: dataLayer + CustomEvent only) ---------- */
+/* ---------- analytics funnel + UTM (GA4 via gtag, Meta via CustomEvent) ---------- */
 const UTM_KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 let UTM={};
 (function captureUtm(){
@@ -1327,9 +1327,28 @@ let UTM={};
 window.dataLayer=window.dataLayer||[];
 function track(event,params){
   const payload=Object.assign({event:event,page:location.hash||'#/',lang:LOCALE.lang,country:LOCALE.country||'',currency:LOCALE.currency},UTM,params||{});
+  if(payload.result_codes&&!payload.result)payload.result=payload.result_codes;
   window.dataLayer.push(payload);
+  try{
+    if(typeof gtag==='function'){
+      const gaParams={};
+      ['page','lang','country','currency','value','test','product','result','result_codes','context','payment_system','test_title','result_title','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
+        const v=payload[k];
+        if(v!==undefined&&v!==null&&v!=='')gaParams[k]=(k==='value'?Number(v):v);
+      });
+      if(gaParams.value!==undefined&&isNaN(gaParams.value))delete gaParams.value;
+      gtag('event',event,gaParams);
+    }
+  }catch(e){}
   try{window.dispatchEvent(new CustomEvent('back4heartAnalytics',{detail:payload}))}catch(e){}
   return payload;
+}
+let gaPageViewReady=false;
+function trackGaPageView(path,title){
+  if(!gaPageViewReady){gaPageViewReady=true;window.__b4hGaPagePath=path;return}
+  if(window.__b4hGaPagePath===path)return;
+  window.__b4hGaPagePath=path;
+  try{if(typeof gtag==='function')gtag('event','page_view',{page_path:path,page_location:location.href,page_title:title||document.title,lang:LOCALE.lang,country:LOCALE.country||''})}catch(e){}
 }
 /* Telegram bot @kurs20262_bot: lessons, follow-ups, broadcasts, user tracking.
    start-parameter scheme (max 64 chars, A-Za-z0-9_- only):
@@ -1368,7 +1387,7 @@ document.addEventListener('click',function(e){
     }
     if(a.dataset.pay){
       const m=location.hash.match(/product\/([a-z]+)/);
-      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.cur==='₴'?'UAH':(a.dataset.cur==='$'?'USD':(a.dataset.pay==='wayforpay'?'UAH':(a.dataset.pay==='stripe'?'USD':'RUB'))),product:m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||''),test:(typeof current!=='undefined'&&current)?current.id:''};
+      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.cur==='₴'?'UAH':(a.dataset.cur==='$'?'USD':(a.dataset.cur==='₽'?'RUB':(a.dataset.pay==='stripe'?'USD':(LOCALE.currency||'USD')))),product:a.dataset.product||(m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||'')),test:(typeof current!=='undefined'&&current)?current.id:''};
       track('price_click',params);track('checkout_start',params);
     }
   }
@@ -1607,9 +1626,9 @@ function renderDrawer(){
       <p class="bundle-timer" style="color:var(--gold);font-weight:700;text-align:center;margin:14px 0 0"></p><div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
     </div>`;
     if(disc&&bundleDiscountActive()&&bundlePayLink()){
-      h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
+      h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" data-cur="${LOCALE.currency==='UAH'?'₴':'$'}" data-price="${total.toFixed(2)}" data-product="${[...bundle].sort().join(',')}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
       <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
-      if(bundleTributeLink())h+=`<a class="outline" data-pay="tribute" href="${bundleTributeLink()}" target="_blank" rel="noopener">Оплатить в рублях · СБП, МИР</a>`;
+      if(bundleTributeLink())h+=`<a class="outline" data-pay="tribute" data-cur="₽" data-product="${[...bundle].sort().join(',')}" href="${bundleTributeLink()}" target="_blank" rel="noopener">Оплатить в рублях · СБП, МИР</a>`;
     }else if(disc){
       h+=`<p class="muted mt">Скидка набора применяется при заказе через Telegram: отправьте готовый текст заказа — Роман пришлёт ссылку на оплату набора и доступы ко всем материалам.</p>
       <div class="orderbox"><label for="ordertext">${esc(L('Текст заказа — его можно скопировать вручную:','Текст замовлення — його можна скопіювати вручну:'))}</label>
@@ -2354,13 +2373,13 @@ function router(){
   document.body.classList.remove('has-buybar');
   const h=location.hash.replace(/^#\/?/,'');
   const parts=h.split('/');
-  if(parts[0]==='tests'){setActive('tests');pageTests()}
-  else if(parts[0]==='materials'){setActive('materials');pageMaterials()}
-  else if(parts[0]==='consult'){setActive('consult');pageConsult()}
-  else if(parts[0]==='about'){setActive('about');pageAbout()}
-  else if(parts[0]==='product'&&PRODUCTS[parts[1]]){setActive('materials');pageProduct(parts[1])}
-  else if(parts[0]==='test'&&P.data[parts[1]]){setActive('tests');startTest(parts[1])}
-  else{setActive('home');pageHome()}
+  if(parts[0]==='tests'){setActive('tests');pageTests();trackGaPageView('/tests','Тесты — back4heart')}
+  else if(parts[0]==='materials'){setActive('materials');pageMaterials();trackGaPageView('/materials','Материалы — back4heart')}
+  else if(parts[0]==='consult'){setActive('consult');pageConsult();trackGaPageView('/consult','Консультация — back4heart')}
+  else if(parts[0]==='about'){setActive('about');pageAbout();trackGaPageView('/about','О Романе — back4heart')}
+  else if(parts[0]==='product'&&PRODUCTS[parts[1]]){setActive('materials');pageProduct(parts[1]);trackGaPageView('/product/'+parts[1],PRODUCTS[parts[1]].title+' — back4heart')}
+  else if(parts[0]==='test'&&P.data[parts[1]]){setActive('tests');startTest(parts[1]);trackGaPageView('/test/'+parts[1],testTitle(parts[1])+' — back4heart')}
+  else{setActive('home');pageHome();trackGaPageView('/','back4heart — тесты, гайды и консультация Романа Вельда')}
 }
 window.addEventListener('hashchange',router);
 (async function boot(){
