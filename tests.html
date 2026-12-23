@@ -368,6 +368,15 @@ body.locale-ready #locale-loader{display:none}
 .saveblock h3{font-family:var(--serif);font-size:22px;font-weight:600}
 .ifnothing{border-color:rgba(224,182,124,.4)}
 .anchorline{color:var(--gold);font-weight:700;font-size:15px;margin:8px 0 0}
+.result-offer{margin:18px 0 13px;border-color:rgba(224,182,124,.55)}
+.offer-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.offer-price-row h3{font-family:var(--serif);font-size:25px;font-weight:600;margin:0;flex:1;min-width:190px}
+.offer-proof{margin-top:14px;padding-top:14px;border-top:1px solid rgba(237,230,218,.14)}
+.offer-proof p{font-size:15.5px;line-height:1.5;color:#e8dfcf;margin:6px 0 0}
+.offer-proof .rsub{margin-top:8px}
+.quiet-link{color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.quiet-link:hover{color:var(--gold)}
+.bundle-timer-line{color:var(--gold);font-weight:700;text-align:center;margin:14px 0 0;font-size:15px}
 </style>
 
 <style>
@@ -1131,7 +1140,8 @@ function ifNothingLines(r){
 }
 function ifNothingHtml(r){
   return `<section class="rcard ifnothing" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(L('Что будет, если ничего не менять','Що буде, якщо нічого не змінювати'))}</p>
-  ${ifNothingLines(r).map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>`;
+  ${ifNothingLines(r).map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}
+  <p style="margin-bottom:0"><strong>${esc(L('Через месяц без изменений вы, скорее всего, снова будете в той же точке: ждать, гадать и откладывать решение ещё на неделю.','За місяць без змін ви, найімовірніше, знову будете в тій самій точці: чекати, гадати й відкладати рішення ще на тиждень.'))}</strong></p></section>`;
 }
 function saveResultHtml(){
   const pid=(typeof resultState!=='undefined'&&resultState&&resultState.pid)||'consult';
@@ -1144,6 +1154,38 @@ function bindSaveResult(scope){
   (scope||app).querySelectorAll('[data-save-result]').forEach(a=>{
     a.href=resultBotUrl();
     a.onclick=()=>{a.href=resultBotUrl()};
+  });
+}
+function bundleTimerLineHtml(){
+  if(!bundleDiscountActive())return '';
+  return `<p class="bundle-timer bundle-timer-line">${esc(L('Скидка на набор действует ещё ','Знижка на набір діє ще ')+fmtCountdown(bundleTimeLeft()))}</p>`;
+}
+function offerProofHtml(p){
+  const r=p.reviews&&p.reviews[0];
+  if(!r)return '';
+  return `<div class="offer-proof"><div class="stars">★★★★★</div><p>${esc(r[0])}</p><p class="rsub">${esc(r[1])}</p></div>`;
+}
+function resultOfferHtml(){
+  const pid=(typeof resultState!=='undefined'&&resultState&&resultState.pid)||null;
+  if(!pid||!PRODUCTS[pid])return '';
+  if(typeof isSafetyResult==='function'&&isSafetyResult(resultState.codes))return '';
+  const p=PRODUCTS[pid];
+  return `<section class="rcard result-offer">
+    <p class="rsub"><span class="dot"></span>${esc(L('Материал под ваш результат','Матеріал під ваш результат'))}</p>
+    <div class="offer-price-row"><h3>${esc(p.title)}</h3><span><span class="price" style="font-size:32px">${fmtMoney(priceOf(p))}</span>${oldHtml(p,'font-size:16px')}</span></div>
+    <p class="small" style="margin-top:8px">${esc(p.format)}</p>
+    <button class="gold block" data-result-offer>${esc(L('Получить материал','Отримати матеріал'))}</button>
+    ${offerProofHtml(p)}
+    <p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
+    ${bundleTimerLineHtml()}
+  </section>`;
+}
+function bindResultOffer(scope){
+  (scope||app).querySelectorAll('[data-result-offer]').forEach(b=>b.onclick=()=>{
+    track('price_click',{product:(resultState&&resultState.pid)||'',context:'result_offer',test:(typeof current!=='undefined'&&current)?current.id:''});
+    const pay=document.getElementById('offer-pay');
+    if(pay){pay.scrollIntoView({behavior:'smooth',block:'center'});return}
+    go(()=>{offerScreen();setTimeout(()=>{const el=document.getElementById('offer-pay');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},80)});
   });
 }
 
@@ -1177,7 +1219,7 @@ function bundleDeadline(){
 function bundleTimeLeft(){return Math.max(0,bundleDeadline()-Date.now())}
 function bundleDiscountActive(){return bundleTimeLeft()>0}
 function fmtCountdown(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-setInterval(()=>{document.querySelectorAll('.bundle-timer').forEach(el=>{el.textContent=bundleDiscountActive()?('Скидка на набор действует ещё '+fmtCountdown(bundleTimeLeft())):'Скидка на набор закончилась'})},1000);
+setInterval(()=>{document.querySelectorAll('.bundle-timer').forEach(el=>{el.textContent=bundleDiscountActive()?(L('Скидка на набор действует ещё ','Знижка на набір діє ще ')+fmtCountdown(bundleTimeLeft())):L('Скидка на набор закончилась','Знижка на набір закінчилася')})},1000);
 function bundleSum(){return [...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0)}
 let toastT=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1837,9 +1879,10 @@ function resultScreen1(codes){
   <p class="eyebrow">Ваш результат</p><h2 style="font-size:clamp(28px,5vw,36px)">${esc(r.title)}</h2>
   ${r.sub?`<p class="lead">${esc(r.sub)}</p>`:''}
   ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
-  <button class="gold block" id="next">Что с этим делать</button>
+  ${resultOfferHtml()}
+  <button class="${resultState.pid?'outline':'gold block'}" id="next">Что с этим делать</button>
   ${saveResultHtml()}</div>`;
-  bindSaveResult();
+  bindSaveResult();bindResultOffer();
   app.querySelector('#next').onclick=()=>go(resultScreen2);
   window.scrollTo(0,0);
 }
@@ -1853,9 +1896,10 @@ function resultScreen2(){
   <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Сейчас</p>${now.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
   <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Что попробовать дальше</p>${later.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
   ${isSafetyResult(resultState.codes)?'':ifNothingHtml(r)}
-  <button class="gold block" id="next">Как восстановиться</button>
+  ${resultOfferHtml()}
+  <button class="${resultState.pid?'outline':'gold block'}" id="next">Как восстановиться</button>
   ${saveResultHtml()}</div>`;
-  bindSaveResult();
+  bindSaveResult();bindResultOffer();
   app.querySelector('#next').onclick=()=>go(offerScreen);
   window.scrollTo(0,0);
 }
@@ -1904,6 +1948,7 @@ function offerScreen(){
     <h2>${esc(resultState.r.title)}</h2>
     <p class="lead">${esc(L('Поэтому ниже — не «ещё один гайд», а материал под именно этот сценарий: '+p.title+'.','Тому нижче — не «ще один гайд», а матеріал саме під цей сценарій: '+p.title+'.'))}</p></div>
     ${ifNothingHtml(resultState.r)}
+    ${resultOfferHtml()}
   </section>
   <section class="section" style="margin-top:30px"><div class="grid c2">
     <div>
@@ -1911,15 +1956,16 @@ function offerScreen(){
       ${reason?`<section class="rcard mt"><p class="rsub"><span class="dot"></span>Почему именно этот материал</p><p>${esc(reason)}</p></section>`:''}
       <h2 style="margin-top:28px">Что внутри</h2>
       <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <a class="${p.free?'gold block':'outline'}" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${p.free?esc(p.free.label):esc(L('Сначала бесплатный фрагмент в Telegram','Спочатку безкоштовний фрагмент у Telegram'))}</a>
+      <p style="margin-top:18px"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
     </div>
     <div>
-      <section class="rcard"><p class="badge">✓ Уже в вашем наборе</p>
-        <h3 style="font-family:var(--serif);font-size:24px;margin-top:8px">${esc(p.title)}</h3>
-        <p class="rsub">${esc(p.format)}</p>
-        <span class="price">${fmtMoney(priceOf(p))}</span>${oldHtml(p)}
+      <section class="rcard" id="offer-pay"><p class="badge">✓ Уже в вашем наборе</p>
+        <div class="offer-price-row" style="margin-top:8px"><h3>${esc(p.title)}</h3><span><span class="price" style="font-size:32px">${fmtMoney(priceOf(p))}</span>${oldHtml(p,'font-size:16px')}</span></div>
+        <p class="rsub" style="margin-top:8px">${esc(p.format)}</p>
         ${anchorHtml(pid,p)}${trustHtml(pid)}
         <div class="paylinks" style="margin-top:16px">${payLinksHtml(p.tariffs[0])}</div>
+        ${offerProofHtml(p)}
+        ${bundleTimerLineHtml()}
         <a class="outline" href="#/product/${pid}">Подробная страница материала</a>
       </section>
       ${saveResultHtml()}
@@ -1942,7 +1988,7 @@ function offerScreen(){
     <a class="outline" href="#/materials">Все материалы</a></section>
   </div></section>`;
   app.querySelector('#openbundle').onclick=openDrawer;
-  bindAdd();bindSaveResult();window.scrollTo(0,0);
+  bindAdd();bindSaveResult();bindResultOffer();window.scrollTo(0,0);
 }
 /* ---------- exit offer to bot ---------- */
 let exitShown=false;
