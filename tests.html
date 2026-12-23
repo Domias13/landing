@@ -1160,10 +1160,23 @@ function paySystemOf(url){
   if(url.includes('tribute'))return 'rubles';
   return 'other';
 }
-function payLabel(sys,tariff){
+/* Ruble prices per Roman (2026-12-22): translator and intensive 1699,
+   red flags and good girl 1349. Guide+consultation / intensive+review
+   Tribute prices are not in the site code, so those buttons keep the
+   label without a price rather than showing an unverified amount. */
+const RUB_PRICES={'https://web.tribute.tg/p/OYk':1699,'https://web.tribute.tg/p/zK6':1699,'https://web.tribute.tg/p/JBj':1349,'https://web.tribute.tg/p/JBk':1349};
+const RUB_PRODUCT_PRICES={translator:1699,intensive:1699,redflags:1349,goodgirl:1349};
+function rubLabel(price){return price?('Оплатить в рублях · '+price+' ₽ · СБП, МИР'):'Оплатить в рублях · СБП, МИР'}
+function payLabel(sys,tariff,url){
   if(sys==='wayforpay')return L('Оплатить','Оплатити');
   if(sys==='stripe')return L('Оплатить','Оплатити');
-  return 'Оплатить в рублях · СБП, МИР';
+  return rubLabel(RUB_PRICES[url]);
+}
+function bundleRubPrice(){
+  const ids=[...bundle]; if(ids.length<2)return null;
+  if(!ids.every(id=>RUB_PRODUCT_PRICES[id]))return null;
+  const sum=ids.reduce((a,id)=>a+RUB_PRODUCT_PRICES[id],0);
+  return Math.round(sum*(1-discount(ids.length)))+((bundleConsult&&consultAllowed())?2500:0);
 }
 function payLinksHtml(tariff){
   const order=['wayforpay','stripe','rubles'];
@@ -1173,7 +1186,7 @@ function payLinksHtml(tariff){
     .filter((l,i,arr)=>l.sys!=='wayforpay'||arr.filter(x=>x.sys==='wayforpay').length<2||l.cur===(LOCALE.ua?'₴':'$'))
     .sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys));
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
-  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:'')}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('')+payIconsHtml();
+  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||''))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url)}</a>`).join('')+payIconsHtml();
 }
 function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
@@ -1628,7 +1641,7 @@ function renderDrawer(){
     if(disc&&bundleDiscountActive()&&bundlePayLink()){
       h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" data-cur="${LOCALE.currency==='UAH'?'₴':'$'}" data-price="${total.toFixed(2)}" data-product="${[...bundle].sort().join(',')}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
       <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
-      if(bundleTributeLink())h+=`<a class="outline" data-pay="tribute" data-cur="₽" data-product="${[...bundle].sort().join(',')}" href="${bundleTributeLink()}" target="_blank" rel="noopener">Оплатить в рублях · СБП, МИР</a>`;
+      if(bundleTributeLink())h+=`<a class="outline" data-pay="tribute" data-cur="₽" data-price="${bundleRubPrice()||''}" data-product="${[...bundle].sort().join(',')}" href="${bundleTributeLink()}" target="_blank" rel="noopener">${rubLabel(bundleRubPrice())}</a>`;
     }else if(disc){
       h+=`<p class="muted mt">Скидка набора применяется при заказе через Telegram: отправьте готовый текст заказа — Роман пришлёт ссылку на оплату набора и доступы ко всем материалам.</p>
       <div class="orderbox"><label for="ordertext">${esc(L('Текст заказа — его можно скопировать вручную:','Текст замовлення — його можна скопіювати вручну:'))}</label>
