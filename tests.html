@@ -75,6 +75,8 @@ p{margin:0 0 12px}
 .hero .sub{font-size:18px;color:#efe4d6;line-height:1.5;margin:0 0 20px}
 .hero .kicker{font-size:15px;color:#f5f0e8;margin:0;font-weight:600}
 .hero.small{min-height:430px}
+.narrow .hero.small{min-height:340px}
+@media(max-width:640px){.narrow .hero.small{min-height:300px}}
 @media(max-width:640px){.hero{min-height:480px}.hero-text{padding:24px 22px}}
 @keyframes heroIn{from{opacity:.55;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -1836,7 +1838,7 @@ function question(){
     app.querySelectorAll('[data-a]').forEach(x=>{if(x!==b)x.classList.add('dim')});
     setTimeout(()=>go(()=>answer(+b.dataset.a)),240);
   });
-  requestAnimationFrame(()=>{const qEl=document.getElementById('qwrap');if(qEl)qEl.scrollIntoView({block:'center',behavior:'smooth'})});
+  requestAnimationFrame(()=>{if(step===0){window.scrollTo({top:0,left:0,behavior:'instant'});return}const qEl=document.getElementById('qwrap');if(qEl)qEl.scrollIntoView({block:'center',behavior:'smooth'})});
 }
 function winningCodes(){const top=Math.max(...Object.values(scores));return Object.keys(scores).filter(k=>scores[k]===top)}
 function answer(i){
