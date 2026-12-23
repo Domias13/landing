@@ -1167,7 +1167,11 @@ function paySystemOf(url){
 const RUB_PRICES={'https://web.tribute.tg/p/OYk':1249,'https://web.tribute.tg/p/zK6':849,'https://web.tribute.tg/p/JBj':849,'https://web.tribute.tg/p/JBk':849,'https://web.tribute.tg/p/IUs':4149,'https://web.tribute.tg/p/zKa':4149};
 const RUB_PRODUCT_PRICES={translator:1249,intensive:849,redflags:849,goodgirl:849};
 function rubLabel(price){return price?('Оплатить в рублях · '+price+' ₽ · СБП, МИР'):'Оплатить в рублях · СБП, МИР'}
-function payLabel(sys,tariff,url){
+function payLabel(sys,tariff,url,cur){
+  /* Base tariffs have only a UAH WayForPay button. Outside Ukraine the price
+     on the page is in USD, so name the hryvnia amount on the button itself:
+     no surprise currency on the payment page. */
+  if(sys==='wayforpay'&&cur==='₴'&&!LOCALE.ua)return L('Оплатить картой · ','Оплатити карткою · ')+(tariff.uah||tariff.price)+' ₴';
   if(sys==='wayforpay')return L('Оплатить','Оплатити');
   if(sys==='stripe')return L('Оплатить','Оплатити');
   return rubLabel(RUB_PRICES[url]);
@@ -1179,14 +1183,23 @@ function bundleRubPrice(){
   return Math.round(sum*(1-discount(ids.length)))+((bundleConsult&&consultAllowed())?2049:0);
 }
 function payLinksHtml(tariff){
-  const order=['wayforpay','stripe','rubles'];
+  /* Main (gold) button = the one a local card can actually pay with:
+     Russia -> rubles first (RU cards fail on foreign Stripe/WayForPay),
+     elsewhere card first, a mismatched-currency card button after a
+     matching one, rubles last. */
+  const rank=l=>{
+    if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='stripe'?1:2);
+    if(l.sys==='rubles')return 2;
+    if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
+    return 0;
+  };
   const links=tariff.pay
     .map(l=>({sys:paySystemOf(l[2]),url:l[2],cur:l[1]}))
     .filter(l=>LOCALE.systems.includes(l.sys))
     .filter((l,i,arr)=>l.sys!=='wayforpay'||arr.filter(x=>x.sys==='wayforpay').length<2||l.cur===(LOCALE.ua?'₴':'$'))
-    .sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys));
+    .sort((a,b)=>rank(a)-rank(b));
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
-  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||''))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url)}</a>`).join('')+payIconsHtml();
+  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||''))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url,l.cur)}</a>`).join('')+payIconsHtml();
 }
 function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
@@ -2226,8 +2239,8 @@ function resultScreen1(codes){
   app.innerHTML=`<div class="narrow">${testHero()}
   <p class="eyebrow">Ваш результат</p><h2 style="font-size:clamp(28px,5vw,36px)">${esc(r.title)}</h2>
   ${r.sub?`<p class="lead">${esc(r.sub)}</p>`:''}
-  ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
   ${resultOfferHtml()}
+  ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Что с этим делать</button>
   ${saveResultHtml()}</div>`;
   bindSaveResult();bindResultOffer();
@@ -2241,10 +2254,10 @@ function resultScreen2(){
   app.innerHTML=`<div class="narrow">${testHero()}
   <div class="imgcard"><img src="${TEST_IMG[current.id]||'img/4ade9ab6986b.jpg'}" alt=""></div>
   <h2>Что можно изменить</h2>
+  ${resultOfferHtml()}
   <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Сейчас</p>${now.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
   <section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>Что попробовать дальше</p>${later.map(x=>`<p style="margin-bottom:10px">${esc(x)}</p>`).join('')}</section>
   ${isSafetyResult(resultState.codes)?'':ifNothingHtml(r)}
-  ${resultOfferHtml()}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Как восстановиться</button>
   ${saveResultHtml()}</div>`;
   bindSaveResult();bindResultOffer();
