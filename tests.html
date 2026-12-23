@@ -1160,12 +1160,12 @@ function paySystemOf(url){
   if(url.includes('tribute'))return 'rubles';
   return 'other';
 }
-/* Ruble prices per Roman (2026-12-22): translator and intensive 1699,
-   red flags and good girl 1349. Guide+consultation / intensive+review
-   Tribute prices are not in the site code, so those buttons keep the
-   label without a price rather than showing an unverified amount. */
-const RUB_PRICES={'https://web.tribute.tg/p/OYk':1699,'https://web.tribute.tg/p/zK6':1699,'https://web.tribute.tg/p/JBj':1349,'https://web.tribute.tg/p/JBk':1349};
-const RUB_PRODUCT_PRICES={translator:1699,intensive:1699,redflags:1349,goodgirl:1349};
+/* Ruble prices recalculated from USD at CBR rate 82.7624 RUB/USD
+   (2026-12-23): translator $14.99 -> 1249, intensive/redflags/goodgirl
+   $9.99 -> 849, guide+consultation and intensive+review $50/$49.99 -> 4149.
+   Bundle consultation add-on is 2049 (half of $50 at the same rate). */
+const RUB_PRICES={'https://web.tribute.tg/p/OYk':1249,'https://web.tribute.tg/p/zK6':849,'https://web.tribute.tg/p/JBj':849,'https://web.tribute.tg/p/JBk':849,'https://web.tribute.tg/p/IUs':4149,'https://web.tribute.tg/p/zKa':4149};
+const RUB_PRODUCT_PRICES={translator:1249,intensive:849,redflags:849,goodgirl:849};
 function rubLabel(price){return price?('Оплатить в рублях · '+price+' ₽ · СБП, МИР'):'Оплатить в рублях · СБП, МИР'}
 function payLabel(sys,tariff,url){
   if(sys==='wayforpay')return L('Оплатить','Оплатити');
@@ -1176,7 +1176,7 @@ function bundleRubPrice(){
   const ids=[...bundle]; if(ids.length<2)return null;
   if(!ids.every(id=>RUB_PRODUCT_PRICES[id]))return null;
   const sum=ids.reduce((a,id)=>a+RUB_PRODUCT_PRICES[id],0);
-  return Math.round(sum*(1-discount(ids.length)))+((bundleConsult&&consultAllowed())?2500:0);
+  return Math.round(sum*(1-discount(ids.length)))+((bundleConsult&&consultAllowed())?2049:0);
 }
 function payLinksHtml(tariff){
   const order=['wayforpay','stripe','rubles'];
@@ -1536,8 +1536,8 @@ const BUNDLE_LINKS={'intensive,translator':['https://secure.wayforpay.com/button
 function bundlePayLink(){const key=[...bundle].sort().join(',');if(LOCALE.country==='BY'){return ((bundleConsult&&consultAllowed())?BUNDLE_STRIPE_CONSULT_LINKS:BUNDLE_STRIPE_LINKS)[key]||null}const l=((bundleConsult&&consultAllowed())?BUNDLE_CONSULT_LINKS:BUNDLE_LINKS)[key];if(!l)return null;return LOCALE.ua?l[0]:l[1]}
 const BUNDLE_CONSULT_LINKS={'intensive,translator':['https://secure.wayforpay.com/button/b9a97c3e29129','https://secure.wayforpay.com/button/b5ab97f106113'],'redflags,translator':['https://secure.wayforpay.com/button/b86854031e582','https://secure.wayforpay.com/button/b2910959d2a65'],'goodgirl,translator':['https://secure.wayforpay.com/button/b69328b3096b7','https://secure.wayforpay.com/button/b5d90fcc6bcaf'],'intensive,redflags':['https://secure.wayforpay.com/button/be406e0ca1678','https://secure.wayforpay.com/button/b0d790d2e6ab0'],'goodgirl,intensive':['https://secure.wayforpay.com/button/beeb8832108e3','https://secure.wayforpay.com/button/b541a45f723a5'],'goodgirl,redflags':['https://secure.wayforpay.com/button/b5f8a5106ca83','https://secure.wayforpay.com/button/b61e7d7a3825f'],'intensive,redflags,translator':['https://secure.wayforpay.com/button/bb3a75697026a','https://secure.wayforpay.com/button/b6938bce79294'],'goodgirl,intensive,translator':['https://secure.wayforpay.com/button/b3f3d821ab95f','https://secure.wayforpay.com/button/b4945d700bae3'],'goodgirl,redflags,translator':['https://secure.wayforpay.com/button/b0cba2db40d88','https://secure.wayforpay.com/button/b470493671547'],'goodgirl,intensive,redflags':['https://secure.wayforpay.com/button/bd90a37736068','https://secure.wayforpay.com/button/b246a73ab2e81'],'goodgirl,intensive,redflags,translator':['https://secure.wayforpay.com/button/b4a4b2172ed51','https://secure.wayforpay.com/button/b50f5a338bbf6']};
 
-const BUNDLE_TRIBUTE_LINKS={'intensive,translator': 'https://web.tribute.tg/p/PbH', 'redflags,translator': 'https://web.tribute.tg/p/PbK', 'goodgirl,translator': 'https://web.tribute.tg/p/PbR', 'intensive,redflags': 'https://web.tribute.tg/p/PbV', 'goodgirl,intensive': 'https://web.tribute.tg/p/PbW', 'goodgirl,redflags': 'https://web.tribute.tg/p/Pc2', 'intensive,redflags,translator': 'https://web.tribute.tg/p/Pc4', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/Pc9', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/Pce', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/Pcj', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pcm'};
-const BUNDLE_TRIBUTE_CONSULT_LINKS={'intensive,redflags,translator': 'https://web.tribute.tg/p/Pc6', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/Pcd', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/Pch', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/Pcl', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pco'};
+const BUNDLE_TRIBUTE_LINKS={'intensive,translator': 'https://web.tribute.tg/p/Poq', 'redflags,translator': 'https://web.tribute.tg/p/Pot', 'goodgirl,translator': 'https://web.tribute.tg/p/Pov', 'intensive,redflags': 'https://web.tribute.tg/p/Poy', 'goodgirl,intensive': 'https://web.tribute.tg/p/PoB', 'goodgirl,redflags': 'https://web.tribute.tg/p/PoF', 'intensive,redflags,translator': 'https://web.tribute.tg/p/PoI', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/PoM', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/PoS', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/PoY', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pp1'};
+const BUNDLE_TRIBUTE_CONSULT_LINKS={'intensive,redflags,translator': 'https://web.tribute.tg/p/PoJ', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/PoP', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/PoV', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/Pp0', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pp2'};
 function bundleTributeLink(){if(LOCALE.ua)return null;if(LOCALE.ukBrowser&&LOCALE.country!=='BY')return null;const key=[...bundle].sort().join(',');return ((bundleConsult&&consultAllowed())?BUNDLE_TRIBUTE_CONSULT_LINKS:BUNDLE_TRIBUTE_LINKS)[key]||null}
 let bundleConsult=false;
 function consultPrice(){return LOCALE.ua?1100:25}
