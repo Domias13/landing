@@ -518,7 +518,7 @@ translator:{
   changes:['Вы видите факты, а не догадки','Меньше тревоги от молчания','Яснее, совпадают ли ожидания','Проще выбрать следующий шаг'],
   tariffs:[
     {name:'Гайд «Перевод с мужского»',price:14.99,old:29,uah:679,note:'92 страницы в PDF с интерактивным оглавлением',pay:[['Оплатить картой','$','https://buy.stripe.com/6oU28tgPg6lHfjY0Kk3ZK0S'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/b7c203d51721d'],['Оплатить картой','$','https://secure.wayforpay.com/button/b946d072bfd88'],['Оплатить в рублях · СБП, МИР','₽','https://web.tribute.tg/p/OYk']]},
-    {name:'Гайд + личная консультация',price:50,old:null,uah:2200,note:'Гайд и личный разбор: аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц',pay:[['Оплатить картой','$','https://buy.stripe.com/8x214p8iK8tP4Fk3Ww3ZK0I'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bb66748263afe'],['Оплатить в рублях · СБП, МИР','₽','https://web.tribute.tg/p/IUs']]}
+    {name:'Гайд + личная консультация',price:50,old:null,uah:2200,note:'Гайд и личный разбор: аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц',pay:[['Оплатить картой','$','https://buy.stripe.com/8x214p8iK8tP4Fk3Ww3ZK0I'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bb66748263afe'],['Оплатить картой','$','https://secure.wayforpay.com/button/b232364add138'],['Оплатить в рублях · СБП, МИР','₽','https://web.tribute.tg/p/IUs']]}
   ],
   reviews:[['«Купила ночью, когда он опять прочитал и молчал уже второй день. Я до этого раз десять открывала переписку, ну вдруг что-то пропустила. В гайде зацепило, что там не уговаривают ждать и не обещают, что он вернётся. Просто смотришь на поступки. Мне от этого как-то спокойнее стало, хотя, честно, первые дни всё равно тянуло написать.»','Марина, 31 год'],['«У меня как раз раздел про молчание — прямо про нас. Он смотрит сторис, ставит лайк и тишина. Я раньше из этого целую историю в голове строила. Прошла чек-лист, посчитала баллы и поняла, что действий-то с его стороны почти нет. Обидно, но хотя бы перестала гадать.»','Алина, 28 лет'],['«Меня накрывает обычно ближе к ночи, когда все спят и рука сама тянется написать ему что-нибудь длинное и жалкое. Бонус на вечер я сохранила в телефон. Там по шагам, что делать в этот час. Один раз уже удержалась, хотя сообщение в заметках написала, не отправила.»','София, 26 лет']],
   faq:[['Как я получу гайд?','Это цифровой PDF-гайд. Он удобно открывается с телефона, планшета или компьютера, внутри есть интерактивная навигация — можно перейти сразу к нужной ситуации.'],['Подойдёт ли гайд, если мы уже расстались?','Да. В гайде есть отдельный раздел «После расставания»: о молчании, лайках, сообщениях после паузы и прямом мужском взгляде.'],['Это поможет вернуть отношения?','Гайд не обещает поведение другого человека и не гарантирует возвращение отношений. Его задача — помочь увидеть происходящее яснее и принимать решения с опорой на себя.']],
@@ -1168,10 +1168,10 @@ const RUB_PRICES={'https://web.tribute.tg/p/OYk':1249,'https://web.tribute.tg/p/
 const RUB_PRODUCT_PRICES={translator:1249,intensive:849,redflags:849,goodgirl:849};
 function rubLabel(price){return price?('Оплатить в рублях · '+price+' ₽ · СБП, МИР'):'Оплатить в рублях · СБП, МИР'}
 function payLabel(sys,tariff,url,cur){
-  /* Tariffs with a USD WayForPay button show it outside Ukraine (label just
-     'Оплатить'); the UAH button is filtered out there. For the remaining
-     UAH-only tariff, name the hryvnia amount on the button itself outside
-     Ukraine: no surprise currency on the payment page. */
+  /* Every tariff has a USD WayForPay button: outside Ukraine it shows
+     (label just 'Оплатить') and the UAH button is filtered out there.
+     The hryvnia-amount label below is only a fallback for a future
+     UAH-only tariff: no surprise currency on the payment page. */
   if(sys==='wayforpay'&&cur==='₴'&&!LOCALE.ua)return L('Оплатить картой · ','Оплатити карткою · ')+(tariff.uah||tariff.price)+' ₴';
   if(sys==='wayforpay')return L('Оплатить','Оплатити');
   if(sys==='stripe')return L('Оплатить','Оплатити');
