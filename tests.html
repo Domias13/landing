@@ -594,8 +594,8 @@ newstart:{
   steps:[['Удержать опору','Сон, еда и один близкий человек в первые 14 дней.'],['Разобрать чувства','Вина, злость и тоска без самобичевания и резких решений.'],['Навести порядок','Деньги, документы, дети и общение с бывшим по делу.'],['Собрать новый ритм','30 дней по одному шагу и понятный следующий план.']],
   changes:['Понятно, что делать в первые две недели','Меньше паники от бумаг и денег','Спокойнее разговоры с детьми и бывшим','Появляется план на ближайший месяц'],
   tariffs:[
-    {name:'Гайд «Новый старт после развода»',price:9.99,old:null,uah:399,note:'50 страниц в PDF: план на 30 дней, чек-листы и шаблоны',pay:[['Оплатить картой','$','https://buy.stripe.com/28E4gBbuWfWh8VA1Oo3ZK19']]},
-    {name:'Гайд + личная консультация',price:50,old:null,uah:2200,note:'Гайд и личный разбор: аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц',pay:[['Оплатить картой','$','https://buy.stripe.com/9B6cN7dD46lH5JogJi3ZK1a']]}
+    {name:'Гайд «Новый старт после развода»',price:9.99,old:null,uah:399,note:'50 страниц в PDF: план на 30 дней, чек-листы и шаблоны',pay:[['Оплатить картой','$','https://buy.stripe.com/28E4gBbuWfWh8VA1Oo3ZK19'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bb72d2f2a68ea'],['Оплатить картой','$','https://secure.wayforpay.com/button/bba7fbd503030']]},
+    {name:'Гайд + личная консультация',price:50,old:null,uah:2200,note:'Гайд и личный разбор: аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц',pay:[['Оплатить картой','$','https://buy.stripe.com/9B6cN7dD46lH5JogJi3ZK1a'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/b39348e42bf92'],['Оплатить картой','$','https://secure.wayforpay.com/button/b75958f4dda46']]}
   ],
   reviews:[],
   faq:[['Как я получу гайд?','Это цифровой PDF на 50 страниц. Он открывается с телефона, планшета или компьютера, внутри есть интерактивное оглавление и поля для записей.'],['Подойдёт ли гайд, если развод ещё идёт?','Да. Первая часть написана для первых 14 дней и периода, когда всё ещё происходит: что держать в фокусе, а какие большие решения лучше отложить.'],['Это юридическая или финансовая консультация?','Нет. В гайде есть чек-листы и вопросы, которые стоит обсудить со специалистом, но он не заменяет юриста, финансового консультанта или психотерапевта.']],
@@ -1173,9 +1173,10 @@ function payLinksHtml(tariff){
     .filter((l,i,arr)=>l.sys!=='wayforpay'||arr.filter(x=>x.sys==='wayforpay').length<2||l.cur===(LOCALE.ua?'₴':'$'))
     .sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys));
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
-  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-price="${priceOf(tariff)}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('')+payIconsHtml();
+  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${priceOf(tariff)}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff)}</a>`).join('')+payIconsHtml();
 }
 function paymentText(){
+  if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
   if(LOCALE.ua)return 'Оплата карткою у гривні.';
   if(LOCALE.lang==='uk')return 'Оплата карткою у гривні.';
   return 'Оплата картой или в рублях через СБП и МИР.';
@@ -1367,7 +1368,7 @@ document.addEventListener('click',function(e){
     }
     if(a.dataset.pay){
       const m=location.hash.match(/product\/([a-z]+)/);
-      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.pay==='wayforpay'?'UAH':(a.dataset.pay==='stripe'?'USD':'RUB'),product:m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||''),test:(typeof current!=='undefined'&&current)?current.id:''};
+      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.cur==='₴'?'UAH':(a.dataset.cur==='$'?'USD':(a.dataset.pay==='wayforpay'?'UAH':(a.dataset.pay==='stripe'?'USD':'RUB'))),product:m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||''),test:(typeof current!=='undefined'&&current)?current.id:''};
       track('price_click',params);track('checkout_start',params);
     }
   }
