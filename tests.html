@@ -1821,6 +1821,7 @@ function payLinksHtml(tariff){
      matching one, rubles last. */
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='wayforpay'?1:2);
+    if(!LOCALE.ua&&!LOCALE.kz)return l.sys==='stripe'?0:(l.sys==='wayforpay'?1:2);
     if(l.sys==='rubles')return 2;
     if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
     return 0;
@@ -1964,7 +1965,7 @@ async function initLocale(){
   LOCALE.kz=(country==='KZ'&&!ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
-  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe']):['wayforpay'])); /* Tribute buttons hidden while products are on moderation */
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe']):(LOCALE.kz?['wayforpay']:['stripe','wayforpay']))); /* Tribute buttons hidden while products are on moderation */
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
@@ -2157,7 +2158,7 @@ function saveResultHtml(){
   const codes=(typeof resultState!=='undefined'&&resultState)?[...(resultState.codes||[])].sort().join(''):'';
   return `<section class="rcard saveblock"><h3>${esc(L('Не теряйте свой результат','Не губіть свій результат'))}</h3>
   <p class="small">${esc(L('Бот сохранит ваш результат и пришлёт план следующим шагом — чтобы вы могли вернуться к нему в любой момент.','Бот збереже ваш результат і надішле план наступним кроком — щоб ви могли повернутися до нього будь-коли.'))}</p>
-  <a class="outline" data-save-result data-tg="save_result" data-product="${pid}" data-result="${codes}" href="${resultBotUrl()}" target="_blank" rel="noopener">${esc(L('Сохранить результат в Telegram','Зберегти результат у Telegram'))}</a></section>`;
+  <p class="small">Не готова платить сейчас? Сохрани результат в Telegram — пришлю его тебе и бесплатный фрагмент материала, чтобы не потерять.</p><a class="outline" data-save-result data-tg="save_result" data-product="${pid}" data-result="${codes}" href="${resultBotUrl()}" target="_blank" rel="noopener">${esc(L('Сохранить результат в Telegram','Зберегти результат у Telegram'))}</a></section>`;
 }
 function bindSaveResult(scope){
   (scope||app).querySelectorAll('[data-save-result]').forEach(a=>{
@@ -2910,6 +2911,7 @@ function reasonFor(pid,codes){
 function primaryPayAnchor(tariff,label){
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='wayforpay'?1:2);
+    if(!LOCALE.ua&&!LOCALE.kz)return l.sys==='stripe'?0:(l.sys==='wayforpay'?1:2);
     if(l.sys==='rubles')return 2;
     if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
     return 0;
