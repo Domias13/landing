@@ -1821,6 +1821,7 @@ function payLinksHtml(tariff){
      matching one, rubles last. */
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='wayforpay'?1:2);
+    if(LOCALE.kz)return l.sys==='wayforpay'?0:1;
     if(l.sys==='rubles')return 2;
     if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
     return 0;
