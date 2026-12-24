@@ -1846,7 +1846,7 @@ function consultSlotsHtml(){
   return `<div style="margin:14px 0"><p style="font-weight:600;margin:0 0 8px">Выбери время, ближайшие 14 дней</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${days.map((d,i)=>`<button type="button" class="outline slot-day" data-day="${d}" style="padding:8px 11px">${d}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${times.map(t=>`<button type="button" class="outline slot-time" data-time="${t}" style="padding:8px 11px">${t}</button>`).join('')}</div>
-  <p class="muted" id="slot-note" style="font-size:14px;margin:10px 0 0">Время по Иерусалиму. Выбери день и час, потом оплачивай.</p></div>
+  <p class="muted" id="slot-note" style="font-size:14px;margin:10px 0 0">Время по Иерусалиму. Выбери день и час, потом оплачивай. Занятые слоты смотри в календаре записи.</p></div>
 `;
 }
 
@@ -2817,7 +2817,7 @@ function pageConsult(){
       <section class="rcard"><p class="badge">Консультация + гайд в подарок</p><h3 style="font-family:var(--serif);font-size:23px">Личный разбор и гайд «Перевод с мужского» в подарок</h3>
         <p class="small">Созвон голосом на 60 минут, без камеры, и PDF с разбором твоей ситуации, около 15 страниц. Гайд «Перевод с мужского» за $14.99 отдам в подарок, чтобы ты пришла на разбор уже с пониманием его слов. Время согласуем в Telegram.</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf({price:50,uah:2200,kzt:23000}))}</span></p>
-        ${consultSlotsHtml()}<div class="paylinks">${payLinksHtml({price:50,uah:2200,kzt:23000,pay:[['Оплатить картой','$','https://secure.wayforpay.com/button/ba118ed66f4bd'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bc158f34f69e3'],['Оплатить картой','₸','https://secure.wayforpay.com/button/b1572ac89d1b4']]})}</div>
+        ${consultSlotsHtml()}<p style="margin:0 0 12px"><a class="outline" href="https://calendar.app.google/P42vwRA7nG3WF3CD9" target="_blank" rel="noopener">Открыть календарь записи</a></p><div class="paylinks">${payLinksHtml({price:50,uah:2200,kzt:23000,pay:[['Оплатить картой','$','https://secure.wayforpay.com/button/ba118ed66f4bd'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bc158f34f69e3'],['Оплатить картой','₸','https://secure.wayforpay.com/button/b1572ac89d1b4']]})}</div>
         <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">После оплаты напиши Роману в Telegram выбранный слот, он за тобой.</p>
         <a class="outline" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">Сначала согласовать время в Telegram</a></section>
       <section class="rcard"><p class="badge">Гайд + консультация</p><h3 style="font-family:var(--serif);font-size:23px">«Перевод с мужского» + личный разбор</h3>
