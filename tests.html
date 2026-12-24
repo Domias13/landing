@@ -2159,7 +2159,7 @@ function saveResultHtml(){
   const codes=(typeof resultState!=='undefined'&&resultState)?[...(resultState.codes||[])].sort().join(''):'';
   return `<section class="rcard saveblock"><h3>${esc(L('Не теряйте свой результат','Не губіть свій результат'))}</h3>
   <p class="small">${esc(L('Бот сохранит ваш результат и пришлёт план следующим шагом — чтобы вы могли вернуться к нему в любой момент.','Бот збереже ваш результат і надішле план наступним кроком — щоб ви могли повернутися до нього будь-коли.'))}</p>
-  <p class="small">Не готова платить сейчас? Сохрани результат в Telegram — пришлю его тебе и бесплатный фрагмент материала, чтобы не потерять.</p><a class="outline" data-save-result data-tg="save_result" data-product="${pid}" data-result="${codes}" href="${resultBotUrl()}" target="_blank" rel="noopener">${esc(L('Сохранить результат в Telegram','Зберегти результат у Telegram'))}</a></section>`;
+  <p class="small">Не готова платить сейчас? Сохрани результат в Telegram — пришлю его тебе и бесплатный фрагмент материала, чтобы не потерять.</p><a class="outline" data-save-result data-tg="save_result" data-product="${pid}" data-result="${codes}" href="${resultBotUrl()}" target="_blank" rel="noopener">${esc(L('Сохранить результат в Telegram','Зберегти результат у Telegram'))}</a><p class="small" style="margin-top:10px">Бот не ответил? <a href="https://t.me/back4heart" target="_blank" rel="noopener">Напиши Роману лично</a> — пришлёт фрагмент сам.</p></section>`;
 }
 function bindSaveResult(scope){
   (scope||app).querySelectorAll('[data-save-result]').forEach(a=>{
@@ -2457,6 +2457,14 @@ function pageHome(){
     <div class="btnrow"><a class="gold" href="#/test/ozhidanie">${esc(L('Пройти тест','Пройти тест'))}</a><a class="ghost" href="#/product/intensive">${esc(LOCALE.kz?'Интенсив 7 дней · 4 600 ₸':L('Интенсив 7 дней · $9.99','Інтенсив 7 днів · 399 ₴'))}</a></div>
     <p style="margin:14px 0 0"><a class="quiet-link" href="#/tests" style="color:var(--gold)">${esc(L('У меня другая ситуация — все тесты','У мене інша ситуація — усі тести'))}</a></p></div>
   </section>
+<section class="section"><div class="section-head"><p class="eyebrow">Бесплатно</p><h2>Сначала забери бесплатное</h2>
+<p class="lead">Напиши боту кодовое слово — пришлёт материал сразу, без оплаты и регистрации.</p></div>
+<div class="grid c2">
+<section class="rcard"><h3>ОТПУСТИ</h3><p class="small">«Закрытый диалог» — как перестать прокручивать разговоры с ним в голове.</p><a class="outline" href="https://t.me/kurs20262_bot" target="_blank" rel="noopener">Забрать в Telegram</a></section>
+<section class="rcard"><h3>ФРАЗЫ</h3><p class="small">7 мужских фраз и что он на самом деле имеет в виду.</p><a class="outline" href="https://t.me/kurs20262_bot" target="_blank" rel="noopener">Забрать в Telegram</a></section>
+<section class="rcard"><h3>ФЛАГИ</h3><p class="small">Первый месяц: 10 признаков, что дальше будет больно.</p><a class="outline" href="https://t.me/kurs20262_bot" target="_blank" rel="noopener">Забрать в Telegram</a></section>
+<section class="rcard"><h3>ИГРА</h3><p class="small">10 фраз, что написать ему, чтобы он ответил.</p><a class="outline" href="https://t.me/kurs20262_bot" target="_blank" rel="noopener">Забрать в Telegram</a></section>
+</div></section>
 <div class="marquee"><div class="marquee-track">${[...CATALOG_ORDER,...CATALOG_ORDER].map(id=>`<a href="#/product/${id}"><img loading="lazy" decoding="async" src="${PRODUCTS[id].img}" alt="${esc(PRODUCTS[id].title)}"></a>`).join('')}</div></div>
   <section class="section"><div class="section-head"><p class="eyebrow">С чего начать</p>
     <h2>Какая ситуация — твоя?</h2><p class="lead">Выбери ближайшую. Тест займёт две минуты и покажет твой главный сценарий, а дальше предложит материал именно под него.</p></div>
