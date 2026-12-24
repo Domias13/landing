@@ -2061,7 +2061,7 @@ function track(event,params){
   try{
     if(typeof gtag==='function'){
       const gaParams={};
-      ['page','lang','country','currency','value','test','product','result','result_codes','context','payment_system','test_title','result_title','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
+      ['page','lang','country','currency','value','test','product','result','result_codes','context','payment_system','material','test_title','result_title','utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){
         const v=payload[k];
         if(v!==undefined&&v!==null&&v!=='')gaParams[k]=(k==='value'?Number(v):v);
       });
@@ -2160,20 +2160,6 @@ function trustHtml(id){
 function anchorHtml(id,p){
   if(id==='intensive')return `<p class="anchorline">${esc(L('Это '+fmtMoney(priceOf(p)/7)+' в день за 7 дней — вместо ещё недели ожидания его сообщения.','Це '+fmtMoney(priceOf(p)/7)+' на день за 7 днів — замість ще тижня очікування його повідомлення.'))}</p>`;
   return `<p class="anchorline">${esc(L('Один платёж, без подписки. Материал остаётся у вас.','Один платіж, без підписки. Матеріал залишається у вас.'))}</p>`;
-}
-function freeFragmentHtml(id,p,s){
-  if(id==='intensive'&&p.free){
-    return `<section class="freeblock"><p class="eyebrow">${esc(L('Бесплатно, без оплаты','Безкоштовно, без оплати'))}</p>
-    <h2>${esc(L('Сначала послушайте первый день','Спочатку послухайте перший день'))}</h2>
-    <p class="lead">${esc(L('Получите день 1 из 7 в Telegram-боте: 15–20 минут, чтобы понять формат и почувствовать, ваше ли это, до покупки.','Отримайте день 1 із 7 у Telegram-боті: 15–20 хвилин, щоб зрозуміти формат і відчути, чи ваше це, до покупки.'))}</p>
-    <div class="btnrow" style="margin-top:16px"><a class="gold" data-tg="free_day1" data-product="intensive" href="${freeBotUrl('intensive')}" target="_blank" rel="noopener">${esc(p.free.label)}</a></div></section>`;
-  }
-  const shots=(s.shots||[]).slice(1,3);
-  return `<section class="freeblock"><p class="eyebrow">${esc(L('Бесплатный фрагмент','Безкоштовний фрагмент'))}</p>
-  <h2>${esc(L('Сначала загляните внутрь — это бесплатно','Спочатку зазирніть усередину — це безкоштовно'))}</h2>
-  <p class="lead">${esc(L('Эти настоящие страницы материала уже открыты: нажмите, чтобы рассмотреть крупно. Полный фрагмент пришлёт Telegram-бот.','Ці справжні сторінки матеріалу вже відкриті: натисніть, щоб розглянути крупно. Повний фрагмент надішле Telegram-бот.'))}</p>
-  ${shots.length?`<div class="shots">${shots.map(x=>shotFig(x)).join('')}</div>`:''}
-  <div class="btnrow" style="margin-top:20px"><a class="gold" data-tg="free_fragment" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${esc(L('Получить фрагмент в Telegram','Отримати фрагмент у Telegram'))}</a></div></section>`;
 }
 function fearFaq(id){
   const base=[
@@ -2556,7 +2542,7 @@ function pageHome(){
     <a class="outline" href="#/tests" style="margin-top:2px">Все 16 тестов</a></div></div>
   </section>
   <section class="section"><div class="grid c2">${authorCard()}${consultCard()}</div></section>${homeExtraHtml()}`;
-  bindAdd();bindTests();forceTop();
+  bindAdd();bindTests();exitArm('home','otpusti','',false);forceTop();
 }
 function pageMaterials(){
   app.innerHTML=`
@@ -2579,7 +2565,7 @@ function pageMaterials(){
   <section class="section"><div class="grid c2">${consultCard()}${authorCard()}</div></section>`;
   bindAdd();
   app.querySelector('#openbundle').onclick=openDrawer;
-  forceTop();
+  exitArm('materials','otpusti','',false);forceTop();
 }
 function pageTests(){
   const cats=P.categories;
@@ -2633,7 +2619,7 @@ function mockHtml(p,s){
         <p class="mock-eyebrow">Аудиоинтенсив · 7 дней</p>
         <p class="mock-title">«Бэушный ещё пожалеет, а мне уже похер»</p></div></div>
       <div class="audio-body">
-        <div class="player"><a class="playbtn" data-tg="free_day1" data-product="intensive" href="${p.free?freeBotUrl('intensive'):'#'}" target="_blank" rel="noopener" aria-label="Слушать первый день бесплатно">▶</a>
+        <div class="player"><span class="playbtn" aria-hidden="true">▶</span>
           <div class="ptrack"><b>День 1 из 7 — бесплатно</b><span>15–20 минут · закрытый Telegram-канал</span>
           <div class="pbar"><i></i></div></div></div>
         ${days.map(d=>`<div class="dayrow"><span class="dn">${d[0]}</span><div><b>${d[1]}</b><span>${d[2]}</span></div>${d[3]?`<span class="free-badge">${d[3]}</span>`:''}</div>`).join('')}
@@ -2689,7 +2675,6 @@ function pageProduct(id){
         ${anchorHtml(id,p)}${trustHtml(id)}
         ${id==='newstart'?'':`<button class="add" data-add="${id}" style="margin-top:12px">Добавить в набор</button>`}
         <button class="gold block" data-scroll-tariffs style="margin-top:12px">Выбрать вариант и оплатить</button>
-        ${p.free?`<p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="free_day1" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${esc(p.free.label)}</a></p>`:''}
         
         <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)}</span></div>
       </section>
@@ -2745,7 +2730,6 @@ function pageProduct(id){
     </div></section>`:''}
       <h2 style="margin-top:28px">Что внутри</h2>
       <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <a class="${p.free?'gold block':'outline'}" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${p.free?esc(p.free.label):esc(L('Сначала бесплатный фрагмент в Telegram','Спочатку безкоштовний фрагмент у Telegram'))}</a>
     </div>
     <div>
       <section class="rcard"><p class="badge">${id==='newstart'?esc(L('Гайд отдельно','Гайд окремо')):(bundle.has(id)?esc(L('✓ Уже в вашем наборе','✓ Уже у вашому наборі')):esc(L('Материал Романа Вельда','Матеріал Романа Вельда')))}</p>
@@ -2769,7 +2753,6 @@ function pageProduct(id){
     ${trustHtml(id)}
     <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)} Вопросы по оплате или доступу — <a href="https://t.me/back4heart" target="_blank" rel="noopener">Telegram</a> или <a href="mailto:info@back4heart.site">info@back4heart.site</a>.</span></div>
   </section>
-  ${freeFragmentHtml(id,p,s)}
   ${id==='newstart'?`<section class="section"><div class="section-head"><p class="eyebrow">Вопросы</p><h2>Вопросы о гайде</h2></div>${faqHtml([...p.faq,...s.extraFaq])}</section>`:''}
   ${id==='newstart'?'':`<section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
@@ -2785,7 +2768,7 @@ function pageProduct(id){
   </div></section>`;
   const ob=app.querySelector('#openbundle');if(ob)ob.onclick=openDrawer;
   app.querySelectorAll('[data-scroll-tariffs]').forEach(b=>b.onclick=()=>{const el=document.getElementById('tariffs-block');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
-  bindAdd();bindShots();bindSaveResult();forceTop();
+  bindAdd();bindShots();bindSaveResult();exitArm('product',id,id,true);forceTop();
 }
 
 
@@ -2822,8 +2805,8 @@ function pageAbout(){
       <p class="quote">«Я не буду обещать, что он вернётся. Покажу, что происходит на самом деле, и что ты можешь сделать».</p>
       <ul class="ticks mt"><li>Тесты, которые показывают ваш сценарий</li><li>Гайды и аудиоинтенсив с конкретными шагами</li><li>Личные разборы по аудио с PDF после встречи</li></ul>
     </div>
-    <div>${authorCard()}
-      <section class="rcard mt"><h3 style="font-family:var(--serif);font-size:23px;margin-top:0">С чего начать</h3>
+    <div>
+      <section class="rcard"><h3 style="font-family:var(--serif);font-size:23px;margin-top:0">С чего начать</h3>
       <p class="small">Пройдите тест под вашу ситуацию или напишите мне в Telegram.</p>
       <a class="gold block" href="#/tests">Пройти тест</a>
       <a class="outline" href="https://t.me/back4heart" target="_blank" rel="noopener">Написать Роману в Telegram</a></section>
@@ -3014,7 +2997,7 @@ function resultScreen1(codes){
   ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Что с этим делать</button>
   ${saveResultHtml()}</div>`;
-  resultBuybar();bindSaveResult();bindResultOffer();
+  resultBuybar();bindSaveResult();bindResultOffer();exitArmResult();
   app.querySelector('#next').onclick=()=>go(resultScreen2);
   forceTop();
 }
@@ -3031,7 +3014,7 @@ function resultScreen2(){
   ${isSafetyResult(resultState.codes)?'':ifNothingHtml(r)}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Как восстановиться</button>
   ${saveResultHtml()}</div>`;
-  resultBuybar();bindSaveResult();bindResultOffer();
+  resultBuybar();bindSaveResult();bindResultOffer();exitArmResult();
   app.querySelector('#next').onclick=()=>go(offerScreen);
   forceTop();
 }
@@ -3040,6 +3023,7 @@ function isSafetyResult(codes){
 }
 function offerScreen(){
   const codes=resultState.codes,pid=routeProductId(codes);
+  exitArmResult();
   if(isSafetyResult(codes)){
     // Threat/control result: the consultation first, then the product
     // cards with prices below.
@@ -3088,7 +3072,6 @@ function offerScreen(){
       ${reason?`<section class="rcard mt"><p class="rsub"><span class="dot"></span>Почему именно этот материал</p><p>${esc(reason)}</p></section>`:''}
       <h2 style="margin-top:28px">Что внутри</h2>
       <ul class="ticks">${p.inside.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <p style="margin-top:18px"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
     </div>
     <div>
       <section class="rcard" id="offer-pay"><p class="badge">${pid==='newstart'?esc(L('Материал под ваш результат','Матеріал під ваш результат')):(bundle.has(pid)?esc(L('✓ Уже в вашем наборе','✓ Уже у вашому наборі')):esc(L('Материал под ваш результат','Матеріал під ваш результат')))}</p>
@@ -3099,7 +3082,6 @@ function offerScreen(){
         ${offerProofHtml(p)}
         ${bundleTimerLineHtml()}
         <a class="outline" href="#/product/${pid}">Подробная страница материала</a>
-        <p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
       </section>
       ${saveResultHtml()}
       <div class="mt">${authorCard()}</div>
@@ -3124,50 +3106,132 @@ function offerScreen(){
   resultBuybar();
   bindAdd();bindSaveResult();bindResultOffer();forceTop();
 }
-/* ---------- exit offer to bot ---------- */
-let exitShown=false;
-function exitProduct(){
-  const h=location.hash;
-  const m=h.match(/product\/(\w+)/); if(m)return m[1];
-  if(bundle.size)return [...bundle][0];
-  return 'intensive';
+/* ---------- exit offer: one free material, only when leaving without buying ---------- */
+const EXIT_SUPPRESS_MS=7*24*3600*1000;
+let exitCtx=null,exitEngaged=false,exitOpen=false,exitGuardKey='',exitOnGuard=false,exitGuardHash='',exitArmTimer=null;
+let exitScroll={maxY:0,samples:[]};
+function exitSuppressMark(){try{localStorage.setItem('b4h_exit_suppress_at',String(Date.now()))}catch(e){}}
+function exitSuppressed(){
+  try{
+    if(new URLSearchParams(location.search).get('paid')){exitSuppressMark();return true}
+    const at=Number(localStorage.getItem('b4h_exit_suppress_at')||0);
+    return !!(at&&Date.now()-at<EXIT_SUPPRESS_MS);
+  }catch(e){return false}
 }
-function showExitOffer(){
-  if(exitShown||sessionStorage.getItem('exitOffer'))return;
-  const h=location.hash;
-  if(!(h.includes('product/')||bundle.size))return;
-  exitShown=true;sessionStorage.setItem('exitOffer','1');
-  const uk=LOCALE.lang==='uk';
-  const title=uk?'Не готові зараз? Оберіть один безкоштовний матеріал':'Не готовы сейчас? Выберите один бесплатный материал';
-  const text=uk?'Можна забрати лише один із п’яти. Оберіть той, що зараз найближчий до вашої ситуації, інші залишаться у платних матеріалах.':'Забрать можно только один из пяти. Выберите тот, что сейчас ближе к вашей ситуации, остальные останутся в платных материалах.';
-  const opts=[
-    ['day1_intensive_','🎧 '+(uk?'Перший день інтенсиву безкоштовно':'Первый день интенсива бесплатно')],
-    ['frag_translator_','💬 '+(uk?'Фрагмент «Перекладу з чоловічої»':'Фрагмент «Перевода с мужского»')],
-    ['frag_redflags_','🚩 '+(uk?'Фрагмент про червоні прапори':'Фрагмент про красные флаги')],
-    ['frag_goodgirl_','🌿 '+(uk?'Фрагмент «Пастки хорошої дівчинки»':'Фрагмент «Ловушки хорошей девочки»')],
-    ['frag_newstart_','🌅 '+(uk?'Фрагмент «Нового старту після розлучення»':'Фрагмент «Нового старта после развода»')],
-  ];
-  const no=uk?'Ні, я далі чекатиму його повідомлення':'Нет, я продолжу ждать его сообщения';
+function exitMaterialLabel(m){
+  const labels={
+    otpusti:['Забрать «Закрытый диалог» бесплатно','Забрати «Закритий діалог» безкоштовно'],
+    intensive:['Забрать первый день интенсива бесплатно','Забрати перший день інтенсиву безкоштовно'],
+    translator:['Забрать фрагмент «Перевода с мужского» бесплатно','Забрати фрагмент «Перекладу з чоловічої» безкоштовно'],
+    redflags:['Забрать фрагмент «Руководства по красным флагам» бесплатно','Забрати фрагмент «Посібника із червоних прапорців» безкоштовно'],
+    goodgirl:['Забрать фрагмент «Ловушки хорошей девочки» бесплатно','Забрати фрагмент «Пастки хорошої дівчинки» безкоштовно'],
+    newstart:['Забрать фрагмент «Нового старта после развода» бесплатно','Забрати фрагмент «Нового старту після розлучення» безкоштовно']
+  };
+  const pair=labels[m]||labels.otpusti;
+  return L(pair[0],pair[1]);
+}
+function exitArm(page,material,product,immediate){
+  exitCtx={page:page,material:material,product:product||'',hash:location.hash||'#/'};
+  exitEngaged=!!immediate;
+  exitScroll={maxY:window.scrollY||0,samples:[]};
+  if(exitArmTimer){clearTimeout(exitArmTimer);exitArmTimer=null}
+  if(!immediate)exitArmTimer=setTimeout(exitEngage,15000);
+  exitMaybeGuard();
+}
+function exitArmResult(){
+  if(typeof resultState==='undefined'||!resultState||typeof current==='undefined'||!current)return;
+  if(isSafetyResult(resultState.codes)){exitDisarm();return}
+  const pid=resultState.pid||null;
+  exitArm('result',pid||'otpusti',pid||'consult',true);
+}
+function exitDisarm(){
+  exitCtx=null;exitEngaged=false;exitOnGuard=false;exitGuardKey='';
+  if(exitArmTimer){clearTimeout(exitArmTimer);exitArmTimer=null}
+}
+function exitEngage(){if(!exitCtx)return;exitEngaged=true;exitMaybeGuard()}
+function exitMaybeGuard(){
+  if(!exitCtx||!exitEngaged||exitSuppressed())return;
+  const key=exitCtx.page+'|'+exitCtx.hash+'|'+exitCtx.material;
+  if(exitGuardKey===key&&exitOnGuard)return;
+  try{
+    history.pushState({b4hExitGuard:key},'',location.href);
+    exitGuardKey=key;exitOnGuard=true;exitGuardHash=location.hash||'#/';
+  }catch(e){}
+}
+function exitCanShow(){
+  return !!(exitCtx&&exitEngaged&&!exitOpen&&!exitSuppressed()&&(location.hash||'#/')===exitCtx.hash);
+}
+function showExitOffer(trigger){
+  if(!exitCanShow())return false;
+  const ctx=exitCtx;
+  exitOpen=true;
+  exitSuppressMark();
+  track('exit_offer_shown',{context:ctx.page,product:ctx.product,material:ctx.material,trigger:trigger||''});
   const ov=document.createElement('div');
   ov.id='exit-offer';
   ov.innerHTML=`<div style="position:fixed;inset:0;background:rgba(10,8,6,.72);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px">
     <div style="max-width:440px;width:100%;background:#211c17;border:1px solid rgba(224,182,124,.35);border-radius:24px;padding:28px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
-      <h2 style="margin:0 0 12px;font-family:var(--serif);font-size:26px;color:#f5efe4">${title}</h2>
-      <p style="margin:0 0 18px;color:#cfc6b8;line-height:1.55">${text}</p>
-      ${opts.map(o=>`<a class="gold block" style="margin-bottom:10px" href="${botUrl(o[0]+LOCALE.lang)}" target="_blank" rel="noopener">${o[1]}</a>`).join('')}
-      <button id="exit-close" style="margin-top:8px;background:none;border:none;color:#a79c8e;font-size:15px;cursor:pointer">${no}</button>
+      <h2 style="margin:0 0 12px;font-family:var(--serif);font-size:26px;color:#f5efe4">${esc(L('Не готова сейчас покупать?','Не готова зараз купувати?'))}</h2>
+      <p style="margin:0 0 18px;color:#cfc6b8;line-height:1.55">${esc(L('Забери бесплатно в Telegram — пришлю сразу, без оплаты.','Забери безкоштовно в Telegram — надішлю одразу, без оплати.'))}</p>
+      <a class="gold block" id="exit-cta" data-tg="exit_offer" data-product="${esc(ctx.product)}" href="${freeBotUrl(ctx.material)}" target="_blank" rel="noopener">${esc(exitMaterialLabel(ctx.material))}</a>
+      <button id="exit-close" style="margin-top:14px;background:none;border:none;color:#c9bda9;font-size:15px;cursor:pointer">${esc(L('Нет, спасибо','Ні, дякую'))}</button>
     </div></div>`;
   document.body.appendChild(ov);
-  ov.querySelector('#exit-close').onclick=()=>ov.remove();
-  ov.addEventListener('click',e=>{if(e.target===ov.firstElementChild)ov.remove()});
+  const close=(reason)=>{
+    if(!exitOpen)return;
+    exitOpen=false;ov.remove();exitSuppressMark();
+    if(reason==='close')track('exit_offer_close',{context:ctx.page,product:ctx.product,material:ctx.material,trigger:trigger||''});
+  };
+  ov.querySelector('#exit-close').onclick=()=>close('close');
+  ov.addEventListener('click',e=>{if(e.target===ov.firstElementChild)close('close')});
+  ov.querySelector('#exit-cta').addEventListener('click',()=>{
+    track('exit_offer_click',{context:ctx.page,product:ctx.product,material:ctx.material,trigger:trigger||''});
+    close('click');
+  });
+  return true;
 }
-document.addEventListener('mouseleave',e=>{if(e.clientY<=0)showExitOffer()});
-setTimeout(()=>{if(window.innerWidth<820)showExitOffer()},60000);
+/* desktop: cursor leaves through the top */
+document.addEventListener('mouseleave',e=>{
+  if(e.clientY<=0&&window.innerWidth>=820)showExitOffer('mouseleave');
+});
+/* back button: the guard entry sits on top of the armed page, so the first
+   back lands on the same page (same hash) and shows the offer; the next
+   back leaves for real. Internal navigation changes the hash and is
+   handled by the router, which disarms/re-arms per page. */
+window.addEventListener('popstate',function(){
+  const wasGuard=exitOnGuard;
+  exitOnGuard=false;
+  if(wasGuard&&(location.hash||'#/')===exitGuardHash&&exitCanShow())showExitOffer('back');
+});
+/* engagement by scroll on home/catalog + fast scroll back to the top */
+window.addEventListener('scroll',function(){
+  if(!exitCtx)return;
+  const y=window.scrollY||0,t=Date.now();
+  const maxScroll=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
+  if(y>exitScroll.maxY)exitScroll.maxY=y;
+  if(!exitEngaged&&y>=maxScroll*0.4)exitEngage();
+  const s=exitScroll;
+  s.samples.push([t,y]);
+  while(s.samples.length&&s.samples[0][0]<t-300)s.samples.shift();
+  const deep=s.maxY>1200||s.maxY>=maxScroll*0.5;
+  if(deep&&s.samples.length>1&&exitCanShow()){
+    const t0=s.samples[0][0],y0=s.samples[0][1];
+    if(y0-y>=350&&t-t0<=300&&y<=700)showExitOffer('scroll_up');
+  }
+},{passive:true});
+/* already clicked checkout or Telegram: do not show the offer */
+document.addEventListener('click',function(e){
+  const a=e.target.closest&&e.target.closest('a');
+  if(!a)return;
+  const href=a.getAttribute('href')||'';
+  if(a.dataset.pay||href.includes('t.me/'))exitSuppressMark();
+},true);
 /* ---------- router ---------- */
 function setActive(route){
   document.querySelectorAll('#mainnav a').forEach(a=>a.classList.toggle('active',a.dataset.route===route));
 }
 function router(){
+  exitDisarm();
   closeDrawer();
   document.body.classList.remove('has-buybar');
   const h=location.hash.replace(/^#\/?/,'');
