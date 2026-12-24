@@ -1164,7 +1164,7 @@ function paySystemOf(url){
    (2026-12-23): translator $14.99 -> 1249, intensive/redflags/goodgirl
    $9.99 -> 849, guide+consultation and intensive+review $50/$49.99 -> 4149.
    Bundle consultation add-on is 2049 (half of $50 at the same rate). */
-const RUB_PRICES={'https://web.tribute.tg/p/OYk':1249,'https://web.tribute.tg/p/zK6':849,'https://web.tribute.tg/p/JBj':849,'https://web.tribute.tg/p/JBk':849,'https://web.tribute.tg/p/IUs':4149,'https://web.tribute.tg/p/zKa':4149};
+const RUB_PRICES={'https://web.tribute.tg/p/OYk':1699,'https://web.tribute.tg/p/zK6':1699,'https://web.tribute.tg/p/JBj':1350,'https://web.tribute.tg/p/JBk':1349,'https://web.tribute.tg/p/IUs':4150,'https://web.tribute.tg/p/zKa':7795}; /* actual Tribute checkout prices, checked 2026-12-24 */
 const RUB_PRODUCT_PRICES={translator:1249,intensive:849,redflags:849,goodgirl:849};
 function rubLabel(price){return price?('Оплатить в рублях · '+price+' ₽ · СБП, МИР'):'Оплатить в рублях · СБП, МИР'}
 function payLabel(sys,tariff,url,cur){
@@ -1173,8 +1173,8 @@ function payLabel(sys,tariff,url,cur){
      The hryvnia-amount label below is only a fallback for a future
      UAH-only tariff: no surprise currency on the payment page. */
   if(sys==='wayforpay'&&cur==='₴'&&!LOCALE.ua)return L('Оплатить картой · ','Оплатити карткою · ')+(tariff.uah||tariff.price)+' ₴';
-  if(sys==='wayforpay')return L('Оплатить','Оплатити');
-  if(sys==='stripe')return L('Оплатить','Оплатити');
+  if(sys==='wayforpay'&&LOCALE.ua)return L('Оплатить · ','Оплатити · ')+(tariff.uah||tariff.price)+' ₴';
+  if(sys==='wayforpay'||sys==='stripe')return L('Оплатить · $','Оплатити · $')+tariff.price;
   return rubLabel(RUB_PRICES[url]);
 }
 function bundleRubPrice(){
@@ -1200,7 +1200,11 @@ function payLinksHtml(tariff){
     .filter((l,i,arr)=>l.sys!=='wayforpay'||arr.filter(x=>x.sys==='wayforpay').length<2||l.cur===(LOCALE.ua?'₴':'$'))
     .sort((a,b)=>rank(a)-rank(b));
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
-  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||''))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url,l.cur)}</a>`).join('')+payIconsHtml();
+  const hasWfpUsd=links.some(l=>l.sys==='wayforpay'&&l.cur==='$');
+  const notes=[];
+  if(hasWfpUsd&&!LOCALE.ua)notes.push(L('Цена в долларах. На странице оплаты сумма может быть показана в гривне по курсу банка — это та же сумма в долларах, указанная на кнопке.','Ціна в доларах. На сторінці оплати сума може бути показана в гривні за курсом банку — це та сама сума в доларах, вказана на кнопці.'));
+  notes.push(L('После оплаты откроется Telegram-бот с доступом к материалу. Если материал не пришёл автоматически, напишите Роману в Telegram и пришлите подтверждение оплаты — он отправит доступ вручную, как правило в течение 24 часов.','Після оплати відкриється Telegram-бот із доступом до матеріалу. Якщо матеріал не надійшов автоматично, напишіть Роману в Telegram і надішліть підтвердження оплати — він надішле доступ вручну, як правило протягом 24 годин.'));
+  return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||''))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url,l.cur)}</a>`).join('')+payIconsHtml()+notes.map(x=>`<p class="muted" style="font-size:13.5px;line-height:1.5;margin:10px 0 0">${esc(x)}</p>`).join('');
 }
 function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
@@ -1432,7 +1436,7 @@ function paymentShort(){
 }
 function trustHtml(id){
   const items=[
-    L('Мгновенный доступ сразу после оплаты','Миттєвий доступ одразу після оплати'),
+    L('Доступ через Telegram-бот после оплаты','Доступ через Telegram-бота після оплати'),
     L('Читать и слушать с телефона, без регистрации','Читати й слухати з телефона, без реєстрації'),
     paymentShort()
   ];
@@ -1505,11 +1509,7 @@ function bindSaveResult(scope){
     a.onclick=()=>{a.href=resultBotUrl()};
   });
 }
-function bundleTimerLineHtml(){
-  if(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart')return '';
-  if(!bundleDiscountActive())return '';
-  return `<p class="bundle-timer bundle-timer-line">${esc(L('Скидка на набор действует ещё ','Знижка на набір діє ще ')+fmtCountdown(bundleTimeLeft()))}</p>`;
-}
+function bundleTimerLineHtml(){return ''}
 function offerProofHtml(p){
   const r=p.reviews&&p.reviews[0];
   if(!r)return '';
@@ -1552,7 +1552,7 @@ const BUNDLE_CONSULT_LINKS={'intensive,translator':['https://secure.wayforpay.co
 
 const BUNDLE_TRIBUTE_LINKS={'intensive,translator': 'https://web.tribute.tg/p/Poq', 'redflags,translator': 'https://web.tribute.tg/p/Pot', 'goodgirl,translator': 'https://web.tribute.tg/p/Pov', 'intensive,redflags': 'https://web.tribute.tg/p/Poy', 'goodgirl,intensive': 'https://web.tribute.tg/p/PoB', 'goodgirl,redflags': 'https://web.tribute.tg/p/PoF', 'intensive,redflags,translator': 'https://web.tribute.tg/p/PoI', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/PoM', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/PoS', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/PoY', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pp1'};
 const BUNDLE_TRIBUTE_CONSULT_LINKS={'intensive,redflags,translator': 'https://web.tribute.tg/p/PoJ', 'goodgirl,intensive,translator': 'https://web.tribute.tg/p/PoP', 'goodgirl,redflags,translator': 'https://web.tribute.tg/p/PoV', 'goodgirl,intensive,redflags': 'https://web.tribute.tg/p/Pp0', 'goodgirl,intensive,redflags,translator': 'https://web.tribute.tg/p/Pp2'};
-function bundleTributeLink(){if(LOCALE.ua)return null;if(LOCALE.ukBrowser&&LOCALE.country!=='BY')return null;const key=[...bundle].sort().join(',');return ((bundleConsult&&consultAllowed())?BUNDLE_TRIBUTE_CONSULT_LINKS:BUNDLE_TRIBUTE_LINKS)[key]||null}
+function bundleTributeLink(){return null;if(LOCALE.ua)return null;if(LOCALE.ukBrowser&&LOCALE.country!=='BY')return null;const key=[...bundle].sort().join(',');return ((bundleConsult&&consultAllowed())?BUNDLE_TRIBUTE_CONSULT_LINKS:BUNDLE_TRIBUTE_LINKS)[key]||null}
 let bundleConsult=false;
 function consultPrice(){return LOCALE.ua?1100:25}
 function consultAllowed(){const n=bundle.size;if(n<2||!bundleDiscountActive())return false;const total=bundleSum()*(1-discount(n))+consultPrice();return total>=(LOCALE.ua?2200:50)}
@@ -1567,9 +1567,9 @@ function bundleDeadline(){
   return d;
 }
 function bundleTimeLeft(){return Math.max(0,bundleDeadline()-Date.now())}
-function bundleDiscountActive(){return bundleTimeLeft()>0}
+function bundleDiscountActive(){return true} /* bundle discount is permanent: no countdown, no expired state */
 function fmtCountdown(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-setInterval(()=>{document.querySelectorAll('.bundle-timer').forEach(el=>{el.textContent=bundleDiscountActive()?(L('Скидка на набор действует ещё ','Знижка на набір діє ще ')+fmtCountdown(bundleTimeLeft())):L('Скидка на набор закончилась','Знижка на набір закінчилася')})},1000);
+setInterval(()=>{document.querySelectorAll('.bundle-timer').forEach(el=>{el.textContent=''})},1000);
 function bundleSum(){return [...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0)}
 let toastT=null;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
@@ -1650,11 +1650,11 @@ function renderDrawer(){
       <div class="totrow"><span>Материалы (${n})</span><span>${fmtMoney(sum)}</span></div>
       ${disc?`<div class="totrow"><span>Скидка набора ${Math.round(disc*100)}%</span><span style="color:var(--gold)">−${fmtMoney(sum*disc)}</span></div>`:''}
       ${(bundleConsult&&consultAllowed())?`<div class="totrow"><span>${esc(L('Консультация со скидкой 50%','Консультація зі знижкою 50%'))}</span><span>${fmtMoney(consultPrice())}</span></div>`:''}
-      <p class="bundle-timer" style="color:var(--gold);font-weight:700;text-align:center;margin:14px 0 0"></p><div class="totrow grand"><span>Итого со скидкой</span><span>${fmtMoney(total)}</span></div>
+      <p class="bundle-timer" style="color:var(--gold);font-weight:700;text-align:center;margin:14px 0 0"></p><div class="totrow grand"><span>Итого</span><span>${fmtMoney(total)}</span></div>
     </div>`;
     if(disc&&bundleDiscountActive()&&bundlePayLink()){
-      h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" data-cur="${LOCALE.currency==='UAH'?'₴':'$'}" data-price="${total.toFixed(2)}" data-product="${[...bundle].sort().join(',')}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить','Оплатити'))}</a>
-      <p class="muted" style="text-align:center">${esc(L('После оплаты вы перейдёте в Telegram-бот, где получите доступы ко всем материалам набора.','Після оплати ви перейдете в Telegram-бота, де отримаєте доступи до всіх матеріалів набору.'))}</p>`;
+      h+=`<a class="gold block" data-pay="${LOCALE.country==='BY'?'stripe':'wayforpay'}" data-cur="${LOCALE.currency==='UAH'?'₴':'$'}" data-price="${total.toFixed(2)}" data-product="${[...bundle].sort().join(',')}" href="${bundlePayLink()}" target="_blank" rel="noopener">${esc(L('Оплатить набор · ','Оплатити набір · ')+fmtMoney(total))}</a>
+      <p class="muted" style="text-align:center">${esc(L('Один платёж за весь набор. После оплаты вы перейдёте в Telegram-бот с доступами ко всем материалам набора. Если доступ не пришёл автоматически, напишите Роману в Telegram с подтверждением оплаты — он отправит доступы вручную, как правило в течение 24 часов.','Один платіж за весь набір. Після оплати ви перейдете в Telegram-бота з доступами до всіх матеріалів набору. Якщо доступ не надійшов автоматично, напишіть Роману в Telegram із підтвердженням оплати — він надішле доступи вручну, як правило протягом 24 годин.'))}${(!LOCALE.ua&&LOCALE.country!=='BY')?esc(L(' Цена в долларах; на странице оплаты сумма может быть показана в гривне по курсу банка — это та же сумма.',' Ціна в доларах; на сторінці оплати сума може бути показана в гривні за курсом банку — це та сама сума.')):''}</p>`;
       if(bundleTributeLink())h+=`<a class="outline" data-pay="tribute" data-cur="₽" data-price="${bundleRubPrice()||''}" data-product="${[...bundle].sort().join(',')}" href="${bundleTributeLink()}" target="_blank" rel="noopener">${rubLabel(bundleRubPrice())}</a>`;
     }else if(disc){
       h+=`<p class="muted mt">Скидка набора применяется при заказе через Telegram: отправьте готовый текст заказа — Роман пришлёт ссылку на оплату набора и доступы ко всем материалам.</p>
@@ -1664,12 +1664,14 @@ function renderDrawer(){
       <a class="outline" href="https://t.me/back4heart" target="_blank" rel="noopener">Написать Роману в Telegram</a>
       <p class="muted center" style="margin:16px 0 4px">или оплатите материалы по отдельности:</p>`;
     }else{
-      h+=`<p class="muted mt">Оплатите удобным способом — доступ придёт сразу после оплаты. Добавьте второй материал, чтобы получить скидку 10% на набор.</p>`;
+      h+=`<p class="muted mt">${esc(L('Оплатите удобным способом. После оплаты откроется Telegram-бот с доступом; если материал не пришёл автоматически, напишите Роману в Telegram с подтверждением оплаты — он отправит доступ вручную. Добавьте второй материал, чтобы получить скидку 10% на набор.','Оплатіть зручним способом. Після оплати відкриється Telegram-бот із доступом; якщо матеріал не надійшов автоматично, напишіть Роману в Telegram із підтвердженням оплати — він надішле доступ вручну. Додайте другий матеріал, щоб отримати знижку 10% на набір.'))}</p>`;
     }
     h+=trustHtml('');
-    h+=[...bundle].map(id=>{const p=PRODUCTS[id],t=p.tariffs[0];return `<div class="rcard" style="padding:18px;margin:0 0 12px">
-      <h3 style="font-size:16.5px">${esc(p.title)} · ${fmtMoney(priceOf(p))}</h3>
-      <div class="paylinks">${payLinksHtml(t)}</div></div>`}).join('');
+    if(!(disc&&bundleDiscountActive()&&bundlePayLink())){
+      h+=[...bundle].map(id=>{const p=PRODUCTS[id],t=p.tariffs[0];return `<div class="rcard" style="padding:18px;margin:0 0 12px">
+        <h3 style="font-size:16.5px">${esc(p.title)} · ${fmtMoney(priceOf(p))}</h3>
+        <div class="paylinks">${payLinksHtml(t)}</div></div>`}).join('');
+    }
   }
   drawer.innerHTML=h;
   drawer.querySelector('#dclose').onclick=closeDrawer;
@@ -1730,7 +1732,7 @@ function bundleHeaderHtml(){
       <p style="color:var(--gold);margin:0">${next}</p>
     </div></div>`;
 }
-setInterval(()=>{document.querySelectorAll('.bundle-clock').forEach(el=>{el.textContent=bundleDiscountActive()?('00:'+fmtCountdown(bundleTimeLeft())):'00:00:00'})},1000);
+setInterval(()=>{document.querySelectorAll('.bundle-clock').forEach(el=>{el.textContent=''})},1000);
 function bundleRow(excludeTitle){
   return `<div class="bundle-row">${ORDER.map(id=>{const p=PRODUCTS[id];return `<div class="bundle-card" data-bundle-card="${id}">
     <div class="bh" style="background-image:url('${p.img}')"></div>
@@ -2000,7 +2002,7 @@ function pageProduct(id){
       <a class="${p.free?'gold block':'outline'}" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${p.free?esc(p.free.label):esc(L('Сначала бесплатный фрагмент в Telegram','Спочатку безкоштовний фрагмент у Telegram'))}</a>
     </div>
     <div>
-      <section class="rcard"><p class="badge">${id==='newstart'?'Гайд отдельно':'✓ Уже в вашем наборе'}</p>
+      <section class="rcard"><p class="badge">${id==='newstart'?esc(L('Гайд отдельно','Гайд окремо')):(bundle.has(id)?esc(L('✓ Уже в вашем наборе','✓ Уже у вашому наборі')):esc(L('Материал Романа Вельда','Матеріал Романа Вельда')))}</p>
         <h3 style="font-family:var(--serif);font-size:24px;margin-top:8px">${esc(p.title)}</h3>
         <p class="rsub">${esc(p.format)}</p>
         <span class="price">${fmtMoney(priceOf(p))}</span>${oldHtml(p)}
@@ -2321,7 +2323,7 @@ function offerScreen(){
       <p style="margin-top:18px"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
     </div>
     <div>
-      <section class="rcard" id="offer-pay"><p class="badge">${pid==='newstart'?'Материал под ваш результат':'✓ Уже в вашем наборе'}</p>
+      <section class="rcard" id="offer-pay"><p class="badge">${pid==='newstart'?esc(L('Материал под ваш результат','Матеріал під ваш результат')):(bundle.has(pid)?esc(L('✓ Уже в вашем наборе','✓ Уже у вашому наборі')):esc(L('Материал под ваш результат','Матеріал під ваш результат')))}</p>
         <div class="offer-price-row" style="margin-top:8px"><h3>${esc(p.title)}</h3><span><span class="price" style="font-size:32px">${fmtMoney(priceOf(p))}</span>${oldHtml(p,'font-size:16px')}</span></div>
         <p class="rsub" style="margin-top:8px">${esc(p.format)}</p>
         ${anchorHtml(pid,p)}${trustHtml(pid)}
