@@ -484,7 +484,7 @@ h1{letter-spacing:-.01em}
       <a href="https://www.instagram.com/back4heart/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.threads.com/@back4heart" target="_blank" rel="noopener">Threads</a>
       <a href="https://www.tiktok.com/@back4heart" target="_blank" rel="noopener">TikTok</a>
-      <a href="mailto:info@back4heart.site">info@back4heart.site</a>
+      <a href="mailto:info@back4heart.site · Продавец: Роман Вельд, проект back4heart">info@back4heart.site</a>
       <a href="oferta.html" target="_blank" rel="noopener">Публичная оферта</a>
       <a href="policy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
     </div>
@@ -865,7 +865,7 @@ const UI_DICT={
 'Так вы сначала получаете структуру из материала, а на встрече разбираем именно вашу ситуацию.':'Так ви спочатку отримуєте структуру з матеріалу, а на зустрічі розбираємо саме вашу ситуацію.',
 'Гайд + консультация':'Гайд + консультація',
 '«Перевод с мужского» + личный разбор':'«Переклад із чоловічої» + особистий розбір',
-'92 страницы гайда о его словах, молчании и возвращениях — и личная консультация, где разбираем ваши вопросы и фокус дальнейших действий.':'92 сторінки гайда про його слова, мовчання й повернення — та особиста консультація, де розбираємо ваші запитання й фокус подальших дій.',
+'92 страницы о том, что значат его слова, молчание и возвращения. И личный разбор: твои вопросы и что делать дальше.':'92 сторінки гайда про його слова, мовчання й повернення — та особиста консультація, де розбираємо ваші запитання й фокус подальших дій.',
 'Подробнее о гайде':'Докладніше про гайд','Интенсив + разбор':'Інтенсив + розбір',
 'Аудиоинтенсив + личный разбор':'Аудіоінтенсив + особистий розбір',
 '7 дней аудиоинтенсива после расставания и личный разбор вашего кейса: где вы сейчас и какой шаг будет следующим.':'7 днів аудіоінтенсиву після розставання й особистий розбір вашого кейсу: де ви зараз і який крок буде наступним.',
@@ -1979,6 +1979,7 @@ async function initLocale(){
 
 
 /* ---------- analytics funnel + UTM (GA4 via gtag, Meta via CustomEvent) ---------- */
+try{const _r=new URLSearchParams(location.search).get('ref');if(_r)localStorage.setItem('b4h_ref',JSON.stringify({ref:_r,ts:Date.now()}));}catch(e){}
 const UTM_KEYS=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
 let UTM={};
 (function captureUtm(){
@@ -2074,7 +2075,7 @@ document.addEventListener('click',function(e){
     }
     if(a.dataset.pay){
       const m=location.hash.match(/product\/([a-z]+)/);
-      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.cur==='₴'?'UAH':(a.dataset.cur==='₸'?'KZT':(a.dataset.cur==='$'?'USD':(a.dataset.cur==='₽'?'RUB':(a.dataset.pay==='stripe'?'USD':(LOCALE.currency||'USD'))))),product:a.dataset.product||(m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||'')),test:(typeof current!=='undefined'&&current)?current.id:'',context:location.hash||'#/'};
+      const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.cur==='₴'?'UAH':(a.dataset.cur==='₸'?'KZT':(a.dataset.cur==='$'?'USD':(a.dataset.cur==='₽'?'RUB':(a.dataset.pay==='stripe'?'USD':(LOCALE.currency||'USD'))))),product:a.dataset.product||(m?m[1]:((typeof resultState!=='undefined'&&resultState&&resultState.pid)||'')),test:(typeof current!=='undefined'&&current)?current.id:'',context:location.hash||'#/',ref:(()=>{try{const v=JSON.parse(localStorage.getItem('b4h_ref')||'null');return v&&Date.now()-v.ts<2592e6?v.ref:''}catch(e){return ''}})()};
       track('price_click',params);track('checkout_start',params);
       try{localStorage.setItem('back4heart_last_checkout',JSON.stringify(Object.assign({at:Date.now(),ref:'b4h-'+Date.now().toString(36)},params,UTM)))}catch(e){}
     }
@@ -2785,17 +2786,17 @@ function pageConsult(){
       <section class="rcard"><div class="stepnum">4</div><h3>Честную рекомендацию</h3><p class="small">Если вашей задаче лучше подойдёт гайд или тест, Роман скажет об этом прямо.</p></section>
     </div>
   </section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Только консультация или вместе с материалом</h2>
-    <p class="lead">Можно прийти только на разбор. А можно сначала получить структуру из материала, а на встрече разобрать именно вашу ситуацию.</p></div>
+  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Консультация с гайдом в подарок</h2>
+    <p class="lead">Можно только на разбор. А можно сначала взять материал, а на встрече разобрать именно твою ситуацию.</p></div>
     <div class="grid c2">
-      <section class="rcard"><p class="badge">Только консультация</p><h3 style="font-family:var(--serif);font-size:23px">Личный разбор без материала</h3>
-        <p class="small">Аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц. Время согласуем в Telegram, оплата после согласования времени.</p>
+      <section class="rcard"><p class="badge">Консультация + гайд в подарок</p><h3 style="font-family:var(--serif);font-size:23px">Личный разбор и гайд «Перевод с мужского» в подарок</h3>
+        <p class="small">Созвон голосом на 60 минут, без камеры, и PDF с разбором твоей ситуации, около 15 страниц. Гайд «Перевод с мужского» за $14.99 отдам в подарок, чтобы ты пришла на разбор уже с пониманием его слов. Время согласуем в Telegram.</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf({price:50,uah:2200,kzt:23000}))}</span></p>
         <div class="paylinks">${payLinksHtml({price:50,uah:2200,kzt:23000,pay:[['Оплатить картой','$','https://secure.wayforpay.com/button/ba118ed66f4bd'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bc158f34f69e3'],['Оплатить картой','₸','https://secure.wayforpay.com/button/b1572ac89d1b4']]})}</div>
         <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">После оплаты напиши Роману в Telegram, согласуете время.</p>
         <a class="outline" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">Сначала согласовать время в Telegram</a></section>
       <section class="rcard"><p class="badge">Гайд + консультация</p><h3 style="font-family:var(--serif);font-size:23px">«Перевод с мужского» + личный разбор</h3>
-        <p class="small">92 страницы гайда о его словах, молчании и возвращениях — и личная консультация, где разбираем ваши вопросы и фокус дальнейших действий.</p>
+        <p class="small">92 страницы о том, что значат его слова, молчание и возвращения. И личный разбор: твои вопросы и что делать дальше.</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.translator.tariffs[1]))}</span></p>
         <div class="paylinks">${payLinksHtml(PRODUCTS.translator.tariffs[1])}</div>
         <a class="outline" href="#/product/translator">Подробнее о гайде</a></section>
