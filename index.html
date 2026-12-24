@@ -1964,7 +1964,7 @@ async function initLocale(){
   LOCALE.kz=(country==='KZ'&&!ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
-  LOCALE.systems=['wayforpay']; /* Roman: WayForPay for all countries */ /* Tribute buttons hidden while products are on moderation */
+  LOCALE.systems=(LOCALE.country==='BY'||LOCALE.country==='RU')?['stripe']:(['KZ','KG','UZ','TJ','AM','AZ','GE','MD'].includes(LOCALE.country)?['wayforpay','stripe']:['wayforpay']); /* Roman 2026-12-24: BY/RU Stripe only, KZ-like two options, rest WayForPay */ /* Tribute buttons hidden while products are on moderation */
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
