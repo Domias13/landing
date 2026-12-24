@@ -2433,24 +2433,11 @@ function externalCardsHtml(){
 }
 
 function bundleHeaderHtml(){
-  const n=bundle.size;
-  const sum=[...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0);
-  const total=sum*(1-discount(n));
-  const next=n<2?'Ещё 1 материал — и скидка 10%':n===2?'Ещё 1 материал — и скидка 15%':n===3?'Ещё 1 материал — и скидка 25%':'Максимальная скидка 25% уже ваша';
   return `<div style="text-align:center">
     <p style="display:inline-block;background:rgba(224,182,124,.18);color:var(--gold);border-radius:999px;padding:7px 18px;font-weight:700;margin:0 0 14px">Выгоднее вместе</p>
     <h2 style="text-align:center;margin:0 0 12px">Собери свой набор<br>со скидкой до 25%</h2>
-    <p class="lead" style="text-align:center">Материалы дополняют друг друга. Листай, читай, о чём каждый, и добавляй те, что откликаются.</p>
-    <p class="bundle-timer" style="color:var(--muted);margin:16px 0 2px"></p>
-    <p style="font-size:38px;font-weight:800;letter-spacing:.04em;margin:0" class="bundle-clock"></p>
-    <p class="muted" style="margin:8px 0 18px">2 — 10% · 3 — 15% · 4 — 25%</p>
-    <div style="background:rgba(237,230,218,.06);border:1px solid rgba(224,182,124,.25);border-radius:24px;padding:20px;margin:0 auto 20px;max-width:520px">
-      <p style="margin:0">В наборе: ${n} ${n===1?'материал':n>1&&n<5?'материала':'материалов'}</p>
-      <p style="font-size:36px;font-weight:800;margin:6px 0">${fmtMoney(total)}</p>
-      <p style="color:var(--gold);margin:0">${next}</p>
-    </div></div>`;
+    </div>`;
 }
-setInterval(()=>{document.querySelectorAll('.bundle-clock').forEach(el=>{el.textContent=''})},1000);
 function bundleRow(excludeTitle){
   return `<div class="bundle-row">${ORDER.map(id=>{const p=PRODUCTS[id];return `<div class="bundle-card" data-bundle-card="${id}">
     <div class="bh" style="background-image:url('${p.img}')"></div>
