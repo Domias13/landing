@@ -1844,8 +1844,8 @@ function consultSlotsHtml(){
   const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return fmt.format(d)});
   const times=['08:00','10:00','12:00','14:00','16:00','18:00','20:00'];
   return `<div style="margin:14px 0"><p style="font-weight:600;margin:0 0 8px">Выбери время, ближайшие 14 дней</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${days.map((d,i)=>`<button type="button" class="outline slot-day" data-day="${d}" style="padding:8px 11px">${d}</button>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">${times.map(t=>`<button type="button" class="outline slot-time" data-time="${t}" style="padding:8px 11px">${t}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${days.map((d,i)=>`<button type="button" class="outline slot-day" data-day="${d}" style="padding:8px 11px;width:auto;flex:0 0 auto">${d}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${times.map(t=>`<button type="button" class="outline slot-time" data-time="${t}" style="padding:8px 11px;width:auto;flex:0 0 auto">${t}</button>`).join('')}</div>
   <p class="muted" id="slot-note" style="font-size:14px;margin:10px 0 0">Время по Иерусалиму. Выбери день и час, потом оплачивай. Занятые слоты смотри в календаре записи.</p></div>
 `;
 }
