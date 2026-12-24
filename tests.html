@@ -1210,7 +1210,7 @@ function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
   if(LOCALE.ua)return 'Оплата карткою у гривні.';
   if(LOCALE.lang==='uk')return 'Оплата карткою у гривні.';
-  return 'Оплата картой или в рублях через СБП и МИР.';
+  return 'Оплата картой.';
 }
 function translateData(x){
   if(typeof x==='string')return UA_DICT[x]||UI_DICT[x]||x;
@@ -1331,7 +1331,7 @@ async function initLocale(){
   LOCALE.ua=(country==='UA')||(!country&&ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':'USD';
-  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe','rubles']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe','rubles']):(LOCALE.ukBrowser?['wayforpay']:['wayforpay','rubles'])));
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe']):['wayforpay'])); /* Tribute buttons hidden while products are on moderation */
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
@@ -1432,7 +1432,7 @@ function paymentShort(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?L('Оплата картой в гривне','Оплата карткою у гривні'):L('Оплата картой','Оплата карткою');
   if(LOCALE.ua)return L('Оплата картой в гривне','Оплата карткою у гривні');
   if(LOCALE.lang==='uk')return L('Оплата картой в гривне','Оплата карткою у гривні');
-  return 'Оплата картой или в рублях';
+  return 'Оплата картой';
 }
 function trustHtml(id){
   const items=[
@@ -1441,7 +1441,7 @@ function trustHtml(id){
     paymentShort()
   ];
   if(id==='intensive')items.push(L('Гарантия возврата в течение 7 дней, если не подойдёт','Гарантія повернення протягом 7 днів, якщо не підійде'));
-  else if(id)items.push(L('Сначала бесплатный фрагмент — потом решение о покупке','Спочатку безкоштовний фрагмент — потім рішення про покупку'));
+  else items.push(L('Возврат в течение 7 дней, если материал не соответствует описанию или доступ не предоставлен','Повернення протягом 7 днів, якщо матеріал не відповідає опису або доступ не надано'));
   return `<ul class="trustrow">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 function anchorHtml(id,p){
@@ -1526,7 +1526,6 @@ function resultOfferHtml(){
     <p class="small" style="margin-top:8px">${esc(p.format)}</p>
     <button class="gold block" data-result-offer>${esc(L('Получить материал','Отримати матеріал'))}</button>
     ${offerProofHtml(p)}
-    <p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
     ${bundleTimerLineHtml()}
   </section>`;
 }
@@ -1752,7 +1751,8 @@ function authorCard(){
   return `<section class="rcard"><div class="authorline">
     <img class="author-avatar" src="img/d76e0731547b.jpg" alt="Роман Вельд">
     <div><h3 style="margin:0;font-family:var(--serif);font-size:23px">Роман Вельд</h3><p class="rsub" style="margin:2px 0 0">Психология отношений · @back4heart</p></div></div>
-    <p class="small mt">Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Автор тестов и материалов back4heart: пошаговые руководства без жаргона, которые отсекают шум и дают понятный план.</p>
+    <p class="small mt">${esc(L('Помогаю женщинам пережить расставание и развод, понять поведение мужчины и вернуть опору на себя. Автор 16 тестов и материалов back4heart: пошаговые руководства без жаргона, которые отсекают шум и дают понятный план.','Допомагаю жінкам пережити розставання й розлучення, зрозуміти поведінку чоловіка й повернути опору на себе. Автор 16 тестів і матеріалів back4heart.'))}</p>
+    <p class="small" style="margin-top:10px">${esc(L('Меня читают: 11,7 тыс. подписчиков в Threads, 29 тыс. в TikTok и 31,6 тыс. на Facebook.','Мене читають: 11,7 тис. підписників у Threads, 29 тис. у TikTok і 31,6 тис. на Facebook.'))}</p>
     <p class="quote" style="margin:16px 0 0">«Я не продаю надежду. Я продаю структуру. Когда вы посреди чего-то трудного, вам нужна не мотивационная речь — вам нужна карта».</p>
   </section>`;
 }
@@ -1924,7 +1924,6 @@ function pageProduct(id){
   app.innerHTML=`
   <button class="back" id="backbtn">← Все материалы</button>
   ${heroHtml(p.title,p.tagline,p.badge+' · Роман Вельд',p.img)}
-  ${freeFragmentHtml(id,p,s)}
   <div class="chips">${s.chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
   <section class="section" style="margin-top:34px"><div class="grid c2">
     <div>
@@ -1941,9 +1940,9 @@ function pageProduct(id){
         <span class="price">${fmtMoney(priceOf(p))}</span>${oldHtml(p)}
         <p class="small" style="margin:10px 0 4px">${paymentText()} Доступ сразу после оплаты. ${id==='newstart'?'Этот гайд продаётся отдельно и не входит в набор со скидкой.':'Можно добавить в набор с другими материалами и получить скидку до 25%.'}</p>
         ${anchorHtml(id,p)}${trustHtml(id)}
-        ${p.free?`<a class="gold block" data-tg="free_day1" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${esc(p.free.label)}</a>`:''}
         ${id==='newstart'?'':`<button class="add" data-add="${id}" style="margin-top:12px">Добавить в набор</button>`}
-        <button class="outline" data-scroll-tariffs>Выбрать вариант и оплатить</button>
+        <button class="gold block" data-scroll-tariffs style="margin-top:12px">Выбрать вариант и оплатить</button>
+        ${p.free?`<p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="free_day1" data-product="${id}" href="${freeBotUrl(id)}" target="_blank" rel="noopener">${esc(p.free.label)}</a></p>`:''}
         
         <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)}</span></div>
       </section>
@@ -2027,6 +2026,7 @@ function pageProduct(id){
     ${trustHtml(id)}
     <div class="assurance"><span class="check">✓</span><span>${esc(s.assurance)} Вопросы по оплате или доступу — <a href="https://t.me/back4heart" target="_blank" rel="noopener">Telegram</a> или <a href="mailto:info@back4heart.site">info@back4heart.site</a>.</span></div>
   </section>
+  ${freeFragmentHtml(id,p,s)}
   ${id==='newstart'?`<section class="section"><div class="section-head"><p class="eyebrow">Вопросы</p><h2>Вопросы о гайде</h2></div>${faqHtml([...p.faq,...s.extraFaq])}</section>`:''}
   ${id==='newstart'?'':`<section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
@@ -2117,9 +2117,13 @@ function pageConsult(){
       <section class="rcard"><div class="stepnum">4</div><h3>Честную рекомендацию</h3><p class="small">Если вашей задаче лучше подойдёт гайд или тест, Роман скажет об этом прямо.</p></section>
     </div>
   </section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Консультация вместе с материалом</h2>
-    <p class="lead">Так вы сначала получаете структуру из материала, а на встрече разбираем именно вашу ситуацию.</p></div>
+  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Только консультация или вместе с материалом</h2>
+    <p class="lead">Можно прийти только на разбор. А можно сначала получить структуру из материала, а на встрече разобрать именно вашу ситуацию.</p></div>
     <div class="grid c2">
+      <section class="rcard"><p class="badge">Только консультация</p><h3 style="font-family:var(--serif);font-size:23px">Личный разбор без материала</h3>
+        <p class="small">Аудиосозвон 60 минут без камеры и PDF с полным разбором вашей ситуации, около 15 страниц. Время согласуем в Telegram, оплата после согласования времени.</p>
+        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf({price:50,uah:2200}))}</span></p>
+        <a class="gold block" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">Написать Роману и согласовать время</a></section>
       <section class="rcard"><p class="badge">Гайд + консультация</p><h3 style="font-family:var(--serif);font-size:23px">«Перевод с мужского» + личный разбор</h3>
         <p class="small">92 страницы гайда о его словах, молчании и возвращениях — и личная консультация, где разбираем ваши вопросы и фокус дальнейших действий.</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.translator.tariffs[1]))}</span></p>
@@ -2311,8 +2315,8 @@ function offerScreen(){
     <div class="section-head"><p class="eyebrow">${esc(L('Ваш результат','Ваш результат'))}</p>
     <h2>${esc(resultState.r.title)}</h2>
     <p class="lead">${esc(L('Поэтому ниже — не «ещё один гайд», а материал под именно этот сценарий: '+p.title+'.','Тому нижче — не «ще один гайд», а матеріал саме під цей сценарій: '+p.title+'.'))}</p></div>
-    ${ifNothingHtml(resultState.r)}
     ${resultOfferHtml()}
+    ${ifNothingHtml(resultState.r)}
   </section>
   <section class="section" style="margin-top:30px"><div class="grid c2">
     <div>
@@ -2331,6 +2335,7 @@ function offerScreen(){
         ${offerProofHtml(p)}
         ${bundleTimerLineHtml()}
         <a class="outline" href="#/product/${pid}">Подробная страница материала</a>
+        <p class="center" style="margin:14px 0 0"><a class="quiet-link" data-tg="${p.free?'free_day1':'free_fragment'}" data-product="${pid}" href="${freeBotUrl(pid)}" target="_blank" rel="noopener">${esc(L('Сначала посмотри фрагмент бесплатно','Спочатку подивися фрагмент безкоштовно'))}</a></p>
       </section>
       ${saveResultHtml()}
       <div class="mt">${authorCard()}</div>
@@ -2352,6 +2357,10 @@ function offerScreen(){
     <a class="outline" href="#/materials">Все материалы</a></section>
   </div></section>`;
   const ob2=app.querySelector('#openbundle');if(ob2)ob2.onclick=openDrawer;
+  document.body.classList.add('has-buybar');
+  const bb=document.createElement('div');bb.className='buybar';bb.id='result-buybar';
+  bb.innerHTML=`<div class="bb-price"><b>${fmtMoney(priceOf(p))}</b></div><button class="add" data-result-offer style="background:linear-gradient(180deg,var(--gold2),#dfb678);color:var(--dark);border:0;border-radius:14px;font-weight:800;cursor:pointer">${esc(L('Получить материал','Отримати матеріал'))}</button>`;
+  app.appendChild(bb);
   bindAdd();bindSaveResult();bindResultOffer();forceTop();
 }
 /* ---------- exit offer to bot ---------- */
