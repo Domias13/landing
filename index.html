@@ -459,6 +459,41 @@ h1{letter-spacing:-.01em}
 </style>
 <link rel="preconnect" href="https://secure.wayforpay.com">
 <link rel="dns-prefetch" href="https://t.me">
+
+<style>
+/* audit-fix 2026-12-24: mobile polish, compact product head, external cards */
+:root{--muted:#c9bda9}
+.muted{font-size:15.5px;color:#c9bda9}
+.small{font-size:16px;color:#ddd2c2}
+.rsub{font-size:15px;color:#c9bda9}
+.pcard .desc{color:#ddd2c2;font-size:16px}
+#app>.section{scroll-margin-top:96px}
+body.has-buybar .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.phead{display:grid;grid-template-columns:190px 1fr;gap:26px;align-items:start;background:linear-gradient(160deg,rgba(224,182,124,.10),rgba(237,230,218,.02));border:1px solid rgba(224,182,124,.22);border-radius:26px;padding:26px;margin-top:6px}
+.phead-cover{aspect-ratio:900/985;border-radius:18px;background-size:cover;background-position:center top;background-color:#14100d;border:1px solid rgba(224,182,124,.3)}
+.phead h1{font-size:clamp(28px,4.5vw,44px);margin:6px 0 10px}
+.phead .sub{font-size:17px;margin:0 0 14px}
+.phead-price{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+.phead-price .price{font-size:36px}
+.phead-pay p{display:none}
+.phead-pay .paylinks{margin-top:8px}
+.phead .add-quiet{margin-top:10px}
+.ext-ph{display:flex;align-items:center;justify-content:center;min-height:190px;background:linear-gradient(160deg,#2b2118,#171310);padding:24px;text-align:center}
+.ext-ph span{font-family:var(--serif);font-size:30px;font-weight:600;color:#f5efe4;line-height:1.15}
+@media(max-width:640px){
+  .nav nav{overflow:visible;justify-content:space-between;gap:0}
+  .nav nav a{font-size:13.5px;padding:8px 6px}
+  .nav nav a[data-route="home"]{display:none}
+  #app>.section{scroll-margin-top:140px}
+  .phead{grid-template-columns:84px 1fr;gap:16px;padding:18px 16px;border-radius:22px}
+  .phead h1{font-size:26px;margin:4px 0 8px}
+  .phead .sub{font-size:15.5px;line-height:1.45;margin:0 0 10px}
+  .phead-price .price{font-size:30px}
+  .phead .badge{font-size:12px}
+  .back{padding:6px 0;min-height:36px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2391,6 +2426,26 @@ function productCard(id){
   </div></article>`;
 }
 
+const EXTERNAL_CARDS=[
+ {href:'igra.html',price:14.99,uah:679,kzt:6900,
+  badge:['Фразы для переписки','Фрази для листування'],
+  title:['Что написать ему','Що написати йому'],
+  desc:['Готовые фразы на ситуации, когда не знаешь, что ответить, и не хочешь выглядеть навязчивой.','Готові фрази на ситуації, коли не знаєш, що відповісти, і не хочеш виглядати нав’язливою.']},
+ {href:'secrets.html',price:24.99,uah:999,kzt:11500,
+  badge:['18+','18+'],
+  title:['Смелее','Сміливіше'],
+  desc:['Откровенный материал 18+ о близости и желании — для тех, кто хочет смелее говорить о своих желаниях.','Відвертий матеріал 18+ про близькість і бажання — для тих, хто хоче сміливіше говорити про свої бажання.']}
+];
+function externalCardsHtml(){
+  return EXTERNAL_CARDS.map(x=>`<article class="pcard"><div class="ph ext-ph"><span>${esc(L(x.title[0],x.title[1]))}</span></div><div class="pb">
+    <p class="badge">${esc(L(x.badge[0],x.badge[1]))}</p><h3>${esc(L(x.title[0],x.title[1]))}</h3><p class="desc">${esc(L(x.desc[0],x.desc[1]))}</p>
+    <div class="prow"><span class="price">${fmtMoney(priceOf(x))}</span></div>
+    <p class="muted" style="margin:0 0 12px">${esc(L('Отдельный материал, не входит в набор','Окремий матеріал, не входить до набору'))}</p>
+    <a class="outline" href="${x.href}">${esc(L('Что внутри','Що всередині'))}</a>
+    <a class="add" href="${x.href}" style="text-align:center;text-decoration:none">${esc(L('Получить','Отримати'))}</a>
+  </div></article>`).join('');
+}
+
 function bundleHeaderHtml(){
   const n=bundle.size;
   const sum=[...bundle].reduce((a,id)=>a+priceOf(PRODUCTS[id]),0);
@@ -2474,25 +2529,17 @@ function pageHome(){
     <div class="hero-text"><p class="kicker">${esc(L('Роман Вельд · психология отношений','Роман Вельд · психологія стосунків'))}</p>
     <h1>${esc(L('Он ушёл или молчит. А ты всё ещё проверяешь телефон.','Він пішов або мовчить. А ти досі перевіряєш телефон.'))}</h1>
     <p class="sub">${esc(L('Ответь на 9 вопросов — покажу, что именно тебя держит, и какой шаг будет следующим. Две минуты, без регистрации.','Дай відповідь на 9 питань — покажу, що саме тебе тримає, і який крок буде наступним. Дві хвилини, без реєстрації.'))}</p>
-    <div class="btnrow"><a class="gold" href="#/test/ozhidanie">${esc(L('Пройти тест','Пройти тест'))}</a><a class="ghost" href="#/product/intensive">${esc(LOCALE.kz?'Интенсив 7 дней · 4 600 ₸':L('Интенсив 7 дней · $9.99','Інтенсив 7 днів · 399 ₴'))}</a></div>
+    <div class="btnrow"><a class="gold" href="#/test/ozhidanie">${esc(L('Пройти тест','Пройти тест'))}</a></div>
     <p style="margin:14px 0 0"><a class="quiet-link" href="#/tests" style="color:var(--gold)">${esc(L('У меня другая ситуация — все тесты','У мене інша ситуація — усі тести'))}</a></p></div>
   </section>
-<section class="section"><div class="section-head"><p class="eyebrow">Бесплатно</p><h2>Сначала забери бесплатное</h2>
-<p class="lead">Напиши боту кодовое слово — пришлёт материал сразу, без оплаты и регистрации.</p></div>
-<div class="grid c2">
-<section class="rcard"><h3>ОТПУСТИ</h3><p class="small">«Закрытый диалог» — как перестать прокручивать разговоры с ним в голове.</p><a class="outline" href="https://t.me/kurs20262_bot?start=frag_otpusti_ru" target="_blank" rel="noopener">Забрать в Telegram</a></section>
-<section class="rcard"><h3>ФРАЗЫ</h3><p class="small">7 мужских фраз и что он на самом деле имеет в виду.</p><a class="outline" href="https://t.me/kurs20262_bot?start=frag_frazy_ru" target="_blank" rel="noopener">Забрать в Telegram</a></section>
-<section class="rcard"><h3>ФЛАГИ</h3><p class="small">Первый месяц: 10 признаков, что дальше будет больно.</p><a class="outline" href="https://t.me/kurs20262_bot?start=frag_flagi_ru" target="_blank" rel="noopener">Забрать в Telegram</a></section>
-<section class="rcard"><h3>ИГРА</h3><p class="small">10 фраз, что написать ему, чтобы он ответил.</p><a class="outline" href="https://t.me/kurs20262_bot?start=frag_igra_ru" target="_blank" rel="noopener">Забрать в Telegram</a></section>
-</div></section>
 <div class="marquee"><div class="marquee-track">${[...CATALOG_ORDER,...CATALOG_ORDER].map(id=>`<a href="#/product/${id}"><img loading="lazy" decoding="async" src="${PRODUCTS[id].img}" alt="${esc(PRODUCTS[id].title)}"></a>`).join('')}</div></div>
   <section class="section"><div class="section-head"><p class="eyebrow">С чего начать</p>
     <h2>Какая ситуация — твоя?</h2><p class="lead">Выбери ближайшую. Тест займёт две минуты и покажет твой главный сценарий, а дальше предложит материал именно под него.</p></div>
     <div class="grid c2">${SITUATIONS.map(s=>`<button class="scard" data-test="${s.test}"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><span class="go">Пройти тест →</span></button>`).join('')}</div>
   </section>
   <section class="section"><div class="section-head"><p class="eyebrow">Материалы</p>
-    <h2>Пять материалов — пять ситуаций</h2><p class="lead">Новый гайд после развода можно взять отдельно, а четыре материала набора собрать со скидкой: два — 10%, три — 15%, все четыре — 25%.</p></div>
-    <div class="grid c4">${CATALOG_ORDER.map(productCard).join('')}</div>
+    <h2>${esc(L('Семь материалов — семь ситуаций','Сім матеріалів — сім ситуацій'))}</h2><p class="lead">${esc(L('Четыре материала можно собрать в набор со скидкой: два — 10%, три — 15%, все четыре — 25%. Остальные продаются отдельно.','Чотири матеріали можна зібрати в набір зі знижкою: два — 10%, три — 15%, усі чотири — 25%. Інші продаються окремо.'))}</p></div>
+    <div class="grid c4">${CATALOG_ORDER.map(productCard).join('')}${externalCardsHtml()}</div>
   </section>
   <section class="section"><div class="section-head"><p class="eyebrow">Как это работает</p><h2>Тест → результат → твой шаг</h2></div>
     <div class="grid c4">
@@ -2513,13 +2560,13 @@ function pageHome(){
 }
 function pageMaterials(){
   app.innerHTML=`
-  ${heroHtml('Материалы back4heart','Гайды и интенсив, материал мгновенно придёт на почту после оплаты. Новый старт после развода продаётся отдельно, набор из четырёх материалов — со скидкой до 25%.','Каталог · 5 материалов','img/4ade9ab6986b.jpg',true)}
+  ${heroHtml('Материалы back4heart','Гайды и интенсив, материал мгновенно придёт на почту после оплаты. Новый старт после развода продаётся отдельно, набор из четырёх материалов — со скидкой до 25%.',L('Каталог · 7 материалов','Каталог · 7 матеріалів'),'img/4ade9ab6986b.jpg',true)}
   <section class="section" style="margin-top:34px"><div class="section-head"><p class="eyebrow">${esc(L('С чего начинают чаще всего','З чого починають найчастіше'))}</p>
     <h2>${esc(L('Три основных материала','Три основні матеріали'))}</h2></div>
     <div class="grid c4">${['intensive','translator','newstart'].map(id=>productCard(id)).join('')}</div></section>
   <section class="section"><div class="section-head"><p class="eyebrow">${esc(L('Если ситуация другая','Якщо ситуація інша'))}</p>
     <h2>${esc(L('Остальные материалы','Інші матеріали'))}</h2></div>
-    <div class="grid c4">${['redflags','goodgirl'].map(id=>productCard(id)).join('')}</div></section>
+    <div class="grid c4">${['redflags','goodgirl'].map(id=>productCard(id)).join('')}${externalCardsHtml()}</div></section>
   <section class="section">${bundleHeaderHtml()}
     ${bundleRow()}
     <p class="center mt" id="bundle-state"></p>
@@ -2617,7 +2664,13 @@ function pageProduct(id){
   if(!document.getElementById('float-write')){const fw=document.createElement('a');fw.id='float-write';fw.href='https://t.me/back4heart';fw.target='_blank';fw.rel='noopener';fw.textContent='✍ Написать Роману';fw.style.cssText='position:fixed;right:16px;bottom:84px;z-index:900;background:#211c17;color:#e8c48f;border:1px solid rgba(224,182,124,.5);border-radius:999px;padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.45)';document.body.appendChild(fw)}
   app.innerHTML=`
   <button class="back" id="backbtn">← Все материалы</button>
-  ${heroHtml(p.title,p.tagline,p.badge+' · Роман Вельд',p.img)}
+  <section class="phead"><div class="phead-cover" style="background-image:url('${p.img}')"></div>
+    <div><p class="badge">${esc(p.badge)} · Роман Вельд</p><h1>${esc(p.title)}</h1>
+    <p class="sub">${esc(p.tagline)}</p>
+    <div class="phead-price"><span class="price">${fmtMoney(priceOf(p))}</span>${oldHtml(p)}</div>
+    <div class="phead-pay"><div class="paylinks">${payLinksHtml(p.tariffs[0])}</div></div>
+    ${id==='newstart'?'':`<button class="outline add-quiet" data-add="${id}">${esc(L('Добавить в набор','Додати до набору'))}</button>`}
+    </div></section>
   <div class="chips">${s.chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
   <section class="section" style="margin-top:34px"><div class="grid c2">
     <div>
@@ -2811,20 +2864,15 @@ function pageConsult(){
       <section class="rcard"><div class="stepnum">4</div><h3>Честную рекомендацию</h3><p class="small">Если вашей задаче лучше подойдёт гайд или тест, Роман скажет об этом прямо.</p></section>
     </div>
   </section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Варианты</p><h2>Консультация с гайдом в подарок</h2>
-    <p class="lead">Можно только на разбор. А можно сначала взять материал, а на встрече разобрать именно твою ситуацию.</p></div>
-    <div class="grid c2">
-      <section class="rcard"><p class="badge">Консультация + гайд в подарок</p><h3 style="font-family:var(--serif);font-size:23px">Личный разбор и гайд «Перевод с мужского» в подарок</h3>
-        <p class="small">Созвон голосом на 60 минут, без камеры, и PDF с разбором твоей ситуации, около 15 страниц. Гайд «Перевод с мужского» за $14.99 отдам в подарок, чтобы ты пришла на разбор уже с пониманием его слов. Время согласуем в Telegram.</p>
+  <section class="section"><div class="section-head"><p class="eyebrow">${esc(L('Стоимость','Вартість'))}</p><h2>${esc(L('Личная консультация','Особиста консультація'))}</h2>
+    <p class="lead">${esc(L('Один формат: личный разбор твоей ситуации с Романом.','Один формат: особистий розбір твоєї ситуації з Романом.'))}</p></div>
+    <div style="max-width:640px;margin:0 auto">
+      <section class="rcard"><p class="badge">${esc(L('Консультация','Консультація'))}</p><h3 style="font-family:var(--serif);font-size:23px">${esc(L('Личный разбор вашей ситуации','Особистий розбір вашої ситуації'))}</h3>
+        <p class="small">${esc(L('Созвон голосом на 60 минут, без камеры, и PDF с разбором твоей ситуации, около 15 страниц. Время согласуем в Telegram.','Дзвінок голосом на 60 хвилин, без камери, і PDF з розбором твоєї ситуації, близько 15 сторінок. Час узгодимо в Telegram.'))}</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf({price:50,uah:2200,kzt:23000}))}</span></p>
         ${consultSlotsHtml()}<div class="paylinks">${payLinksHtml({noDelivery:true,price:50,uah:2200,kzt:23000,pay:[['Оплатить картой','$','https://secure.wayforpay.com/button/ba118ed66f4bd'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bc158f34f69e3'],['Оплатить картой','₸','https://secure.wayforpay.com/button/b1572ac89d1b4']]})}</div>
-        <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">После оплаты напиши Роману в Telegram выбранный слот, он за тобой.</p>
-        <a class="outline" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">Сначала согласовать время в Telegram</a></section>
-      <section class="rcard"><p class="badge">Интенсив + разбор</p><h3 style="font-family:var(--serif);font-size:23px">Аудиоинтенсив + личный разбор</h3>
-        <p class="small">7 дней аудиоинтенсива после расставания и личный разбор вашего кейса: где вы сейчас и какой шаг будет следующим.</p>
-        <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(PRODUCTS.intensive.tariffs[1]))}</span>${oldHtml(PRODUCTS.intensive.tariffs[1],'font-size:17px')}</p>
-        <div class="paylinks">${payLinksHtml(PRODUCTS.intensive.tariffs[1])}</div>
-        <a class="outline" href="#/product/intensive">Подробнее об интенсиве</a></section>
+        <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">${esc(L('После оплаты напиши Роману в Telegram выбранный слот, он за тобой.','Після оплати напиши Роману в Telegram обраний слот, він за тобою.'))}</p>
+        <a class="outline" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Сначала согласовать время в Telegram','Спочатку узгодити час у Telegram'))}</a></section>
     </div>
   </section>
   <section class="section"><div class="section-head"><p class="eyebrow">Частые вопросы</p><h2>Перед встречей</h2></div>
