@@ -831,11 +831,11 @@ const UI_DICT={
 'Заглянуть внутрь':'Заглянути всередину','Что внутри':'Як влаштований матеріал','Содержание':'Зміст',
 'Что внутри — по пунктам':'Що всередині — по пунктах','Как устроена работа':'Як влаштована робота','Четыре шага':'Чотири кроки',
 'Что изменится':'Що зміниться','Хватит гадать, что он имел в виду':'Менше здогадів. Більше ясності.',
-'Это для вас, если':'Це для вас, якщо','Честно: не подойдёт, если':'Чесно: не підійде, якщо',
-'Сомневаетесь, ваш ли это формат?':'Сумніваєтеся, чи ваш це формат?','Напишите Роману в Telegram':'Напишіть Роману в Telegram',
+'Тебе подойдёт, если':'Це для вас, якщо','Честно: не бери, если':'Чесно: не підійде, якщо',
+'Не уверена, твой ли это формат?':'Сумніваєтеся, чи ваш це формат?','Напишите Роману в Telegram':'Напишіть Роману в Telegram',
 '— он подскажет, с чего начать именно вам.':'— він підкаже, з чого почати саме вам.',
 'Что говорят женщины после материала':'Що змінюється, коли з’являється ясність',
-'Выберите вариант':'Оберіть варіант','Доступ — сразу после оплаты.':'Доступ — одразу після оплати.',
+'Выбери вариант':'Оберіть варіант','Доступ после оплаты через Telegram-бота.':'Доступ — одразу після оплати.',
 'Вопросы по оплате или доступу —':'Питання щодо оплати чи доступу —',
 'Сначала проверить себя':'Спочатку перевірити себе','Тесты под эту ситуацию':'Тести під цю ситуацію',
 'Две минуты — и вы увидите свой сценарий до покупки.':'Дві хвилини — і ви побачите свій сценарій перед покупкою.',
@@ -2646,11 +2646,11 @@ function pageProduct(id){
     <div class="grid c4">${p.changes.map(c=>`<section class="rcard"><h3>${esc(c)}</h3></section>`).join('')}</div>
   </section>
   <section class="section"><div class="grid c2">
-    <section class="rcard fitcard"><h3>Это для вас, если</h3>
+    <section class="rcard fitcard"><h3>Тебе подойдёт, если</h3>
       <ul class="ticks">${s.fit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
-    <section class="rcard fitcard"><h3>Честно: не подойдёт, если</h3>
+    <section class="rcard fitcard"><h3>Честно: не бери, если</h3>
       <ul class="crosses">${s.notFit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
-      <p class="small mt">Сомневаетесь, ваш ли это формат? <a href="https://t.me/back4heart" target="_blank" rel="noopener">Напишите Роману в Telegram</a> — он подскажет, с чего начать именно вам.</p></section>
+      <p class="small mt">Не уверена, твой ли это формат? <a href="https://t.me/back4heart" target="_blank" rel="noopener">Напишите Роману в Telegram</a> — он подскажет, с чего начать именно вам.</p></section>
   </div></section>
   ${p.reviews.length?`<section class="section"><div class="section-head"><p class="eyebrow">Отзывы</p><h2>Что говорят женщины после материала</h2></div>
     <div class="grid c2">${p.reviews.slice(1).map(r=>reviewCard(r)).join('')}
@@ -2676,14 +2676,10 @@ function pageProduct(id){
         
       </section>
       ${saveResultHtml()}
-      <div class="mt">${authorCard()}</div>
     </div>
   </div></section>
-  <section class="section"><div class="section-head"><p class="eyebrow">Как устроена работа</p><h2>Четыре шага</h2></div>
-    <div class="grid c4">${p.steps.map((s,i)=>`<section class="rcard"><div class="stepnum">${i+1}</div><h3>${esc(s[0])}</h3><p class="small">${esc(s[1])}</p></section>`).join('')}</div>
-  </section>
-  <section class="section" id="tariffs-block"><div class="section-head"><p class="eyebrow">Доступ</p><h2>Выберите вариант</h2>
-    <p class="lead">${paymentText()} Доступ — сразу после оплаты.</p></div>
+  <section class="section" id="tariffs-block"><div class="section-head"><p class="eyebrow">Доступ</p><h2>Выбери вариант</h2>
+    <p class="lead">${paymentText()} Доступ после оплаты через Telegram-бота.</p></div>
     <div class="grid ${p.tariffs.length>2?'c4':'c2'}" style="${p.tariffs.length===3?'grid-template-columns:repeat(3,1fr)':''}" id="tariffgrid">
     ${p.tariffs.map(tr=>`<section class="rcard"><h3>${esc(tr.name)}</h3><p class="small">${esc(tr.note)}</p>
       <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf(tr))}</span>${oldHtml(tr,'font-size:17px')}</p>
