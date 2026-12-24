@@ -2238,6 +2238,14 @@ function reasonFor(pid,codes){
   const texts=codes.map(k=>r[k]&&r[k][pid]).filter(Boolean);
   return texts.length?[...new Set(texts)].join(' '):((r.default&&r.default[pid])||'');
 }
+function resultBuybar(){
+  const pid=resultState&&resultState.pid;if(!pid||!PRODUCTS[pid])return;
+  document.body.classList.add('has-buybar');
+  const old=document.getElementById('result-buybar');if(old)old.remove();
+  const bb=document.createElement('div');bb.className='buybar';bb.id='result-buybar';
+  bb.innerHTML=`<div class="bb-price"><b>${fmtMoney(priceOf(PRODUCTS[pid]))}</b></div><button class="add" data-result-offer style="background:linear-gradient(180deg,var(--gold2),#dfb678);color:var(--dark);border:0;border-radius:14px;font-weight:800;cursor:pointer">${esc(L('Получить материал','Отримати матеріал'))}</button>`;
+  app.appendChild(bb);
+}
 function resultScreen1(codes){
   const t=current.t,r0=quizResult(t.result,codes);
   const r={title:r0.title,sub:r0.sub||'',cards:(r0.cards||[]).slice(0,4),now:r0.now||[],later:r0.later||t.later||[]};
@@ -2250,7 +2258,7 @@ function resultScreen1(codes){
   ${r.cards.map(c=>`<section class="rcard" style="margin-bottom:13px"><p class="rsub"><span class="dot"></span>${esc(c[0])}</p><p>${esc(c[1])}</p></section>`).join('')}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Что с этим делать</button>
   ${saveResultHtml()}</div>`;
-  bindSaveResult();bindResultOffer();
+  resultBuybar();bindSaveResult();bindResultOffer();
   app.querySelector('#next').onclick=()=>go(resultScreen2);
   forceTop();
 }
@@ -2267,7 +2275,7 @@ function resultScreen2(){
   ${isSafetyResult(resultState.codes)?'':ifNothingHtml(r)}
   <button class="${(resultState.pid||current.id==='posle-razvoda')?'outline':'gold block'}" id="next">Как восстановиться</button>
   ${saveResultHtml()}</div>`;
-  bindSaveResult();bindResultOffer();
+  resultBuybar();bindSaveResult();bindResultOffer();
   app.querySelector('#next').onclick=()=>go(offerScreen);
   forceTop();
 }
@@ -2357,10 +2365,7 @@ function offerScreen(){
     <a class="outline" href="#/materials">Все материалы</a></section>
   </div></section>`;
   const ob2=app.querySelector('#openbundle');if(ob2)ob2.onclick=openDrawer;
-  document.body.classList.add('has-buybar');
-  const bb=document.createElement('div');bb.className='buybar';bb.id='result-buybar';
-  bb.innerHTML=`<div class="bb-price"><b>${fmtMoney(priceOf(p))}</b></div><button class="add" data-result-offer style="background:linear-gradient(180deg,var(--gold2),#dfb678);color:var(--dark);border:0;border-radius:14px;font-weight:800;cursor:pointer">${esc(L('Получить материал','Отримати матеріал'))}</button>`;
-  app.appendChild(bb);
+  resultBuybar();
   bindAdd();bindSaveResult();bindResultOffer();forceTop();
 }
 /* ---------- exit offer to bot ---------- */
