@@ -1821,7 +1821,6 @@ function payLinksHtml(tariff){
      matching one, rubles last. */
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='wayforpay'?1:2);
-    if(!LOCALE.ua&&!LOCALE.kz)return l.sys==='stripe'?0:(l.sys==='wayforpay'?1:2);
     if(l.sys==='rubles')return 2;
     if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
     return 0;
@@ -1834,7 +1833,7 @@ function payLinksHtml(tariff){
   if(!links.length)return `<a class="main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Написать Роману об оплате','Написати Роману про оплату'))}</a>`;
   const hasWfpUsd=links.some(l=>l.sys==='wayforpay'&&l.cur==='$');
   const notes=[];
-  if(hasWfpUsd&&!LOCALE.ua)notes.push(L('Цена в долларах. Первая кнопка списывает ровно эту сумму. На второй странице оплаты сумма может быть показана в гривне по курсу банка — это та же сумма в долларах.','Ціна в доларах. На сторінці оплати сума може бути показана в гривні за курсом банку — це та сама сума в доларах, вказана на кнопці.'));
+  if(hasWfpUsd&&!LOCALE.ua)notes.push(L('Цена в долларах. На странице оплаты сумма может быть показана в гривне по курсу банка — это та же сумма в долларах, указанная на кнопке.','Ціна в доларах. На сторінці оплати сума може бути показана в гривні за курсом банку — це та сама сума в доларах, вказана на кнопці.'));
   notes.push(L('После оплаты откроется Telegram-бот с доступом к материалу. Если материал не пришёл автоматически, напишите Роману в Telegram и пришлите подтверждение оплаты — он отправит доступ вручную, как правило в течение 24 часов.','Після оплати відкриється Telegram-бот із доступом до матеріалу. Якщо матеріал не надійшов автоматично, напишіть Роману в Telegram і надішліть підтвердження оплати — він надішле доступ вручну, як правило протягом 24 годин.'));
   return links.map((l,i)=>`<a class="${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${l.cur==='₴'?(tariff.uah||tariff.price):(l.cur==='₸'?(tariff.kzt||tariff.price):(l.cur==='$'?tariff.price:(RUB_PRICES[l.url]||'')))}" href="${l.url}" target="_blank" rel="noopener">${payLabel(l.sys,tariff,l.url,l.cur)}</a>`).join('')+payIconsHtml()+notes.map(x=>`<p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">${esc(x)}</p>`).join('');
 }
@@ -1965,7 +1964,7 @@ async function initLocale(){
   LOCALE.kz=(country==='KZ'&&!ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
-  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe']):(LOCALE.kz?['wayforpay']:['stripe','wayforpay']))); /* Tribute buttons hidden while products are on moderation */
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='BY'?['stripe']:(LOCALE.country==='RU'?(LOCALE.ukBrowser?['wayforpay']:['wayforpay','stripe']):['wayforpay'])); /* Tribute buttons hidden while products are on moderation */
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
@@ -2911,7 +2910,6 @@ function reasonFor(pid,codes){
 function primaryPayAnchor(tariff,label){
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:(l.sys==='wayforpay'?1:2);
-    if(!LOCALE.ua&&!LOCALE.kz)return l.sys==='stripe'?0:(l.sys==='wayforpay'?1:2);
     if(l.sys==='rubles')return 2;
     if(l.sys==='wayforpay'&&l.cur==='₴'&&!LOCALE.ua)return 1;
     return 0;
