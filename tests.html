@@ -1875,23 +1875,26 @@ function payLinksHtml(tariff){
 }
 
 function consultSlotsHtml(){
-  const fmt=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Jerusalem'});
+  const fmt=new Intl.DateTimeFormat(LOCALE.ua?'uk-UA':'ru-RU',{weekday:'short',day:'numeric',month:'long',timeZone:'Asia/Jerusalem'});
   const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i+1);return fmt.format(d)});
   const times=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-  return `<div style="margin:14px 0"><p style="font-weight:600;margin:0 0 8px">Выбери время, ближайшие 14 дней</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${days.map((d,i)=>`<button type="button" class="outline slot-day" data-day="${d}" style="padding:8px 11px;width:auto;flex:0 0 auto">${d}</button>`).join('')}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">${times.map(t=>`<button type="button" class="outline slot-time" data-time="${t}" style="padding:8px 11px;width:auto;flex:0 0 auto">${t}</button>`).join('')}</div>
-  <p class="muted" id="slot-note" style="font-size:14px;margin:10px 0 0">Время по Иерусалиму. Выбери день и час, потом оплачивай. </p></div>
+  const selStyle='flex:1 1 140px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(212,175,55,.45);font-size:16px';
+  return `<div style="margin:14px 0"><p style="font-weight:600;margin:0 0 8px">${esc(L('Желательное время','Бажаний час'))}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <select id="slot-day" aria-label="${esc(L('Дата','Дата'))}" style="${selStyle}">${days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+  <select id="slot-time" aria-label="${esc(L('Время','Час'))}" style="${selStyle}">${times.map(t=>`<option value="${t}">${t}</option>`).join('')}</select>
+  </div>
+  <p class="muted" id="slot-note" style="font-size:14px;margin:10px 0 0">${esc(L('Время по Иерусалиму. Это желательное время, а не бронь.','Час за Єрусалимом. Це бажаний час, а не бронювання.'))}</p></div>
 `;
 }
 
-document.addEventListener('click',e=>{
-  const d=e.target.closest('.slot-day'),t=e.target.closest('.slot-time');
-  if(!d&&!t)return;
-  if(d){document.querySelectorAll('.slot-day').forEach(x=>x.style.outline='');d.style.outline='2px solid var(--gold)';window._slotDay=d.dataset.day}
-  if(t){document.querySelectorAll('.slot-time').forEach(x=>x.style.outline='');t.style.outline='2px solid var(--gold)';window._slotTime=t.dataset.time}
-  const note=document.getElementById('slot-note');
-  if(note&&window._slotDay&&window._slotTime){note.textContent='Твой слот: '+window._slotDay+', '+window._slotTime+' по Иерусалиму. Оплачивай ниже и напиши Роману в Telegram этот слот.';try{localStorage.setItem('b4h_consult_slot',window._slotDay+' '+window._slotTime)}catch(err){}}
+document.addEventListener('change',e=>{
+  if(e.target.id!=='slot-day'&&e.target.id!=='slot-time')return;
+  const day=document.getElementById('slot-day'),time=document.getElementById('slot-time'),note=document.getElementById('slot-note');
+  if(!day||!time)return;
+  window._slotDay=day.value;window._slotTime=time.value;
+  try{localStorage.setItem('b4h_consult_slot',day.value+' '+time.value)}catch(err){}
+  if(note)note.textContent=L('Желательное время: ','Бажаний час: ')+day.value+', '+time.value+L(' по Иерусалиму. Это не бронь — после оплаты Роман свяжется с тобой.',' за Єрусалимом. Це не бронювання — після оплати Роман зв\'яжеться з тобою.');
 });
 function paymentText(){
   if((location.hash||'').includes('product/newstart')||(typeof resultState!=='undefined'&&resultState&&resultState.pid==='newstart'))return LOCALE.ua?'Оплата карткою у гривні.':(LOCALE.lang==='uk'?'Оплата карткою.':'Оплата картой.');
@@ -2841,7 +2844,7 @@ function pageConsult(){
         <p class="small">${esc(L('Созвон голосом на 60 минут, без камеры, и PDF с разбором твоей ситуации, около 15 страниц. Время согласуем в Telegram.','Дзвінок голосом на 60 хвилин, без камери, і PDF з розбором твоєї ситуації, близько 15 сторінок. Час узгодимо в Telegram.'))}</p>
         <p style="margin:12px 0 4px"><span class="price" style="font-size:32px">${fmtMoney(priceOf({price:50,uah:2200,kzt:23000}))}</span></p>
         ${consultSlotsHtml()}<div class="paylinks">${payLinksHtml({noDelivery:true,price:50,uah:2200,kzt:23000,pay:[['Оплатить','$','https://secure.wayforpay.com/button/ba118ed66f4bd'],['Оплатить в гривне','₴','https://secure.wayforpay.com/button/bc158f34f69e3'],['Оплатить','₸','https://secure.wayforpay.com/button/b1572ac89d1b4']]})}</div>
-        <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">${esc(L('После оплаты напиши Роману в Telegram выбранный слот, он за тобой.','Після оплати напиши Роману в Telegram обраний слот, він за тобою.'))}</p>
+        <p class="muted" style="font-size:14.5px;line-height:1.5;margin:10px 0 0">${esc(L('После оплаты я свяжусь с тобой, и мы подтвердим это время или обсудим удобное.','Після оплати я зв\'яжуся з тобою, і ми підтвердимо цей час або обговоримо зручний.'))}</p>
         <a class="outline" data-tg="consult_standalone" href="https://t.me/back4heart" target="_blank" rel="noopener">${esc(L('Сначала согласовать время в Telegram','Спочатку узгодити час у Telegram'))}</a></section>
     </div>
   </section>
