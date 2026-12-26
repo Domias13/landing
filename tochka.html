@@ -102,7 +102,7 @@ li{margin-bottom:10px;font-size:17px}
 <div class="card">
 <h3>Личный разбор «Ждать или уходить»</h3>
 <p>Если ситуация сложная и общего плана мало: 60 минут голосом без камеры, разбор Вашей истории по фактам и план по шагам после разговора. Гайд в подарок.</p>
-<div class="price">$50</div>
+<div class="price" id="price-consult">$50</div>
 <div id="buy-consult"></div>
 <a class="btn ghost" href="https://t.me/back4heart">Написать Роману</a>
 </div>
@@ -147,6 +147,9 @@ function render(country){
  var priceMain=document.getElementById('price-main'),priceGody=document.getElementById('price-gody');
  if(country==='UA'){priceMain.textContent='799 ₴';priceGody.textContent='1 199 ₴';}
  if(country==='KZ'){priceMain.textContent='9 200 ₸';priceGody.textContent='13 800 ₸';}
+ var priceConsult=document.getElementById('price-consult');
+ if(country==='UA')priceConsult.textContent='2 200 ₴';
+ if(country==='KZ')priceConsult.textContent='23 000 ₸';
  document.querySelectorAll('[data-product]').forEach(function(a){
   a.addEventListener('click',function(){
    var p=a.getAttribute('data-product');
