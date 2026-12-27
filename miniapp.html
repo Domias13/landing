@@ -136,6 +136,7 @@ const SRC={source:QS.get('source')||'direct',campaign:QS.get('campaign')||'',con
 function saveProgress(){try{localStorage.setItem('b4h_progress',JSON.stringify({schema_version:1,slug,idx,answers,midwayShown,freeTexts,updated_at:Date.now()}))}catch(e){}}
 function restoreProgress(){try{const d=JSON.parse(localStorage.getItem('b4h_progress')||'null');
  if(d&&d.slug&&DATA[d.slug]&&Array.isArray(d.answers)){slug=d.slug;idx=d.idx;answers=d.answers;midwayShown=!!d.midwayShown;freeTexts=d.freeTexts||{};return true}}catch(e){}return false}
+function resetDiagnostic(){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];midwayShown=false;freeTexts={};}
 function start(){track('app_open',SRC);
  if(SRC.entry&&DATA[SRC.entry]){pick(SRC.entry);return}
  if(restoreProgress()){track('diagnostic_resumed');
@@ -177,9 +178,12 @@ function answer(i,btn){
   if(i===totalOpts){answers[idx+1]=i;saveProgress();const fb=document.getElementById('freebox');if(fb){fb.style.display='block';document.querySelectorAll('.btn').forEach(b=>b.disabled=false);return}}
   answerNow(i)},420)}
 function answerNow(i){track('question_answer',{question:idx+1,answer:i});
- if(idx==-1&&i>=2){render(`<h1>Стоп. Сначала безопасность</h1>
+ // Свободный ответ на вопросе безопасности — это не подтверждение угрозы.
+ // Сохраняем описание и продолжаем; варианты с прямым указанием риска останавливают обычную воронку.
+ if(idx==-1&&i===4){answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx,answer_type:'free_text'});question();return}
+ if(idx==-1&&(i===2||i===3)){resetDiagnostic();render(`<h1>Стоп. Сначала безопасность</h1>
  <p>Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.</p>
- <p>PDF-разбор проблему безопасности не решит.</p><button class="btn" onclick="start()">В начало</button>`);return}
+ <p>PDF-разбор проблему безопасности не решит. Мы не будем предлагать обычный разбор, пока вопрос безопасности не прояснён.</p><button class="btn" onclick="start()">В начало</button>`);return}
  answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx});
  const half=Math.floor(DATA[slug].questions.length/2);
  if(idx===half&&!midwayShown){midwayShown=true;
@@ -225,8 +229,8 @@ function goalStep(goal){
  if(g.includes('написать')||g.includes('ответить')||g.includes('вернуть')||g.includes('шанс'))
   return 'Ваша цель понять, стоит ли писать первой и как. Тогда важно не сообщение само по себе, а его цена: что вы напишете, какой срок даёте на ответ действиями и что делаете, если ответа нет. В разборе я дам точную формулировку и срок под вашу ситуацию.';
  if(g.includes('понять')||g.includes('конец')||g.includes('стоит ли')||g.includes('смысл'))
-  return 'Ваша цель понять, конец это или нет. Честный ответ даёт не один знак, а сочетание: срок, инициатива и его действия после ваших шагов. В разборе я разложу вашу хронологию и скажет, где вы сейчас, без обещаний про его чувства.';
- return 'Следующий шаг зависит от вашей цели из пятого ответа. В личном разборе я учту именно её, а не даст общий совет всем.';
+  return 'Ваша цель — понять, завершились ли отношения. Это нельзя установить по одному сообщению или знаку: важны хронология, инициатива и последующие действия. В разборе я сопоставлю эти факты и обозначу, что можно заключить, а что пока остаётся неизвестным.';
+ return 'Следующий шаг зависит от вашей цели. В персональном разборе я учту её вместе с хронологией и конкретными действиями, а не буду подменять вашу ситуацию общим советом.';
 }
 function result(){const d=DATA[slug];track('result_view');
   const v=variantText(d);
@@ -237,8 +241,17 @@ function result(){const d=DATA[slug];track('result_view');
   <div class="card">
    <p><b>Краткое резюме ваших ответов</b></p>
    <p>Вы указали: ${esc(selected.join('; ').toLowerCase())}.</p>
-   <p>Это помогает обозначить тему и исходные обстоятельства вашей ситуации. Но этих ответов недостаточно, чтобы делать окончательные выводы о причинах поведения партнёра или рекомендовать конкретное решение.</p>
+   <p>Это помогает обозначить исходные обстоятельства вашей ситуации. Но этих ответов недостаточно, чтобы делать окончательные выводы о причинах поведения партнёра или рекомендовать окончательное решение.</p>
    ${Object.values(freeTexts).filter(Boolean).length?`<p><b>Ваше описание ситуации</b></p>${Object.entries(freeTexts).filter(([k,v])=>v).map(([k,v])=>`<p>«${esc(v)}»</p>`).join('')}`:''}
+  </div>
+  <div class="card">
+   <p><b>Что уже можно заметить</b></p>
+   <p>${esc(CONCL[slug]||'По вашим ответам уже можно обозначить тему ситуации, но для более точного вывода нужно восстановить последовательность событий.')}</p>
+   <p><b>Что важно с учётом вашей цели</b></p>
+   <p>${esc(goalStep((d.questions[d.questions.length-1][1][answers[d.questions.length]]||'') + ' ' + (freeTexts[d.questions.length-1]||'')))}</p>
+   <p class="small">Это предварительное наблюдение по вашим ответам, а не вывод о мыслях или намерениях другого человека.</p>
+  </div>
+  <div class="card">
    <p><b>Что ещё необходимо узнать</b></p>
    <p>${esc(v.missing)}</p>
   </div>
@@ -355,17 +368,49 @@ function result4(){const d=DATA[slug];track('price_view');
  <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Сначала посмотрите образец разбора</button>
  <p><b>Отзывы клиенток</b> <span class="small">анонимно, листайте вбок</span></p>
  <div class="revs">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>
- <label><input type="checkbox" id="call" onchange="price()"> Добавить личный созвон с Романом на 60 минут, камера не обязательна</label>
- <button class="btn main" id="paybtn" onclick="pay()">Личный разбор моей ситуации · €19.99</button>
- <button class="btn" onclick="payMini()">Только материал · €9.99</button>
+ <div class="card" style="border:1px solid rgba(168,85,247,.55)">
+  <p class="badge">Основной формат</p>
+  <h1 style="font-size:30px;margin:8px 0">€19.99</h1>
+  <h2 style="font-size:18px;margin:4px 0 10px;color:#fff">Персональный разбор без созвона</h2>
+  <p>Полноценная индивидуальная работа с вашей историей:</p>
+  <div class="check"><b>✓</b><span>Изучение подробной анкеты и хронологии отношений.</span></div>
+  <div class="check"><b>✓</b><span>Факты отдельно от предположений и несколько возможных объяснений.</span></div>
+  <div class="check"><b>✓</b><span>Варианты действий, риски и персональный план на 7 дней.</span></div>
+  <div class="check"><b>✓</b><span>Готовые формулировки сообщений, когда они уместны.</span></div>
+  <div class="check"><b>✓</b><span>PDF-разбор и аудиоответ Романа 7–12 минут.</span></div>
+  <p class="small">Созваниваться не нужно. Материал за €9.99 уже включён.</p>
+  <button class="btn main" onclick="pay('razbor')">Выбрать персональный разбор · €19.99</button>
+ </div>
+ <div class="card" style="border:1px solid rgba(240,82,145,.65)">
+  <p class="badge">Расширенный формат</p>
+  <h1 style="font-size:30px;margin:8px 0">€49.99</h1>
+  <h2 style="font-size:18px;margin:4px 0 10px;color:#fff">Персональный разбор + встреча 60 минут</h2>
+  <p>Всё, что входит в тариф €19.99, плюс:</p>
+  <div class="check"><b>✓</b><span>Личная онлайн-встреча с Романом продолжительностью 60 минут.</span></div>
+  <div class="check"><b>✓</b><span>Обсуждение выводов разбора и дополнительных вопросов.</span></div>
+  <div class="check"><b>✓</b><span>Совместное обсуждение вариантов действий и следующего шага.</span></div>
+  <p class="small">Камера необязательна. После анкеты согласуем удобное время встречи.</p>
+  <button class="btn main" onclick="pay('call')">Выбрать разбор со встречей · €49.99</button>
+ </div>
+ <div class="card">
+  <p><b>Нужен только готовый материал?</b></p>
+  <p>€9.99 — тематический PDF ${esc(d.mini)}. Без подробной анкеты, личного анализа, аудиоответа и встречи.</p>
+  <button class="btn" onclick="payMini()">Купить только материал · €9.99</button>
+ </div>
  <button class="btn" onclick="saveToBot()">Сохранить результат в бот</button>
  
  
  <p class="small">Платёж разовый, подписки нет. После оплаты вы вернётесь в бот: анкета для разбора или выдача материала в течение 24 часов. Возврат в течение 7 дней без лишних вопросов. Условия и конфиденциальность: back4heart.site</p>
  <button class="btn" onclick="result3()">← Назад</button>`)}
-function price(){document.getElementById('paybtn').textContent=document.getElementById('call').checked?'Личный разбор + созвон · €49.99':'Личный разбор моей ситуации · €19.99'}
-function pay(){track('checkout_start',{product:document.getElementById('call')&&document.getElementById('call').checked?'razbor_call':'razbor',value:document.getElementById('call')&&document.getElementById('call').checked?49.99:19.99,currency:'EUR'});try{fbq('track','InitiateCheckout')}catch(e){}const base=document.getElementById('call').checked?PAY.call:PAY.razbor;
- location.href=base+'?client_reference_id='+encodeURIComponent(refCode())}
+function pay(tier){
+ const isCall=tier==='call';
+ const product=isCall?'razbor_call':'razbor';
+ const value=isCall?49.99:19.99;
+ track('checkout_start',{product,value,currency:'EUR'});
+ try{fbq('track','InitiateCheckout',{content_name:product,value,currency:'EUR'})}catch(e){}
+ const base=isCall?PAY.call:PAY.razbor;
+ location.href=base+'?client_reference_id='+encodeURIComponent(refCode());
+}
 function payMini(){track('checkout_start',{product:'mini',value:9.99,currency:'EUR'});try{fbq('track','InitiateCheckout')}catch(e){}location.href=PAY.mini+'?client_reference_id='+encodeURIComponent(refCode())}
 function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}location.href='https://t.me/Tochka_romanbot?start=res_'+refCode()}
 start();
