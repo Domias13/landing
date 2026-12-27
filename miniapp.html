@@ -183,7 +183,7 @@ function result(){const d=DATA[slug];track('result_view');
  <p style="text-align:center">Вы пришли с вопросом: ${esc(d.q)}.</p><h1 style="font-size:24px;text-align:center">${esc(v.head)}</h1>
  <div class="card"><p>По вашим ответам картина такая: ${esc(v.mine.join('; ').toLowerCase())}.</p>
  <p>${esc(v.body)}</p>
- <p>${esc(d.result)}</p>
+ <p>По вашим ответам видно, что инициатива сейчас распределена неравномерно. Пока нет достаточных оснований объяснять его поведение одной конкретной причиной. Важно оценить не один эпизод, а повторяемость поведения. Ваш следующий шаг должен учитывать не только его реакцию, но и ваши собственные границы.</p>
  <p><b>Что в вашей ситуации требует внимания</b></p>
  ${v.factors.map(f=>`<div class="check"><b>✓</b><span><b>${esc(f.fact)}.</b> ${esc(f.why)}</span></div>`).join('')}
  <p><b>Каких фактов пока не хватает</b></p><p>${esc(v.missing)}</p>
