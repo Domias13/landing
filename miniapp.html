@@ -72,6 +72,9 @@ h1,p,label{animation:fade .6s ease both}
 .btn:disabled{opacity:.75;pointer-events:none}
 .waitdots{text-align:center;font-size:26px;color:#e8c87a;letter-spacing:8px;animation:blink 1s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+.revs{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+.revs img{flex:0 0 78%;max-width:320px;border-radius:16px;scroll-snap-align:center}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -218,6 +221,8 @@ function result4(){const d=DATA[slug];track('price_view');
  <h1 style="font-size:22px;text-align:center">Выберите формат</h1>
  <p class="small" style="text-align:center">Разбор делаю лично я, Роман Вельд, коуч по отношениям. Оплата, анкета в боте, аудио и PDF в течение 48 часов после анкеты. Не врач, диагнозов не ставлю и возвращения не обещаю.</p>
  <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Сначала посмотрите образец разбора</button>
+ <p><b>Отзывы клиенток</b> <span class="small">анонимно, листайте вбок</span></p>
+ <div class="revs">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>
  <label><input type="checkbox" id="call" onchange="price()"> Добавить личный созвон с Романом, 60 минут</label>
  <button class="btn main" id="paybtn" onclick="pay()">Личный разбор моей ситуации · €19.99</button>
  <button class="btn" onclick="payMini()">Только материал · €9.99</button>
