@@ -39,7 +39,17 @@ function answer(i){
  <p>Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.</p>
  <p>PDF-разбор проблему безопасности не решит.</p><button class="btn" onclick="start()">В начало</button>`;return}
  answers.push(i);idx++;
- if(idx<DATA[slug].questions.length)question();else result()}
+ if(idx<DATA[slug].questions.length)question();else loading()}
+function loading(){
+ const steps=['Считаю твои ответы…','Смотрю, где его слова расходятся с действиями…','Определяю твою ситуацию и подходящий материал…','Готовлю твой результат…'];
+ let i=0;
+ app.innerHTML=`<h1 style="font-size:22px">Обрабатываю ответы</h1>
+ <div class="prog"><i id="loadbar" style="width:5%"></i></div>
+ <p id="loadstep">${steps[0]}</p><p class="small">Не закрывай экран, это займёт несколько секунд.</p>`;
+ const timer=setInterval(()=>{i++;
+  if(i<steps.length){document.getElementById('loadstep').textContent=steps[i];
+   document.getElementById('loadbar').style.width=((i+1)/steps.length*100)+'%'}
+  else{clearInterval(timer);result()}},1100)}
 function result(){const d=DATA[slug];
  app.innerHTML=`<p>Вы пришли с вопросом: ${esc(d.q)}.</p><h1 style="font-size:22px">Ваш результат</h1>
  <p>${esc(d.result)}</p>
