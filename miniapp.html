@@ -131,12 +131,28 @@ function loading(){
    document.getElementById('loadbar').style.width=((i+1)/steps.length*100)+'%'}
   else{clearInterval(timer);result()}},1100)}
 function refCode(){return slug+'_'+answers.join('')}
+
+function variantText(d){
+ const a=answers.slice(1);
+ const score=a.reduce((x,y)=>x+y,0);
+ const mine=d.questions.map((qq,i)=>a[i]!==undefined?qq[1][a[i]]:null).filter(Boolean);
+ let head,body;
+ if(score<=5){head='Картина ещё не закрытая';
+  body='По вашим ответам это не выглядит как окончательный конец, но и не как пауза, после которой всё само вернётся. Скорее, он оставил дверь приоткрытой, а решение переложил на вас. Именно поэтому вы и не можете понять, конец это или нет: он не закрыл и не выбрал.'}
+ else if(score<=9){head='Он держит вас в ожидании';
+  body='Сочетание ваших ответов показывает не случайную паузу, а удобную для него позицию: вы ждёте, проверяете и ищете объяснение, а он ничего не решает. Пока цена его молчания и неопределённости для него ноль, картина будет повторяться.'}
+ else{head='По действиям это уже ответ';
+  body='Если смотреть не на его слова, а на сочетание действий из ваших ответов, картина жёстче: он уже показывает выбором, где вы в его жизни. Это не значит, что вы что-то сделали не так. Это значит, что ждать ещё одного знака опасно для вас, а не для него.'}
+ return {head,body,mine};
+}
 function result(){const d=DATA[slug];
- const mine=d.questions.map((qq,i)=>answers[i+1]!==undefined?qq[1][answers[i+1]]:null).filter(Boolean);
+ const v=variantText(d);
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
- <p style="text-align:center">Вы пришли с вопросом: ${esc(d.q)}.</p><h1 style="font-size:24px;text-align:center">Ваш результат</h1>
- <div class="card"><p>По вашим ответам картина такая: ${esc(mine.join('; ').toLowerCase())}.</p>
- <p>${esc(d.result)}</p></div>
+ <p style="text-align:center">Вы пришли с вопросом: ${esc(d.q)}.</p><h1 style="font-size:24px;text-align:center">${esc(v.head)}</h1>
+ <div class="card"><p>По вашим ответам картина такая: ${esc(v.mine.join('; ').toLowerCase())}.</p>
+ <p>${esc(v.body)}</p>
+ <p>${esc(d.result)}</p>
+ <p class="small">Бесплатная диагностика не определяет, любит ли он, изменяет ли или вернётся ли. Она показывает направление. В подробной анкете Роман изучит хронологию, его слова против действий и ваши сообщения, и скажет, что делать именно вам.</p></div>
  <button class="btn main" onclick="result2()">Что я предлагаю именно вам</button>
  <button class="btn" onclick="saveToBot()">Сохранить результат в бот</button>
  <button class="btn" onclick="back()">← Назад к вопросам</button>`)}
@@ -147,6 +163,10 @@ function result2(){const d=DATA[slug];
  </div><div class="card"><p><b>Как Роман анализирует ситуацию:</b> сначала хронология по датам, потом его слова отдельно от его действий, затем три сценария с рисками, план на 7 дней и готовые сообщения под вашу ситуацию. Не общие советы, а разбор ваших фактов.</p>
  </div><button class="btn" onclick="location.href='primer.html'">👁 Посмотреть образец PDF-разбора</button>
  
+ <div class="card"><p><b>Разница простыми словами</b></p>
+ <p>€9.99 — готовый тематический материал по вашей ситуации. Хорош, если хотите разобраться сами.</p>
+ <p>€19.99 — анализ именно вашей истории: анкета, личный аудиоответ Романа, PDF с планом и готовыми сообщениями. Материал из тарифа за €9.99 уже включён в подарок. Дополнительные €10 платятся не за файл, а за разбор ваших фактов.</p>
+ <p>€49.99 — то же самое плюс личный созвон 60 минут без камеры, если важно обсудить ситуацию голосом.</p></div>
  <button class="btn main" onclick="result3()">Кто проводит разбор и как проходит работа</button>
  <button class="btn" onclick="result()">← Назад к результату</button>`)}
 function result3(){const d=DATA[slug];
