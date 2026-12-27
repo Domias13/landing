@@ -153,7 +153,7 @@ function question(){
  else{q=DATA[slug].questions[idx][0];opts=DATA[slug].questions[idx][1]}
  render(`<div class="prog"><i style="width:${(idx+2)/total*100}%"></i></div>
  <div class="dots">${Array.from({length:total},(_,i)=>`<i class="${i<idx+2?'on':''}"></i>`).join('')}</div><p class="small" style="text-align:center">${idx+2} из ${total}</p><h1 style="font-size:22px">${esc(q)}</h1>`+
- opts.map((o,i)=>`<button class="btn" onclick="answer(${i},this)">${esc(o)}</button>`).join('')+`<button class="btn" onclick="back()">← Назад</button>`)}
+ [...opts,'Ничего из этого не подходит'].map((o,i)=>`<button class="btn" onclick="answer(${i},this)">${esc(o)}</button>`).join('')+`<button class="btn" onclick="back()">← Назад</button>`)}
 function back(){if(idx==-1){situations();return}answers.pop();idx--;question()}
 let busy=false;
 function answer(i,btn){
@@ -173,7 +173,7 @@ function answerNow(i){track('question_answer',{question:idx+1,answer:i});
 function midway(){track('midway_view');const left=DATA[slug].questions.length-idx;
  render(`<p class="small">Промежуточный экран</p>
  <h1>Вы уже на полпути</h1>
- <p>Вы уже указали: ${esc(DATA[slug].questions.slice(0,idx).map((qq,i)=>answers[i+1]!==undefined?qq[1][answers[i+1]]:null).filter(Boolean).join('; ').toLowerCase())}. Это ещё не вывод, а факты, которые стоит проверить оставшимися вопросами.</p>
+ <p>Вы уже указали: ${esc(DATA[slug].questions.slice(0,idx).map((qq,i)=>answers[i+1]!==undefined?((qq[1][answers[i+1]]||'ничего из предложенного')||'ничего из предложенного не подходит'):null).filter(Boolean).join('; ').toLowerCase())}. Это ещё не вывод, а факты, которые стоит проверить оставшимися вопросами.</p>
  <p>Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. Осталось ещё ${left} вопроса.</p>
  <button class="btn main" onclick="question()">Продолжить</button>
  <button class="btn" onclick="back()">← Назад</button>`)} 
@@ -195,7 +195,7 @@ const MISSING={"molchit": "Не хватает: точной хронологи�
 const CONCL={"molchit": "По вашим ответам видно, что инициатива сейчас распределена неравномерно, а причина молчания пока не установлена.", "zabyt": "По вашим ответам видно, что связь закончилась, а внутренняя привязанность ещё нет. Это разные вещи, и работать нужно со второй.", "drugaya": "По вашим ответам видно, что он уже в других отношениях, а контакт с вами сохраняет. Что это значит для вас, важнее, чем его мотивы.", "kachali": "По вашим ответам виден повторяющийся цикл появления и исчезновения. Оценивать нужно цикл целиком, а не тёплую фазу.", "ryadom": "По вашим ответам видно, что физическая близость есть, а эмоциональной не хватает. Это не обязательно конец, но это уже не норма.", "obeschaet": "По вашим ответам виден разрыв между обещаниями и повторяющимися действиями. Срок, который вы уже дали, часть картины.", "gody": "По вашим ответам главный счёт это ваши годы в неопределённости. Вопрос не только в нём, а в цене ещё одного года.", "izmena": "По вашим ответам пока есть подозрения и часть фактов, но не доказанная измена. Смешивать их опасно для решения.", "nevybiraet": "По вашим ответам видно, что определённости в выборе нет. Слова и действия здесь нужно проверять отдельно.", "ostyl": "По вашим ответам видно охлаждение, но пока нельзя утверждать, усталость это или выход из отношений.", "onaostyla": "По вашим ответам видно её охлаждение, но причина пока не установлена. Давление здесь обычно усиливает дистанцию.", "onaushla": "По вашим ответам видно, что она закрыла отношения или способ общения. Пока нельзя утверждать, есть ли дверь обратно."};
 function variantText(d){
  const a=answers.slice(1);
- const mine=d.questions.map((qq,i)=>a[i]!==undefined?qq[1][a[i]]:null).filter(Boolean);
+ const mine=d.questions.map((qq,i)=>a[i]!==undefined?(qq[1][a[i]]||'ничего из предложенного не подходит'):null).filter(Boolean);
  const facts=mine.slice(0,3).map(x=>x.charAt(0).toLowerCase()+x.slice(1));
  const head='Предварительная диагностика: ваша картина по ответам';
  const body='Вы указали: '+facts.join('; ')+'. '+(FOCUS[slug]||'');
