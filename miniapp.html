@@ -113,7 +113,11 @@ function start(){track('app_open',SRC);
 <p>Здесь не нужно подбирать правильные ответы. Выбирайте то, что действительно происходит.</p>
 <button class="btn main" onclick="situations()">Начать диагностику</button>
 <p class="small">Роман Вельд · back4heart. Диагностика бесплатная.</p>`)}
-function situations(){track('diagnostic_start');render('<img class="face sm" src="'+PHOTO+'" alt="Роман Вельд"><h1>Что у вас сейчас?</h1>'+Object.entries(DATA).map(([k,v])=>`<button class="btn" onclick="pick('${k}')"><span class="ico">${ICONS[k]||'💬'}</span>${esc(v.btn)}</button>`).join(''))}
+let showAll=false;
+function situations(){track('diagnostic_start');
+ const pop=['molchit','zabyt','kachali','ryadom'];
+ const entries=Object.entries(DATA).filter(([k])=>showAll||pop.includes(k));
+ render('<img class="face sm" src="'+PHOTO+'" alt="Роман Вельд"><h1>Что у вас сейчас?</h1>'+entries.map(([k,v])=>`<button class="btn" onclick="pick('${k}')"><span class="ico">${ICONS[k]||'💬'}</span>${esc(v.btn)}</button>`).join('')+(showAll?'':'<button class="btn" onclick="showAll=true;situations()">Другая ситуация</button>'))}
 function pick(k){slug=k;track('situation_pick',Object.assign({situation:k},SRC));idx=-1;answers=[];midwayShown=false;saveProgress();question()}
 function question(){
  const total=DATA[slug].questions.length+1;
@@ -166,7 +170,7 @@ function variantText(d){
  const a=answers.slice(1);
  const mine=d.questions.map((qq,i)=>a[i]!==undefined?qq[1][a[i]]:null).filter(Boolean);
  const facts=mine.slice(0,3).map(x=>x.charAt(0).toLowerCase()+x.slice(1));
- const head='Ваша картина по ответам';
+ const head='Предварительная диагностика: ваша картина по ответам';
  const body='Вы указали: '+facts.join('; ')+'. '+(FOCUS[slug]||'');
  const factors=mine.slice(0,4).map((x,i)=>({fact:x,why:'Это ответ на вопрос «'+d.questions[i][0]+'». Он важен, потому что задаёт фактическую рамку ситуации, а не догадки о мотивах.'}));
  return {head,body,mine,factors,missing:MISSING[slug]||''};
