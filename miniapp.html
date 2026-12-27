@@ -101,13 +101,17 @@ const PHOTO='img/d76e0731547b.jpg';
 const app=document.getElementById('app');
 function render(html){app.style.animation='none';void app.offsetWidth;app.style.animation='';app.innerHTML=html}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function start(){render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><div style="text-align:center"><span class="badge">Личный разбор · Роман Вельд</span></div><h1>Давайте разберёмся, что происходит в ваших отношениях</h1>
+const QS=new URLSearchParams(location.search);
+const SRC={source:QS.get('source')||'direct',campaign:QS.get('campaign')||'',content_id:QS.get('content_id')||'',entry:QS.get('entry')||''};
+function saveProgress(){try{localStorage.setItem('b4h_progress',JSON.stringify({slug,idx,answers,midwayShown}))}catch(e){}}
+function start(){track('app_open',SRC);
+ if(SRC.entry&&DATA[SRC.entry]){pick(SRC.entry);return}render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><div style="text-align:center"><span class="badge">Личный разбор · Роман Вельд</span></div><h1>Давайте разберёмся, что происходит в ваших отношениях</h1>
 <p>Ответьте на несколько вопросов. Это займёт около 2–3 минут. В конце вы получите направление, с которого можно начать разбор своей ситуации.</p>
 <p>Здесь не нужно подбирать правильные ответы. Выбирайте то, что действительно происходит.</p>
 <button class="btn main" onclick="situations()">Начать диагностику</button>
 <p class="small">Роман Вельд · back4heart. Диагностика бесплатная.</p>`)}
 function situations(){track('diagnostic_start');render('<img class="face sm" src="'+PHOTO+'" alt="Роман Вельд"><h1>Что у вас сейчас?</h1>'+Object.entries(DATA).map(([k,v])=>`<button class="btn" onclick="pick('${k}')"><span class="ico">${ICONS[k]||'💬'}</span>${esc(v.btn)}</button>`).join(''))}
-function pick(k){slug=k;track('situation_pick',{situation:k});idx=-1;answers=[];midwayShown=false;question()}
+function pick(k){slug=k;track('situation_pick',Object.assign({situation:k},SRC));idx=-1;answers=[];midwayShown=false;saveProgress();question()}
 function question(){
  const total=DATA[slug].questions.length+1;
  let q,opts;
@@ -126,12 +130,12 @@ function answerNow(i){track('question_answer',{question:idx+1,answer:i});
  if(idx==-1&&i>=2){render(`<h1>Стоп. Сначала безопасность</h1>
  <p>Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.</p>
  <p>PDF-разбор проблему безопасности не решит.</p><button class="btn" onclick="start()">В начало</button>`);return}
- answers.push(i);idx++;
+ answers.push(i);idx++;saveProgress();
  const half=Math.floor(DATA[slug].questions.length/2);
  if(idx===half&&!midwayShown){midwayShown=true;
   render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд"><div class="waitdots">•••</div><p style="text-align:center">Смотрю ваши первые ответы…</p>`);
   setTimeout(midway,900);return}
- if(idx<DATA[slug].questions.length)question();else loading()}
+ if(idx<DATA[slug].questions.length)question();else{track('diagnostic_complete',SRC);try{localStorage.removeItem('b4h_progress')}catch(e){}loading()}}
 function midway(){track('midway_view');const left=DATA[slug].questions.length-idx;
  render(`<p class="small">Промежуточный экран</p>
  <h1>Вы уже на полпути</h1>
@@ -160,7 +164,7 @@ function variantText(d){
  const facts=mine.slice(0,3).map(x=>x.charAt(0).toLowerCase()+x.slice(1));
  const head='Ваша картина по ответам';
  const body='Вы указали: '+facts.join('; ')+'. '+(FOCUS[slug]||'');
- const factors=mine.slice(0,3).map((x,i)=>({fact:x,why:WHY[i]}));
+ const factors=mine.slice(0,3).map((x,i)=>({fact:x,why:'Это ответ на вопрос «'+d.questions[i][0]+'». Он важен, потому что задаёт фактическую рамку ситуации, а не догадки о мотивах.'}));
  return {head,body,mine,factors,missing:MISSING[slug]||''};
 }
 function result(){const d=DATA[slug];track('result_view');
@@ -180,7 +184,7 @@ function result(){const d=DATA[slug];track('result_view');
  <button class="btn" onclick="back()">← Назад к вопросам</button>`)}
 function result2(){const d=DATA[slug];track('offer_view');
  render(`<div class="who"><img src="${PHOTO}" alt="Роман Вельд"><div><h1 style="font-size:22px;margin:0">Я разберу вашу ситуацию лично</h1><p class="small" style="margin:4px 0 0">Роман Вельд · коуч по отношениям</p></div></div>
- <div class="card"><p><b>Что вы получаете за €19.99:</b> личный разбор именно вашей истории. После оплаты вы заполняете анкету, Роман лично изучает её и присылает в бот аудиоответ своим голосом и PDF с планом на 7 дней и готовыми сообщениями, в течение 48 часов после анкеты. Материал ${esc(d.mini)} входит в эту цену в подарок, отдельно платить за него не нужно. Анкету читает только Роман, можно без имён. Разговаривать не нужно.</p>
+ <div class="card"><p><b>Что вы получаете за €19.99:</b> личный разбор именно вашей истории. После оплаты вы заполняете анкету, Роман лично изучает её и присылает в бот аудиоответ своим голосом и PDF с планом на 7 дней и готовыми сообщениями, в течение 48 часов после анкеты. Материал ${esc(d.mini)} входит в эту цену в подарок, отдельно платить за него не нужно. Анкету обрабатывает Роман; ответы проходят через Telegram и бот, оплата через Stripe, который не передаёт Роману данные карты, можно без имён. Разговаривать не нужно.</p>
  <p><b>Что вы получаете за €9.99:</b> только материал ${esc(d.mini)} в PDF, без анкеты, без аудио и без личного разбора. Материал придёт в бот в течение 24 часов после оплаты.</p>
  </div><div class="card"><p><b>Как Роман анализирует ситуацию:</b> сначала хронология по датам, потом его слова отдельно от его действий, затем три сценария с рисками, план на 7 дней и готовые сообщения под вашу ситуацию. Не общие советы, а разбор ваших фактов.</p>
  </div><button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Посмотреть образец PDF-разбора</button>
@@ -189,7 +193,7 @@ function result2(){const d=DATA[slug];track('offer_view');
  <p>€9.99 — готовый тематический материал по вашей ситуации. Хорош, если хотите разобраться сами.</p>
  <p>€19.99 — анализ именно вашей истории: анкета, личный аудиоответ Романа, PDF с планом и готовыми сообщениями. Материал из тарифа за €9.99 уже включён в подарок. Дополнительные €10 платятся не за файл, а за разбор ваших фактов.</p>
  <p>€49.99 — то же самое плюс личный созвон 60 минут без камеры, если важно обсудить ситуацию голосом.</p></div>
- <button class="btn main" onclick="result4()">Выбрать формат и оплатить</button>
+ <button class="btn main" onclick="result3()">Автор, пример и частые вопросы</button>
  <button class="btn" onclick="result()">← Назад к результату</button>`)}
 function result3(){const d=DATA[slug];
  render(`<h1 style="font-size:20px;text-align:center">Кто проводит разбор</h1>
@@ -199,11 +203,11 @@ function result3(){const d=DATA[slug];
  <p>Аудиоответ моим голосом 7–12 минут и PDF: хронология вашей истории, его слова против действий, три сценария, план на 7 дней и готовые сообщения под вашу ситуацию. Материал по вашей ситуации входит в цену разбора в подарок.</p>
  
  <h1 style="font-size:20px">Как проходит работа</h1>
- <p>1. Оплата на защищённой странице Stripe.<br>2. Вы возвращаетесь в бот и заполняете подробную анкету, 8 вопросов своими словами.<br>3. Я лично изучаю вашу историю. Анкету читаю только я, можно без имён и фото.<br>4. В течение 48 часов после анкеты присылаю в бот аудио и PDF. Бот покажет статус: заказ принят, анкета получена, разбор готовится.</p>
+ <p>1. Оплата на защищённой странице Stripe.<br>2. Вы возвращаетесь в бот и заполняете подробную анкету, 8 вопросов своими словами.<br>3. Я лично изучаю вашу историю. Анкету обрабатываю я; можно без имён и фото. Ответы проходят через Telegram, оплата через Stripe.<br>4. В течение 48 часов после анкеты присылаю в бот аудио и PDF. Бот покажет статус: заказ принят, анкета получена, разбор готовится.</p>
  <h1 style="font-size:20px">Частые вопросы</h1>
  <p><b>Это не шаблон?</b> Нет. Разбор пишется по вашей анкете: ваша хронология, его слова и действия, ваши сообщения.</p>
  <p><b>Нужно ли разговаривать?</b> Нет, если не хотите. Анкета письменно, ответ аудио и PDF. Созвон только по вашему желанию, галочка выше.</p>
- <p><b>Кто увидит мою историю?</b> Только я. Можно без настоящего имени.</p>
+ <p><b>Кто увидит мою историю?</b> Анкету обрабатывает Роман, ответы проходят через Telegram и бот, оплата через Stripe. Можно без настоящего имени.</p>
  <p><b>Когда будет готово?</b> Материал придёт в бот в течение 24 часов после оплаты, личный разбор в течение 48 часов после анкеты.</p>
  <p><b>Если передумаю?</b> Возврат в течение 7 дней без лишних вопросов.</p>
  <p class="small">Не обещаем, что он вернётся или изменится. Обещаем разбор по фактам и точные слова на вашу ситуацию.</p>
@@ -212,9 +216,9 @@ function result3(){const d=DATA[slug];
  <h1 style="font-size:20px">Границы моей работы</h1>
  <p>Я коуч по отношениям, не врач и не психотерапевт. Не ставлю диагнозы, не обещаю, что он вернётся, напишет или изменится. Разбираю факты вашей истории и даю план действий и слова. Если есть угрозы или насилие, это вопрос безопасности и местных служб помощи, а не разбора.</p>
  <h1 style="font-size:20px">Как выглядит готовый разбор</h1>
- <p>Не обложка, а содержание: главный вопрос, хронология по датам, факты отдельно от гипотез, его слова против действий, три варианта развития, план на 7 дней и готовые сообщения. Откройте образец и посмотрите страницы до оплаты.</p>
+ <p>Не обложка, а содержание: главный вопрос, хронология по датам, факты отдельно от гипотез, его слова против действий, три варианта развития, план на 7 дней и готовые сообщения. Образец учебный, обезличенный и составной, не реальный клиентский кейс. Откройте его и посмотрите страницы до оплаты.</p>
  <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Образец разбора: страницы с содержанием</button>
- <button class="btn main" onclick="result4()">Выбрать формат и оплатить</button>
+ <button class="btn main" onclick="result3()">Автор, пример и частые вопросы</button>
  <button class="btn" onclick="result2()">← Назад</button>`)}
 function result4(){const d=DATA[slug];track('price_view');
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
@@ -229,6 +233,7 @@ function result4(){const d=DATA[slug];track('price_view');
  <button class="btn" onclick="saveToBot()">Сохранить результат в бот</button>
  
  
+ <p class="small">Платёж разовый, подписки нет. После оплаты вы вернётесь в бот: анкета для разбора или выдача материала в течение 24 часов. Возврат в течение 7 дней без лишних вопросов. Условия и конфиденциальность: back4heart.site</p>
  <button class="btn" onclick="result3()">← Назад</button>`)}
 function price(){document.getElementById('paybtn').textContent=document.getElementById('call').checked?'Личный разбор + созвон · €49.99':'Личный разбор моей ситуации · €19.99'}
 function pay(){track('checkout_start',{product:document.getElementById('call')&&document.getElementById('call').checked?'razbor_call':'razbor',value:document.getElementById('call')&&document.getElementById('call').checked?49.99:19.99,currency:'EUR'});try{fbq('track','InitiateCheckout')}catch(e){}const base=document.getElementById('call').checked?PAY.call:PAY.razbor;
