@@ -75,6 +75,9 @@ h1,p,label{animation:fade .6s ease both}
 
 .revs{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
 .revs img{flex:0 0 78%;max-width:320px;border-radius:16px;scroll-snap-align:center}
+
+details{background:#1e1915;border:1px solid #4a3b26;border-radius:14px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;color:#e8c87a;font-weight:600}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -187,6 +190,7 @@ function result(){const d=DATA[slug];track('result_view');
  <p><b>Что следует из ваших ответов</b></p>
  ${v.factors.map(f=>`<div class="check"><b>✓</b><span><b>${esc(f.fact)}.</b> ${esc(f.why)}</span></div>`).join('')}
  <p><b>Что пока нельзя утверждать и каких фактов не хватает</b></p><p>${esc(v.missing)}</p>
+ <details><summary>Подробнее: противоречия, риски и бесплатные шаги</summary>
  <p><b>Какое противоречие необходимо проверить</b></p>
  <p>Сравните его слова с действиями за весь срок, а не за последнюю неделю. Если слова тёплые, а инициатива односторонняя, верить нужно действиям. И проверьте свою цель: она про него или про то, чтобы перестать жить в ожидании?</p>
  <p><b>Что важно решить</b></p>
@@ -200,7 +204,8 @@ function result(){const d=DATA[slug];track('result_view');
  <div class="check"><b>2</b><span>Записать фактическую хронологию последних событий по датам, без оценок.</span></div>
  <div class="check"><b>3</b><span>Отделить то, что человек действительно сделал, от того, что вы предполагаете о его мотивах.</span></div>
  <div class="check"><b>4</b><span>Определить, какое поведение для вас неприемлемо, и какой срок вы готовы дать ситуации.</span></div>
- <p><b>Что именно можно выяснить при подробном разборе</b></p>
+ </details>
+ <p><b>Что даст персональный разбор</b></p>
  <p>По подробной анкете Роман восстановит хронологию, отделит факты от гипотез, проверит противоречие слов и действий, оценит риски каждого вашего шага и даст план на 7 дней с готовыми формулировками под вашу цель.</p>
  <p class="small">Бесплатный результат даёт самостоятельную пользу: картину, пробелы и риски. Он не подменяет платный разбор вашей подробной истории. Это предварительная интерпретация ответов, а не полноценный психологический анализ.</p>
  <p class="small">Гипотезы о его мотивах это не факты. В личном разборе Роман отделит наблюдаемое поведение от догадок по вашей подробной истории.</p>
