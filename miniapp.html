@@ -142,7 +142,7 @@ function answerNow(i){track('question_answer',{question:idx+1,answer:i});
 function midway(){track('midway_view');const left=DATA[slug].questions.length-idx;
  render(`<p class="small">Промежуточный экран</p>
  <h1>Вы уже на полпути</h1>
- <p>По первым ответам уже видно направление: ${esc(DATA[slug].btn.toLowerCase())}. Это ещё не вывод, а картина, которую стоит проверить оставшимися вопросами.</p>
+ <p>Вы уже указали: ${esc(DATA[slug].questions.slice(0,idx).map((qq,i)=>answers[i+1]!==undefined?qq[1][answers[i+1]]:null).filter(Boolean).join('; ').toLowerCase())}. Это ещё не вывод, а факты, которые стоит проверить оставшимися вопросами.</p>
  <p>Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. Осталось ещё ${left} вопроса.</p>
  <button class="btn main" onclick="question()">Продолжить</button>
  <button class="btn" onclick="back()">← Назад</button>`)} 
@@ -168,7 +168,7 @@ function variantText(d){
  const facts=mine.slice(0,3).map(x=>x.charAt(0).toLowerCase()+x.slice(1));
  const head='Ваша картина по ответам';
  const body='Вы указали: '+facts.join('; ')+'. '+(FOCUS[slug]||'');
- const factors=mine.slice(0,3).map((x,i)=>({fact:x,why:'Это ответ на вопрос «'+d.questions[i][0]+'». Он важен, потому что задаёт фактическую рамку ситуации, а не догадки о мотивах.'}));
+ const factors=mine.slice(0,4).map((x,i)=>({fact:x,why:'Это ответ на вопрос «'+d.questions[i][0]+'». Он важен, потому что задаёт фактическую рамку ситуации, а не догадки о мотивах.'}));
  return {head,body,mine,factors,missing:MISSING[slug]||''};
 }
 function goalStep(goal){
@@ -260,6 +260,8 @@ function result4(){const d=DATA[slug];track('price_view');
  <div class="card"><p><b>Чем €19.99 отличается от €9.99</b></p>
  <p>€9.99 — готовый тематический материал, разбираетесь сами. €19.99 — анализ именно вашей истории: анкета, личный аудиоответ, PDF с хронологией, фактами против гипотез, планом на 7 дней и готовыми сообщениями. Материал уже включён. Это не шаблон: разбор пишется по вашей анкете, а не подставляется из готового текста.</p>
  <p>Разбор проводит Роман Вельд лично. Работа: оплата, анкета в боте, изучение истории, аудио и PDF в течение 48 часов после анкеты.</p></div>
+ <details><summary>Как проходит созвон за €49.99</summary>
+ <p>До встречи Роман изучает вашу анкету и историю. Во время разговора вы обсудите выводы разбора, зададите вопросы, разберёте варианты действий и уточните персональный план. Камера не обязательна. После оплаты вы заполняете анкету в боте и там же предлагаете удобное время, Роман подтверждает его сообщением. Если не можете прийти, напишите заранее в бот, перенесём. Если созвон технически не состоялся по нашей стороне, предложим новое время или вернём разницу за созвон.</p></details>
  <details><summary>Частые вопросы</summary>
  <p><b>Это шаблон?</b> Нет, разбор по вашей анкете.</p>
  <p><b>Нужно разговаривать?</b> Нет, анкета письменно, ответ аудио и PDF.</p>
@@ -270,7 +272,7 @@ function result4(){const d=DATA[slug];track('price_view');
  <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Сначала посмотрите образец разбора</button>
  <p><b>Отзывы клиенток</b> <span class="small">анонимно, листайте вбок</span></p>
  <div class="revs">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>
- <label><input type="checkbox" id="call" onchange="price()"> Добавить личный созвон с Романом, 60 минут</label>
+ <label><input type="checkbox" id="call" onchange="price()"> Добавить личную встречу с Романом, 60 минут, камера не обязательна</label>
  <button class="btn main" id="paybtn" onclick="pay()">Личный разбор моей ситуации · €19.99</button>
  <button class="btn" onclick="payMini()">Только материал · €9.99</button>
  <button class="btn" onclick="saveToBot()">Сохранить результат в бот</button>
