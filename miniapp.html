@@ -138,6 +138,11 @@ function restoreProgress(){try{const d=JSON.parse(localStorage.getItem('b4h_prog
  if(d&&d.slug&&DATA[d.slug]&&Array.isArray(d.answers)){slug=d.slug;idx=d.idx;answers=d.answers;midwayShown=!!d.midwayShown;freeTexts=d.freeTexts||{};return true}}catch(e){}return false}
 function resetDiagnostic(){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];midwayShown=false;freeTexts={};}
 function start(){track('app_open',SRC);
+ try{const done=JSON.parse(localStorage.getItem('b4h_done')||'null');
+ if(done&&done.slug&&DATA[done.slug]){slug=done.slug;answers=done.answers||[];freeTexts=done.freeTexts||{};
+  render(`<h1>Ваш результат сохранён</h1><p>Можно вернуться к предложению или пройти диагностику заново.</p>
+  <button class="btn main" onclick="result4()">Вернуться к моему результату</button>
+  <button class="btn" onclick="localStorage.removeItem('b4h_done');localStorage.removeItem('b4h_progress');slug=null;answers=[];freeTexts={};situations()">Начать заново</button>`);return}}catch(e){}
  if(SRC.entry&&DATA[SRC.entry]){pick(SRC.entry);return}
  if(restoreProgress()){track('diagnostic_resumed');
   render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><h1>Продолжить предварительную диагностику?</h1>
@@ -275,7 +280,7 @@ function result2(){const d=DATA[slug];track('offer_view');
  <div class="card"><p><b>Что вы получаете за €19.99:</b> личный разбор именно вашей истории. После оплаты вы заполняете анкету, я лично изучаю её и присылаю в бот аудиоответ своим голосом и PDF с планом на 7 дней и готовыми сообщениями, в течение 48 часов после анкеты. Материал ${esc(d.mini)} входит в эту цену в подарок, отдельно платить за него не нужно. Анкету обрабатываю я; ответы проходят через Telegram и бот, оплата через Stripe, который не передаёт мне данные карты, можно без имён. Разговаривать не нужно.</p>
  <p><b>Что вы получаете за €9.99:</b> только материал ${esc(d.mini)} в PDF, без анкеты, без аудио и без личного разбора. Материал придёт в бот в течение 24 часов после оплаты.</p>
  </div><div class="card"><p><b>Как проходит персональная работа:</b> я изучаю подробную анкету и хронологию, сопоставляю слова и поступки, отделяю факты от предположений, рассматриваю несколько возможных объяснений и готовлю варианты действий с рисками, план на 7 дней и подходящие формулировки. Это не автоматический вывод по пяти ответам диагностики.</p>
- </div><button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Посмотреть образец PDF-разбора</button>
+ </div><button class="btn" onclick="track('sample_view');window.open('primer.html','_blank')">👁 Посмотреть образец PDF-разбора</button>
  
  <div class="card"><p><b>Разница простыми словами</b></p>
  <p>€9.99 — готовый тематический материал по вашей ситуации. Хорош, если хотите разобраться сами.</p>
@@ -306,10 +311,10 @@ function result3(){const d=DATA[slug];
  <p>Я коуч по отношениям, не врач и не психотерапевт. Не ставлю диагнозы, не обещаю, что он вернётся, напишет или изменится. Разбираю факты вашей истории и даю план действий и слова. Если есть угрозы или насилие, это вопрос безопасности и местных служб помощи, а не разбора.</p>
  <h1 style="font-size:20px">Как выглядит готовый разбор</h1>
  <p>Не обложка, а содержание: главный вопрос, хронология по датам, факты отдельно от гипотез, его слова против действий, три варианта развития, план на 7 дней и готовые сообщения. Образец учебный, обезличенный и составной, не реальный клиентский кейс. Откройте его и посмотрите страницы до оплаты.</p>
- <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Образец разбора: страницы с содержанием</button>
+ <button class="btn" onclick="track('sample_view');window.open('primer.html','_blank')">👁 Образец разбора: страницы с содержанием</button>
  <button class="btn main" onclick="result4()">Выбрать формат и оплатить</button>
  <button class="btn" onclick="result2()">← Назад</button>`)}
-function result4(){const d=DATA[slug];track('price_view');
+function result4(){try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];track('price_view');
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1 style="font-size:22px;text-align:center">Выберите формат персональной работы</h1>
   <p>Предварительная диагностика помогла обозначить вашу ситуацию и собрать первые сведения. Теперь вы можете выбрать, нужна ли вам самостоятельная работа с тематическим материалом или полноценный персональный разбор вашей истории.</p>
@@ -365,7 +370,7 @@ function result4(){const d=DATA[slug];track('price_view');
  <p><b>Когда готово?</b> Материал в течение 24 часов, разбор в течение 48 часов после анкеты.</p>
  <p><b>Возврат?</b> В течение 7 дней без лишних вопросов.</p></details>
  <p class="small" style="text-align:center">Разбор делаю лично я, Роман Вельд, коуч по отношениям. Оплата, анкета в боте, аудио и PDF в течение 48 часов после анкеты. Не врач, диагнозов не ставлю и возвращения не обещаю.</p>
- <button class="btn" onclick="track('sample_view');location.href='primer.html'">👁 Сначала посмотрите образец разбора</button>
+ <button class="btn" onclick="track('sample_view');window.open('primer.html','_blank')">👁 Сначала посмотрите образец разбора</button>
  <p><b>Отзывы клиенток</b> <span class="small">анонимно, листайте вбок</span></p>
  <div class="revs">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>
  <div class="card" style="border:1px solid rgba(168,85,247,.55)">
