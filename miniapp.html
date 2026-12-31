@@ -105,6 +105,8 @@ label{background:rgba(40,20,47,.72);border-color:rgba(168,85,247,.45)}
 input[type=checkbox]{accent-color:#F05291}
 .ring{border-color:#2c1838;border-top-color:#F05291}
 .waitdots{color:#F05291}
+.addon{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:14px;border:1px dashed rgba(232,200,122,.65);border-radius:14px;background:rgba(232,200,122,.07);cursor:pointer;line-height:1.5}
+.addon input{width:22px;height:22px;flex:0 0 auto;margin-top:2px;accent-color:#c9a24b}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -314,7 +316,7 @@ function result3(){const d=DATA[slug];
  <button class="btn" onclick="track('sample_view');window.open('primer.html','_blank')">👁 Образец разбора: страницы с содержанием</button>
  <button class="btn main" onclick="result4()">Выбрать формат и оплатить</button>
  <button class="btn" onclick="result2()">← Назад</button>`)}
-function result4(){try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];track('price_view');
+function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];track('price_view');
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1 style="font-size:22px;text-align:center">Выберите формат персональной работы</h1>
   <p>Предварительная диагностика помогла обозначить вашу ситуацию и собрать первые сведения. Теперь вы можете выбрать, нужна ли вам самостоятельная работа с тематическим материалом или полноценный персональный разбор вашей истории.</p>
@@ -404,7 +406,9 @@ function result4(){try{localStorage.setItem('b4h_done',JSON.stringify({slug,answ
  <div class="card">
   <p><b>Нужен только готовый материал?</b></p>
   <p>€9.99 — тематический PDF ${esc(d.mini)}. Без подробной анкеты, личного анализа, аудиоответа и встречи.</p>
-  <button class="btn" onclick="payMini()">Купить только материал · €9.99</button>
+  <label class="addon"><input type="checkbox" id="addonRazbor" onchange="toggleAddon(this.checked)"><span><b>Добавить личный разбор моей ситуации - плюс €10.00</b><br>Подробная анкета, мой аудиоответ 7-12 минут, PDF с планом на 7 дней и готовыми сообщениями. Материал уже входит в разбор, второй раз за него платить не нужно.</span></label>
+  <p class="small" id="miniTotal">Итого: €9.99</p>
+  <button class="btn" id="miniBtn" onclick="payMini()">Купить только материал · €9.99</button>
  </div>
  <button class="btn" onclick="saveToBot()">Сохранить результат в бот</button>
  
@@ -420,7 +424,9 @@ function pay(tier){
  const base=isCall?PAY.call:PAY.razbor;
  location.href=base+'?client_reference_id='+encodeURIComponent(refCode());
 }
-function payMini(){track('checkout_start',{product:'mini',value:9.99,currency:'EUR'});try{fbq('track','InitiateCheckout')}catch(e){}location.href=PAY.mini+'?client_reference_id='+encodeURIComponent(refCode())}
+let addonRazbor=false;
+function toggleAddon(on){addonRazbor=on;track(on?'addon_add':'addon_remove',{product:'mini_addon_razbor',value:on?10:0,currency:'EUR'});document.getElementById('miniTotal').textContent=on?'Итого: €19.99 (материал €9.99 + личный разбор €10.00), одной оплатой':'Итого: €9.99';const b=document.getElementById('miniBtn');b.textContent=on?'Купить материал и личный разбор · €19.99':'Купить только материал · €9.99';b.className=on?'btn main':'btn'}
+function payMini(){if(addonRazbor){track('checkout_start',{product:'mini_plus_razbor',value:19.99,currency:'EUR'});try{fbq('track','InitiateCheckout',{content_name:'mini_plus_razbor',value:19.99,currency:'EUR'})}catch(e){}location.href=PAY.razbor+'?client_reference_id='+encodeURIComponent(refCode());return}track('checkout_start',{product:'mini',value:9.99,currency:'EUR'});try{fbq('track','InitiateCheckout')}catch(e){}location.href=PAY.mini+'?client_reference_id='+encodeURIComponent(refCode())}
 function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}location.href='https://t.me/Tochka_romanbot?start=res_'+refCode()}
 start();
 </script></body></html>
