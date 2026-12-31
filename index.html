@@ -1985,7 +1985,7 @@ async function initLocale(){
   LOCALE.kz=(country==='KZ'&&!ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
   LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
-  LOCALE.systems=LOCALE.country==='RU'?['rubles','stripe']:(LOCALE.country==='BY'?['stripe']:(['KZ','KG','UZ','TJ','AM','AZ','GE','MD'].includes(LOCALE.country)?['wayforpay','stripe','rubles']:['wayforpay','rubles'])); /* Tribute unblocked 2026-12-31, ruble buttons restored */
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(LOCALE.country==='RU'?['rubles','stripe']:(LOCALE.country==='BY'?['stripe']:(['KZ','KG','UZ','TJ','AM','AZ','GE','MD'].includes(LOCALE.country)?['wayforpay','stripe','rubles']:['wayforpay','rubles']))); /* Tribute unblocked 2026-12-31, ruble buttons restored */
   document.documentElement.lang=LOCALE.lang;
   if(LOCALE.lang==='uk'){
     document.title='back4heart — тести, гайди та консультація Романа Вельда';
