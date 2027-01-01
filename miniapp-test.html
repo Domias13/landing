@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Почему вы всё ещё ждёте его сообщения - тест Романа Вельда</title>
+<meta name="description" content="9 вопросов, две минуты. Тест покажет, что держит вас в ожидании его сообщения, и что делать дальше.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#14100d;--panel:#1e1812;--gold:#c9a24b;--gold2:#e8c87a;--ink:#f2ead9;--muted:#b8a888;--line:#4a3b26}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#2b2115 0%,#171310 55%,#100d0a 100%);color:var(--ink);font-family:Manrope,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(560px 280px at 85% -5%,rgba(232,200,122,.16),transparent 60%),radial-gradient(460px 240px at 5% 110%,rgba(201,162,75,.10),transparent 60%);pointer-events:none}
+.wrap{max-width:560px;margin:0 auto;padding:26px 18px 90px;position:relative}
+.screen-in{animation:screenIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-family:"Playfair Display",serif;font-size:28px;line-height:1.2;margin:14px 0;background:linear-gradient(100deg,#f6e3ac,#c9a24b 65%,#f0d48c);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:20px;line-height:1.3;margin:10px 0}
+p{line-height:1.6;color:#e6dbc4}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.badge{display:inline-block;padding:5px 12px;border:1px solid var(--gold);border-radius:99px;color:var(--gold2);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.face{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 4px;border:2px solid var(--gold);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.btn{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:16px 18px;border:1px solid #5d4a2c;border-radius:16px;background:rgba(32,25,18,.88);color:var(--ink);font-size:16px;font-family:inherit;text-align:left;cursor:pointer;text-decoration:none;backdrop-filter:blur(8px);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s;animation:pop .35s ease both}
+.btn:hover{border-color:var(--gold2);box-shadow:0 8px 26px rgba(201,162,75,.18)}
+.btn:active{transform:scale(.97)}
+.btn::after{content:"›";margin-left:auto;color:var(--gold2);font-size:22px;line-height:1}
+.btn.main{background:linear-gradient(110deg,#a87f2e,#e8c87a 50%,#b98f38);background-size:200% 100%;color:#171310;font-weight:800;justify-content:center;text-align:center;border:none;box-shadow:0 12px 32px rgba(201,162,75,.32);animation:shine 3.2s linear infinite}
+.btn.main::after{content:"→";color:#171310;margin-left:4px}
+.btn.quiet{background:transparent;border-color:rgba(201,162,75,.35);font-size:15px;padding:13px 16px;justify-content:center;text-align:center}
+.btn.quiet::after{content:""}
+.btn.sel{border-color:var(--gold2);background:rgba(201,162,75,.16);box-shadow:0 0 0 2px rgba(232,200,122,.5)}
+.btn.sel::after{content:"✓";color:var(--gold2);font-weight:700}
+.btn:disabled{opacity:.75;pointer-events:none}
+.prog{height:9px;background:#2c2317;border-radius:99px;margin:16px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#a87f2e,#e8c87a);border-radius:99px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:#4a3b26;transition:all .3s}
+.dots i.on{background:var(--gold2);transform:scale(1.35)}
+.card{background:linear-gradient(180deg,rgba(232,200,122,.07),rgba(232,200,122,.02));border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0;animation:pop .4s ease both}
+.card.offer{border:1.5px solid var(--gold2);background:linear-gradient(180deg,rgba(232,200,122,.14),rgba(232,200,122,.04));box-shadow:0 16px 40px rgba(201,162,75,.18)}
+.offer-head{display:flex;gap:14px;align-items:flex-start}
+.offer-head img{width:76px;height:auto;border-radius:12px;border:1px solid var(--gold);flex:0 0 76px}
+.price{font-size:30px;font-weight:800;color:var(--gold2);white-space:nowrap}
+.check{display:flex;gap:12px;align-items:flex-start;margin:10px 0;line-height:1.5;color:#e6dbc4}
+.check b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--gold);color:#171310;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+.ring{width:92px;height:92px;margin:26px auto;border-radius:50%;border:6px solid #332a20;border-top-color:var(--gold2);animation:spin 1s linear infinite}
+.checkline{opacity:.35;margin:12px 0;line-height:1.5;transition:opacity .3s}
+.checkline.on{opacity:1}
+.checkline .tick{color:var(--gold2);font-weight:800;margin-right:8px}
+ul.ticks{margin:8px 0;padding-left:20px;line-height:1.6;color:#e6dbc4}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-QCMC7J0KG1');
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','580442482874902');fbq('track','PageView');
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(90131660,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+</script>
+</head><body><div class="wrap" id="app"></div>
+<script>
+/* Pilot: test ozhidanie (code word MOLCHANIE) in Mini App container.
+   Questions, answers, scoring and results are the same as the site test;
+   offer is the same intensive, so the container is what is compared. */
+const TEST_ID='ozhidanie';
+const DATA={"ru": {"kind": "quiz", "questions": [{"q": "Утром вы просыпаетесь и первым делом…", "a": [["Думаю, как сделать так, чтобы он сам захотел написать", "C"], ["Проверяю телефон: вдруг он написал", "W"], ["Сразу погружаюсь в дела, лишь бы не думать", "A"], ["Вспоминаю, как было хорошо, и становится тяжело", "P"]]}, {"q": "Он не писал уже несколько дней. Что внутри?", "a": [["Тоска по тому, как он был рядом", "P"], ["Тревога: вдруг он окончательно исчез", "W"], ["Злость на себя за то, что всё ещё жду", "A"], ["Желание написать первой, но боюсь показаться навязчивой", "C"]]}, {"q": "Вы видите, что он был онлайн, но вам не написал. Ваши мысли?", "a": [["Значит, я ему больше не нужна", "W"], ["Надо как-то напомнить о себе", "C"], ["Стараюсь не смотреть, но всё равно смотрю", "A"], ["Раньше он писал мне первым каждый день", "P"]]}, {"q": "Что вы делаете, когда тянет проверить его соцсети?", "a": [["Запрещаю себе, но через час всё равно захожу", "A"], ["Смотрю старые фото и переписку", "P"], ["Проверяю: вдруг там есть знак, что он скучает", "W"], ["Ищу, с кем он общается и не появилась ли другая", "C"]]}, {"q": "Если он напишет «привет, как ты», что вы почувствуете?", "a": [["Волнение и страх снова оказаться в ожидании", "A"], ["Облегчение: он не исчез", "W"], ["Надежду, что всё можно вернуть, если ответить правильно", "C"], ["Тепло и тоску одновременно", "P"]]}, {"q": "Как ожидание влияет на вашу жизнь?", "a": [["Мне трудно радоваться, всё напоминает о нём", "P"], ["Я устала и злюсь, но не могу переключиться", "A"], ["Я откладываю планы: вдруг он предложит встретиться", "C"], ["День строится вокруг телефона и его молчания", "W"]]}, {"q": "Что вы чаще всего прокручиваете в голове?", "a": [["Наши лучшие моменты и разговоры", "P"], ["Почему я не могу просто отпустить", "A"], ["Когда он напишет и напишет ли вообще", "W"], ["Что я сделала не так и как это исправить", "C"]]}, {"q": "Подруга говорит: «Заблокируй его и живи дальше». Ваша реакция?", "a": [["Знаю, что она права, но рука не поднимается", "A"], ["А вдруг он как раз собирался вернуться", "C"], ["Не могу: это как окончательно признать, что всё закончилось", "P"], ["Страшно: вдруг он напишет, а я не увижу", "W"]]}, {"q": "Что вам сейчас нужнее всего?", "a": [["Отпустить прошлое и перестать сравнивать с ним настоящее", "P"], ["Перестать жить в ожидании его сообщения", "W"], ["Вернуть себе спокойствие и свою жизнь", "A"], ["Понять, есть ли у этих отношений будущее", "C"]]}], "insight": {"W": ["ожидание его сообщения", "Сейчас день сильно зависит от его молчания и редких сообщений."], "C": ["надежда всё исправить", "Сейчас много сил уходит на поиск способа вернуть контакт."], "P": ["тоска по прошлому", "Сейчас тяжелее всего отпускать то, как было раньше."], "A": ["усталость от ожидания", "Сейчас уже есть желание вернуть себе спокойствие и свою жизнь."]}, "result": {"W": {"title": "Вас держит ожидание его сообщения", "sub": "День строится вокруг телефона, а молчание воспринимается как угроза окончательной потери.", "cards": [["Что происходит", "Когда сообщение становится главным событием дня, настроение и планы зависят от человека, который уже не рядом. Молчание читается как приговор, а любое «привет» даёт короткое облегчение и снова запускает ожидание."], ["С чего начать", "Не с запрета проверять телефон, а с возвращения дню собственной структуры: сон, работа, люди и дела, которые не зависят от его сообщений."]], "now": ["Уберите уведомления о его активности и ограничьте проверки соцсетей двумя разами в день", "Запланируйте на ближайшие три дня дела, которые нельзя отменить ради возможного сообщения", "Запишите, что вы чувствуете до проверки телефона и после неё"]}, "C": {"title": "Вас держит надежда всё исправить", "sub": "Ожидание связано с мыслью, что правильные слова или поведение вернут отношения.", "cards": [["Что происходит", "Внимание уходит на поиск идеальной фразы и объяснение своих ошибок. Но возвращение отношений не зависит от одного сообщения, а ожидание правильного момента держит вас в паузе."], ["С чего начать", "Отделите то, что зависит от вас, от того, что зависит только от него. Его решение нельзя написать за него."]], "now": ["Запишите факты: что он сказал, что сделал и как долго это повторяется", "Не отправляйте сообщение, написанное в тревоге; перечитайте его на следующий день", "Сформулируйте, какой ответ вы готовы принять, а какой станет для вас точкой"]}, "P": {"title": "Вас держит тоска по прошлому", "sub": "Тяжело не столько без сообщений, сколько без того, как было раньше.", "cards": [["Что происходит", "Память возвращает лучшие моменты, и настоящее кажется пустым по сравнению с ними. Проверка соцсетей становится способом ещё немного побыть рядом с прошлым."], ["С чего начать", "Тоска не означает, что нужно возвращаться. Она означает, что утрата ещё не прожита до конца."]], "now": ["Ограничьте просмотр старых фото и переписки, особенно вечером", "Запишите не только хорошее, но и то, из-за чего отношения закончились", "Добавьте в неделю одно новое впечатление, не связанное с ним"]}, "A": {"title": "Вас держит усталость от ожидания", "sub": "Вы уже злитесь на себя за ожидание и хотите вернуть себе жизнь.", "cards": [["Что происходит", "Это важный сигнал: часть вас уже вышла из отношений и хочет спокойствия. Но привычка проверять и ждать ещё сильнее решения."], ["С чего начать", "Не ругать себя за ожидание, а выстроить систему, которая постепенно возвращает внимание к своей жизни."]], "now": ["Уберите его из быстрого доступа: архив чата, скрыть истории, отключить уведомления", "Составьте план на вечера, когда ожидание сильнее всего", "Отмечайте каждый день, когда вы не проверяли его страницу"]}}, "later": ["Выстроить режим дня без ожидания сообщений", "Вернуть внимание к работе, телу и близким людям", "Решить, нужен ли вам контакт с бывшим и на каких условиях"]}, "uk": {"kind": "quiz", "questions": [{"q": "Вранці ви прокидаєтеся і перш за все…", "a": [["Думаю, як зробити так, щоб він сам захотів написати", "C"], ["Перевіряю телефон: раптом він написав", "W"], ["Одразу занурююся у справи, аби не думати", "A"], ["Згадую, як було добре, і стає важко", "P"]]}, {"q": "Він не писав уже кілька днів. Що всередині?", "a": [["Туга за тим, як він був поруч", "P"], ["Тривога: раптом він остаточно зник", "W"], ["Злість на себе за те, що досі чекаю", "A"], ["Бажання написати першою, але боюся здатися нав'язливою", "C"]]}, {"q": "Ви бачите, що він був онлайн, але вам не написав. Ваші думки?", "a": [["Отже, я йому більше не потрібна", "W"], ["Треба якось нагадати про себе", "C"], ["Намагаюся не дивитися, але все одно дивлюся", "A"], ["Раніше він писав мені першим щодня", "P"]]}, {"q": "Що ви робите, коли тягне перевірити його соцмережі?", "a": [["Забороняю собі, але за годину все одно заходжу", "A"], ["Дивлюся старі фото й листування", "P"], ["Перевіряю: раптом там є знак, що він сумує", "W"], ["Шукаю, з ким він спілкується і чи не з'явилася інша", "C"]]}, {"q": "Якщо він напише «привіт, як ти», що ви відчуєте?", "a": [["Хвилювання і страх знову опинитися в очікуванні", "A"], ["Полегшення: він не зник", "W"], ["Надію, що все можна повернути, якщо відповісти правильно", "C"], ["Тепло і тугу водночас", "P"]]}, {"q": "Як очікування впливає на ваше життя?", "a": [["Мені важко радіти, усе нагадує про нього", "P"], ["Я втомилася і злюся, але не можу перемкнутися", "A"], ["Я відкладаю плани: раптом він запропонує зустрітися", "C"], ["День будується навколо телефона і його мовчання", "W"]]}, {"q": "Що ви найчастіше прокручуєте в голові?", "a": [["Наші найкращі моменти й розмови", "P"], ["Чому я не можу просто відпустити", "A"], ["Коли він напише і чи напише взагалі", "W"], ["Що я зробила не так і як це виправити", "C"]]}, {"q": "Подруга каже: «Заблокуй його і живи далі». Ваша реакція?", "a": [["Знаю, що вона має рацію, але рука не піднімається", "A"], ["А раптом він якраз збирався повернутися", "C"], ["Не можу: це як остаточно визнати, що все закінчилося", "P"], ["Страшно: раптом він напише, а я не побачу", "W"]]}, {"q": "Що вам зараз найпотрібніше?", "a": [["Відпустити минуле і перестати порівнювати з ним теперішнє", "P"], ["Перестати жити в очікуванні його повідомлення", "W"], ["Повернути собі спокій і своє життя", "A"], ["Зрозуміти, чи є в цих стосунків майбутнє", "C"]]}], "insight": {"W": ["очікування його повідомлення", "Зараз день сильно залежить від його мовчання і рідкісних повідомлень."], "C": ["надія все виправити", "Зараз багато сил іде на пошук способу повернути контакт."], "P": ["туга за минулим", "Зараз найважче відпускати те, як було раніше."], "A": ["втома від очікування", "Зараз уже є бажання повернути собі спокій і своє життя."]}, "result": {"W": {"title": "Вас тримає очікування його повідомлення", "sub": "День будується навколо телефона, а мовчання сприймається як загроза остаточної втрати.", "cards": [["Що відбувається", "Коли повідомлення стає головною подією дня, настрій і плани залежать від людини, якої вже немає поруч. Мовчання читається як вирок, а будь-яке «привіт» дає коротке полегшення і знову запускає очікування."], ["З чого почати", "Не із заборони перевіряти телефон, а з повернення дню власної структури: сон, робота, люди і справи, які не залежать від його повідомлень."]], "now": ["Приберіть сповіщення про його активність і обмежте перевірки соцмереж двома разами на день", "Заплануйте на найближчі три дні справи, які не можна скасувати заради можливого повідомлення", "Запишіть, що ви відчуваєте до перевірки телефона і після неї"]}, "C": {"title": "Вас тримає надія все виправити", "sub": "Очікування пов'язане з думкою, що правильні слова або поведінка повернуть стосунки.", "cards": [["Що відбувається", "Увага йде на пошук ідеальної фрази і пояснення своїх помилок. Але повернення стосунків не залежить від одного повідомлення, а очікування правильного моменту тримає вас у паузі."], ["З чого почати", "Відокремте те, що залежить від вас, від того, що залежить тільки від нього. Його рішення не можна написати за нього."]], "now": ["Запишіть факти: що він сказав, що зробив і як довго це повторюється", "Не надсилайте повідомлення, написане в тривозі; перечитайте його наступного дня", "Сформулюйте, яку відповідь ви готові прийняти, а яка стане для вас крапкою"]}, "P": {"title": "Вас тримає туга за минулим", "sub": "Важко не стільки без повідомлень, скільки без того, як було раніше.", "cards": [["Що відбувається", "Пам'ять повертає найкращі моменти, і теперішнє здається порожнім порівняно з ними. Перевірка соцмереж стає способом ще трохи побути поруч із минулим."], ["З чого почати", "Туга не означає, що треба повертатися. Вона означає, що втрата ще не прожита до кінця."]], "now": ["Обмежте перегляд старих фото і листування, особливо ввечері", "Запишіть не тільки добре, а й те, через що стосунки закінчилися", "Додайте в тиждень одне нове враження, не пов'язане з ним"]}, "A": {"title": "Вас тримає втома від очікування", "sub": "Ви вже злитеся на себе за очікування і хочете повернути собі життя.", "cards": [["Що відбувається", "Це важливий сигнал: частина вас уже вийшла зі стосунків і хоче спокою. Але звичка перевіряти і чекати ще сильніша за рішення."], ["З чого почати", "Не сварити себе за очікування, а вибудувати систему, яка поступово повертає увагу до свого життя."]], "now": ["Приберіть його зі швидкого доступу: архів чату, приховати історії, вимкнути сповіщення", "Складіть план на вечори, коли очікування найсильніше", "Відзначайте кожен день, коли ви не перевіряли його сторінку"]}}, "later": ["Вибудувати режим дня без очікування повідомлень", "Повернути увагу до роботи, тіла і близьких людей", "Вирішити, чи потрібен вам контакт із колишнім і на яких умовах"]}};
+const META={ru:['Почему вы всё ещё ждёте его сообщения','Отвечайте честно о последних неделях после расставания'],
+            uk:['Чому ви досі чекаєте його повідомлення','Відповідайте чесно про останні тижні після розставання']};
+const PRODUCT={ru:{title:'«Бэушный ещё пожалеет, а мне уже похер»',tagline:'7 дней, чтобы перестать ждать его сообщений и вернуть внимание к собственной жизни.',format:'7 аудиоуроков по 15-20 минут · Telegram · доступ навсегда'},
+               uk:{title:'«Бэушний ще пошкодує, а мені вже байдуже»',tagline:'7 днів, щоб перестати чекати його повідомлень і повернути увагу до власного життя.',format:'7 аудіоуроків по 15-20 хвилин · Telegram · доступ назавжди'}};
+/* Intensive basic tariff, same links and amounts as tests.html PRODUCTS.intensive.tariffs[0].
+   Ruble amount 1699 is the actual Tribute checkout price from the site code. */
+const TARIFF={price:9.99,uah:399,kzt:4600,pay:[
+  ['stripe','$','https://buy.stripe.com/6oUbJ30QifWh2xceBa3ZK0k'],
+  ['wayforpay','₴','https://secure.wayforpay.com/button/bd79c278fab86'],
+  ['wayforpay','$','https://secure.wayforpay.com/button/bb73f681e362b'],
+  ['rubles','₽','https://web.tribute.tg/p/zK6'],
+  ['wayforpay','₸','https://secure.wayforpay.com/button/bdb15b1bc9a4f']]};
+const RUB_PRICE=1699;
+const QS=new URLSearchParams(location.search);
+const UTM={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>{const v=QS.get(k);if(v)UTM[k]=v});
+const LOCALE={lang:'ru',country:null,ua:false,kz:false,ukBrowser:false,currency:'USD',systems:['wayforpay','rubles']};
+function L(ru,uk){return LOCALE.lang==='uk'?uk:ru}
+function track(name,params){
+  const payload=Object.assign({test:TEST_ID,medium:'miniapp',container:'miniapp',page:'/miniapp-test.html',lang:LOCALE.lang,country:LOCALE.country||'',currency:LOCALE.currency},UTM,params||{});
+  if(payload.result_codes&&!payload.result)payload.result=payload.result_codes;
+  try{gtag('event',name,payload)}catch(e){}
+  try{
+    if(name==='test_start')fbq('trackCustom','TestStart',payload);
+    else if(name==='test_result')fbq('track','Lead',payload);
+    else if(name==='checkout_start')fbq('track','InitiateCheckout',payload);
+    else if(name==='telegram_click')fbq('trackCustom','TelegramClick',payload);
+    else fbq('trackCustom',name,payload);
+  }catch(e){}
+  try{ym(90131660,'reachGoal',name,payload)}catch(e){}
+  return payload;
+}
+/* Locale: country by IP, same matrix as the site. A ?country= preview is
+   honoured only when the detected country is not UA and the browser is
+   not Ukrainian, so a shared link can never show a Ukrainian visitor
+   the Russian mode or the ruble button. */
+function browserUkrainian(){
+  const langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language];
+  if(langs.some(l=>/^uk([-_]|$)/i.test(l||'')))return true;
+  try{return /^uk([-_]|$)/i.test(Intl.DateTimeFormat().resolvedOptions().locale||'')}catch(e){return false}
+}
+function geoAttempt(url,parse,ms){
+  return new Promise((resolve,reject)=>{
+    const ctl=('AbortController' in window)?new AbortController():null;
+    const timer=setTimeout(()=>{if(ctl)ctl.abort();reject(new Error('timeout'))},ms||900);
+    fetch(url,{signal:ctl?ctl.signal:undefined,headers:{'Accept':'application/json'}})
+      .then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(j=>{const c=parse(j);clearTimeout(timer);if(c&&/^[A-Z]{2}$/.test(c))resolve(c);else reject(new Error('no country'))})
+      .catch(e=>{clearTimeout(timer);reject(e)});
+  });
+}
+async function detectCountry(){
+  const providers=[['https://api.country.is/',j=>j.country,900],
+                   ['https://get.geojs.io/v1/ip/country.json',j=>j.country,700],
+                   ['https://ipwho.is/',j=>j.success===false?null:j.country_code,700]];
+  const deadline=Date.now()+1600;
+  for(const [url,parse,cap] of providers){
+    const remaining=deadline-Date.now();
+    if(remaining<250)break;
+    try{return await geoAttempt(url,parse,Math.min(cap,remaining))}catch(e){}
+  }
+  return null;
+}
+let localeReady=false;
+async function initLocale(){
+  const ukBrowser=browserUkrainian()||QS.get('lang')==='uk';
+  const detected=await detectCountry();
+  let country=detected;
+  const preview=(QS.get('country')||'').toUpperCase();
+  if(preview&&/^[A-Z]{2}$/.test(preview)&&detected!=='UA'&&!ukBrowser)country=preview;
+  LOCALE.country=country;
+  LOCALE.ukBrowser=ukBrowser;
+  LOCALE.ua=(country==='UA')||(!country&&ukBrowser);
+  LOCALE.kz=(country==='KZ'&&!ukBrowser);
+  LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
+  LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
+  LOCALE.systems=LOCALE.ua?['wayforpay']:(country==='RU'?['rubles','stripe']:(country==='BY'?['stripe']:(['KZ','KG','UZ','TJ','AM','AZ','GE','MD'].includes(country)?['wayforpay','stripe','rubles']:['wayforpay','rubles'])));
+  document.documentElement.lang=LOCALE.lang;
+  localeReady=true;
+  if(screen==='intro')intro();else if(screen==='question')question();else if(screen==='result')resultScreen(false);
+}
+const app=document.getElementById('app');
+const tg=(window.Telegram&&window.Telegram.WebApp)?window.Telegram.WebApp:null;
+try{if(tg){tg.ready();tg.expand();if(tg.setHeaderColor)tg.setHeaderColor('#171310');if(tg.setBackgroundColor)tg.setBackgroundColor('#14100d')}}catch(e){}
+let screen='intro',step=0,answers=[],interimShown=false,busy=false,resultState=null,started=false;
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function render(html){app.innerHTML=html;window.scrollTo(0,0);app.classList.remove('screen-in');void app.offsetWidth;app.classList.add('screen-in');syncBackButton()}
+function syncBackButton(){
+  try{
+    if(!tg||!tg.BackButton)return;
+    if(screen==='question'||screen==='interim'){tg.BackButton.show()}else{tg.BackButton.hide()}
+  }catch(e){}
+}
+try{if(tg&&tg.BackButton)tg.BackButton.onClick(()=>back())}catch(e){}
+function saveProgress(){try{localStorage.setItem('b4h_test_ozhidanie',JSON.stringify({step,answers,interimShown,started,updated_at:Date.now()}))}catch(e){}}
+function restoreProgress(){
+  try{const d=JSON.parse(localStorage.getItem('b4h_test_ozhidanie')||'null');
+    if(d&&Array.isArray(d.answers)&&d.started&&d.answers.length<9){step=Math.min(d.step||d.answers.length,8);answers=d.answers;interimShown=!!d.interimShown;started=true;return true}
+  }catch(e){}
+  return false;
+}
+function clearProgress(){try{localStorage.removeItem('b4h_test_ozhidanie')}catch(e){}}
+function intro(){
+  screen='intro';
+  const resumed=started&&answers.length>0&&answers.length<9;
+  render(`<img class="face" src="img/d76e0731547b.jpg" alt="Роман Вельд">
+  <p style="text-align:center"><span class="badge">${L('Тест · 9 вопросов · 2 минуты','Тест · 9 питань · 2 хвилини')}</span></p>
+  <h1 style="text-align:center">${esc(META[LOCALE.lang][0])}</h1>
+  <p style="text-align:center">${esc(META[LOCALE.lang][1])}. ${L('Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. В конце я покажу ваш результат и что с ним делать.','Відповідайте так, як буває найчастіше, а не так, як хотілося б. Наприкінці я покажу ваш результат і що з ним робити.')}</p>
+  ${resumed?`<button class="btn main" onclick="question()">${L('Продолжить тест','Продовжити тест')}</button>
+  <button class="btn quiet" onclick="restart()">${L('Начать заново','Почати заново')}</button>`
+  :`<button class="btn main" onclick="startTest()">${L('Пройти тест','Пройти тест')}</button>`}
+  <p class="small" style="text-align:center">${L('Роман Вельд · back4heart. Бесплатно и без обязательств.','Роман Вельд · back4heart. Безкоштовно і без зобов\'язань.')}</p>`);
+}
+function restart(){answers=[];step=0;interimShown=false;started=false;resultState=null;clearProgress();intro()}
+function startTest(){
+  answers=[];step=0;interimShown=false;started=true;resultState=null;saveProgress();
+  track('test_start',{test_title:META[LOCALE.lang][0]});
+  question();
+}
+function scores(){
+  const s={};answers.slice(0,9).forEach(c=>{if(c)s[c]=(s[c]||0)+1});return s;
+}
+function winningCodes(){
+  const s=scores();const top=Math.max(...Object.values(s));
+  return Object.keys(s).filter(k=>s[k]===top);
+}
+function question(){
+  screen='question';
+  const t=DATA[LOCALE.lang],total=t.questions.length,q=t.questions[step];
+  render(`<div class="prog"><i style="width:${Math.round(step/total*100)}%"></i></div>
+  <div class="dots">${Array.from({length:total},(_,i)=>`<i class="${i<step+1?'on':''}"></i>`).join('')}</div>
+  <p class="small" style="text-align:center">${L('Вопрос','Питання')} ${step+1} ${L('из','з')} ${total}</p>
+  <h1 style="font-size:23px">${esc(q.q)}</h1>`+
+  q.a.map((a,i)=>`<button class="btn${answers[step]===a[1]?' sel':''}" onclick="answer(${i},this)">${esc(a[0])}</button>`).join('')+
+  (step>0?`<button class="btn quiet" onclick="back()">${L('← Назад','← Назад')}</button>`:''));
+}
+function back(){
+  if(screen==='interim'){step=3;question();return}
+  if(screen!=='question')return;
+  if(step===0){intro();return}
+  step--;saveProgress();question();
+}
+function answer(i,btn){
+  if(busy)return;busy=true;
+  if(btn){btn.classList.add('sel');document.querySelectorAll('.btn').forEach(b=>b.disabled=true)}
+  setTimeout(()=>{
+    busy=false;
+    const code=DATA[LOCALE.lang].questions[step].a[i][1];
+    answers[step]=code;step++;saveProgress();
+    if(step===4&&!interimShown){interim();return}
+    if(step>=9){checking();return}
+    question();
+  },260);
+}
+function interim(){
+  screen='interim';interimShown=true;saveProgress();
+  const t=DATA[LOCALE.lang],codes=winningCodes();
+  let label=L('один сценарий','один сценарій');
+  if(codes.length===1){const v=t.insight&&t.insight[codes[0]];label=(v&&v[0])||(t.result[codes[0]]&&t.result[codes[0]].title)||label}
+  const left=t.questions.length-step;
+  render(`<div class="card">
+  <h2>${codes.length===1?L('Вы уже на полпути','Ви вже на півдорозі'):L('Пока нет явного лидера','Поки немає явного лідера')}</h2>
+  <p>${codes.length===1?L('По первым ответам предварительно лидирует: ','За першими відповідями попередньо лідирує: ')+esc(label)+L('. Это ещё не вывод, а направление, которое стоит проверить оставшимися вопросами.','. Це ще не висновок, а напрям, який варто перевірити рештою питань.'):L('В первых ответах несколько сценариев набрали одинаковое число совпадений. Остальные вопросы помогут уточнить картину.','У перших відповідях кілька сценаріїв набрали однакову кількість збігів. Решта питань допоможе уточнити картину.')}</p>
+  <p>${L('Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. Осталось ещё ','Відповідайте так, як буває найчастіше, а не так, як хотілося б. Залишилося ще ')}${left} ${left===1?L('вопрос','питання'):left<5?L('вопроса','питання'):L('вопросов','питань')}.</p>
+  <button class="btn main" onclick="question()">${L('Продолжить','Продовжити')}</button>
+  <button class="btn quiet" onclick="back()">${L('← Назад','← Назад')}</button></div>`);
+}
+function checking(){
+  screen='checking';
+  render(`<div class="ring"></div><h1 style="text-align:center;font-size:24px">${L('Анализируем ваши ответы…','Аналізуємо ваші відповіді…')}</h1>
+  <div class="card">
+  <div class="checkline" id="c1"><span class="tick">✓</span>${L('Сопоставляем выбранные варианты','Зіставляємо обрані варіанти')}</div>
+  <div class="checkline" id="c2"><span class="tick">✓</span>${L('Определяем главный сценарий','Визначаємо головний сценарій')}</div>
+  <div class="checkline" id="c3"><span class="tick">✓</span>${L('Готовим ваш результат','Готуємо ваш результат')}</div></div>`);
+  ['c1','c2','c3'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('on')},350*(i+1)));
+  setTimeout(()=>resultScreen(true),1700);
+}
+function quizResult(codes){
+  const results=DATA[LOCALE.lang].result;
+  if(codes.length===1)return results[codes[0]];
+  const rs=codes.map(k=>results[k]);const cards=rs.flatMap(x=>x.cards||[]);
+  cards.push([L('Как читать результат','Як читати результат'),
+              L('В ответах поровну проявились несколько сценариев. Это смешанный результат, а не диагноз; полезно учитывать обе стороны ситуации.','У відповідях порівну проявилися кілька сценаріїв. Це змішаний результат, а не діагноз; корисно враховувати обидва боки ситуації.')]);
+  return {title:L('В ответах проявились несколько сценариев','У відповідях проявилися кілька сценаріїв'),
+          sub:rs.map(x=>x.title).join(' · '),cards,
+          now:[...new Set(rs.flatMap(x=>x.now||[]))]};
+}
+function fmtUSD(n){return '$'+n.toFixed(2).replace(/\.00$/,'')}
+function fmtUAH(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴'}
+function fmtKZT(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₸'}
+function fmtRUB(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+function priceOf(){return LOCALE.currency==='UAH'?TARIFF.uah:(LOCALE.currency==='KZT'?TARIFF.kzt:TARIFF.price)}
+function fmtMoney(){return LOCALE.currency==='UAH'?fmtUAH(priceOf()):(LOCALE.currency==='KZT'?fmtKZT(priceOf()):fmtUSD(priceOf()))}
+function payLinks(){
+  const rank=l=>{
+    if(LOCALE.country==='RU')return l.sys==='rubles'?0:1;
+    if(l.sys==='wayforpay')return 0;
+    if(l.sys==='stripe')return 1;
+    return 2;
+  };
+  return TARIFF.pay.map(l=>({sys:l[0],cur:l[1],url:l[2]}))
+    .filter(l=>LOCALE.systems.includes(l.sys))
+    .filter(l=>!(LOCALE.ukBrowser&&l.sys==='rubles'))
+    .filter(l=>l.sys!=='wayforpay'||l.cur===(LOCALE.ua?'₴':(LOCALE.kz?'₸':'$')))
+    .sort((a,b)=>rank(a)-rank(b));
+}
+function payAmount(l){
+  if(l.cur==='₴')return {label:fmtUAH(TARIFF.uah),value:TARIFF.uah,currency:'UAH'};
+  if(l.cur==='₸')return {label:fmtKZT(TARIFF.kzt),value:TARIFF.kzt,currency:'KZT'};
+  if(l.cur==='₽')return {label:fmtRUB(RUB_PRICE),value:RUB_PRICE,currency:'RUB'};
+  return {label:fmtUSD(TARIFF.price),value:TARIFF.price,currency:'USD'};
+}
+function payButtonsHtml(){
+  const links=payLinks();
+  if(!links.length)return `<a class="btn main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${L('Написать Роману об оплате','Написати Роману про оплату')}</a>`;
+  const hasUsd=links.some(l=>l.cur==='$');
+  let notes='';
+  if(hasUsd&&!LOCALE.ua)notes+=`<p class="small">${L('Цена в долларах. На странице оплаты сумма может быть показана в гривне по курсу банка - это та же сумма в долларах, указанная на кнопке.','Ціна в доларах. На сторінці оплати сума може бути показана в гривні за курсом банку - це та сама сума в доларах, вказана на кнопці.')}</p>`;
+  notes+=`<p class="small">${L('После оплаты откроется Telegram-бот с доступом к материалу. Если материал не пришёл автоматически, напишите Роману в Telegram и пришлите подтверждение оплаты - он отправит доступ вручную, как правило в течение 24 часов.','Після оплати відкриється Telegram-бот із доступом до матеріалу. Якщо матеріал не надійшов автоматично, напишіть Роману в Telegram і надішліть підтвердження оплати - він надішле доступ вручну, як правило протягом 24 годин.')}</p>`;
+  return links.map((l,i)=>{
+    const a=payAmount(l);
+    return `<a class="btn ${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${a.value}" data-currency="${a.currency}" href="${l.url}" target="_blank" rel="noopener">${L('Оплатить','Оплатити')} · ${a.label}</a>`;
+  }).join('')+notes;
+}
+function botToken(v){return String(v||'').replace(/_/g,'-').replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')}
+function botUrl(core){
+  let start=String(core||'').replace(/[^A-Za-z0-9_-]+/g,'-').slice(0,64);
+  const parts=[['src',UTM.utm_source],['cmp',UTM.utm_campaign],['med',UTM.utm_medium],['cnt',UTM.utm_content],['trm',UTM.utm_term]];
+  for(const [key,val] of parts){
+    const token=botToken(val);if(!token)continue;
+    const suffix='_'+key+'-'+token;
+    if(start.length+suffix.length<=64)start+=suffix;
+  }
+  return 'https://t.me/kurs20262_bot?start='+encodeURIComponent(start);
+}
+function resultScreen(fresh){
+  screen='result';
+  const codes=winningCodes();
+  const r0=quizResult(codes);
+  const r={title:r0.title,sub:r0.sub||'',cards:(r0.cards||[]).slice(0,4),now:r0.now||[],later:r0.later||DATA[LOCALE.lang].later||[]};
+  resultState={codes,r};
+  if(fresh){
+    track('test_result',{test_title:META[LOCALE.lang][0],result_title:r.title,result_codes:codes.join(','),product:'intensive'});
+    clearProgress();
+  }
+  const p=PRODUCT[LOCALE.lang];
+  const sortedCodes=[...codes].sort().join('');
+  render(`<p><span class="badge">${L('Ваш результат','Ваш результат')}</span></p>
+  <h1>${esc(r.title)}</h1>
+  ${r.sub?`<p>${esc(r.sub)}</p>`:''}
+  <section class="card offer">
+    <p class="small" style="margin-top:0">${L('Материал под ваш результат','Матеріал під ваш результат')}</p>
+    <div class="offer-head"><img src="img/cover-intensive.jpg" alt="">
+      <div><h2 style="margin-top:0">${esc(p.title)}</h2><p class="small">${esc(p.tagline)}</p></div>
+      <span class="price">${fmtMoney()}</span></div>
+    <p class="small">${esc(p.format)}</p>
+    ${payButtonsHtml()}
+    <p class="small">${L('Гарантия возврата в течение 7 дней, если не подойдёт. Первый день можно послушать бесплатно в боте.','Гарантія повернення протягом 7 днів, якщо не підійде. Перший день можна послухати безкоштовно в боті.')}</p>
+    <a class="btn quiet" data-tg="free_day1" data-product="intensive" href="${botUrl('day1_intensive_'+LOCALE.lang)}" target="_blank" rel="noopener">${L('Сначала послушать первый день бесплатно','Спочатку послухати перший день безкоштовно')}</a>
+  </section>
+  ${r.cards.map(c=>`<section class="card"><h2>${esc(c[0])}</h2><p>${esc(c[1])}</p></section>`).join('')}
+  <section class="card"><h2>${L('Что попробовать дальше','Що спробувати далі')}</h2>
+    ${r.now.map(x=>`<div class="check"><b>✓</b><span>${esc(x)}</span></div>`).join('')}
+    ${r.later.length?`<p class="small" style="margin-top:14px">${L('Дальше:','Далі:')}</p><ul class="ticks">${r.later.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  </section>
+  <section class="card"><h2>${L('Не теряйте свой результат','Не губіть свій результат')}</h2>
+    <p>${L('Бот сохранит ваш результат и пришлёт план следующим шагом - чтобы вы могли вернуться к нему в любой момент.','Бот збереже ваш результат і надішле план наступним кроком - щоб ви могли повернутися до нього будь-коли.')}</p>
+    <a class="btn" data-tg="save_result" data-product="intensive" data-result="${sortedCodes}" href="${botUrl(['ozhidanie',sortedCodes,'intensive',LOCALE.lang].join('_'))}" target="_blank" rel="noopener">${L('Сохранить результат в Telegram','Зберегти результат у Telegram')}</a>
+    <p class="small">${L('Бот не ответил?','Бот не відповів?')} <a href="https://t.me/back4heart" target="_blank" rel="noopener" style="color:#e8c87a">${L('Напишите Роману лично','Напишіть Роману особисто')}</a> - ${L('пришлёт фрагмент сам.','надішле фрагмент сам.')}</p>
+  </section>
+  <button class="btn quiet" onclick="restart()">${L('Пройти тест заново','Пройти тест заново')}</button>
+  <p class="small" style="text-align:center">${L('Тест помогает лучше понять свою ситуацию и не заменяет психотерапию или кризисную помощь. Если в отношениях есть угрозы, контроль или насилие, приоритет - ваша безопасность и помощь специалистов.','Тест допомагає краще зрозуміти свою ситуацію й не замінює психотерапію чи кризову допомогу. Якщо у стосунках є погрози, контроль або насильство, пріоритет - ваша безпека й допомога фахівців.')}</p>`);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a');if(!a)return;
+  const href=a.getAttribute('href')||'';
+  if(href.includes('t.me/')){
+    track('telegram_click',{context:a.dataset.tg||'',href:a.href,product:a.dataset.product||'',result_codes:a.dataset.result||(resultState?[...resultState.codes].sort().join(''):'')});
+  }
+  if(a.dataset.pay){
+    const params={payment_system:a.dataset.pay,value:parseFloat(a.dataset.price)||'',currency:a.dataset.currency||'',product:'intensive',context:'result_offer',result_codes:resultState?[...resultState.codes].sort().join(''):''};
+    track('price_click',params);track('checkout_start',params);
+    try{localStorage.setItem('back4heart_last_checkout',JSON.stringify(Object.assign({at:Date.now(),ref:'b4h-'+Date.now().toString(36)},params,UTM)))}catch(err){}
+  }
+});
+restoreProgress();
+intro();
+initLocale();
+</script>
+</body></html>
