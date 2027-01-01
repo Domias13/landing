@@ -56,7 +56,7 @@ ul.ticks{margin:8px 0;padding-left:20px;line-height:1.6;color:#e6dbc4}
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
 gtag('js',new Date());gtag('config','G-QCMC7J0KG1');
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','580442482874902');fbq('track','PageView');
-(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(90131660,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(90131660,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});
 </script>
 </head><body><div class="wrap" id="app"></div>
 <script>
@@ -68,7 +68,7 @@ const DATA={"ru": {"kind": "quiz", "questions": [{"q": "Утром вы прос
 const META={ru:['Почему вы всё ещё ждёте его сообщения','Отвечайте честно о последних неделях после расставания'],
             uk:['Чому ви досі чекаєте його повідомлення','Відповідайте чесно про останні тижні після розставання']};
 const PRODUCT={ru:{title:'«Бэушный ещё пожалеет, а мне уже похер»',tagline:'7 дней, чтобы перестать ждать его сообщений и вернуть внимание к собственной жизни.',format:'7 аудиоуроков по 15-20 минут · Telegram · доступ навсегда'},
-               uk:{title:'«Бэушний ще пошкодує, а мені вже байдуже»',tagline:'7 днів, щоб перестати чекати його повідомлень і повернути увагу до власного життя.',format:'7 аудіоуроків по 15-20 хвилин · Telegram · доступ назавжди'}};
+               uk:{title:'«Колишній ще пошкодує, а мені вже байдуже»',tagline:'7 днів, щоб перестати чекати його повідомлень і повернути увагу до власного життя.',format:'7 аудіоуроків по 15-20 хвилин · Telegram · доступ назавжди'}};
 /* Intensive basic tariff, same links and amounts as tests.html PRODUCTS.intensive.tariffs[0].
    Ruble amount 1699 is the actual Tribute checkout price from the site code. */
 const TARIFF={price:9.99,uah:399,kzt:4600,pay:[
@@ -139,7 +139,7 @@ async function initLocale(){
   LOCALE.ua=(country==='UA')||(!country&&ukBrowser);
   LOCALE.kz=(country==='KZ'&&!ukBrowser);
   LOCALE.lang=(LOCALE.ua||ukBrowser)?'uk':'ru';
-  LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':'USD');
+  LOCALE.currency=LOCALE.ua?'UAH':(LOCALE.kz?'KZT':(country==='RU'?'RUB':'USD'));
   LOCALE.systems=LOCALE.ua?['wayforpay']:(country==='RU'?['rubles','stripe']:(country==='BY'?['stripe']:(['KZ','KG','UZ','TJ','AM','AZ','GE','MD'].includes(country)?['wayforpay','stripe','rubles']:['wayforpay','rubles'])));
   document.documentElement.lang=LOCALE.lang;
   localeReady=true;
@@ -256,8 +256,8 @@ function fmtUSD(n){return '$'+n.toFixed(2).replace(/\.00$/,'')}
 function fmtUAH(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₴'}
 function fmtKZT(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₸'}
 function fmtRUB(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
-function priceOf(){return LOCALE.currency==='UAH'?TARIFF.uah:(LOCALE.currency==='KZT'?TARIFF.kzt:TARIFF.price)}
-function fmtMoney(){return LOCALE.currency==='UAH'?fmtUAH(priceOf()):(LOCALE.currency==='KZT'?fmtKZT(priceOf()):fmtUSD(priceOf()))}
+function priceOf(){return LOCALE.currency==='UAH'?TARIFF.uah:(LOCALE.currency==='KZT'?TARIFF.kzt:(LOCALE.currency==='RUB'?RUB_PRICE:TARIFF.price))}
+function fmtMoney(){return LOCALE.currency==='UAH'?fmtUAH(priceOf()):(LOCALE.currency==='KZT'?fmtKZT(priceOf()):(LOCALE.currency==='RUB'?fmtRUB(priceOf()):fmtUSD(priceOf())))}
 function payLinks(){
   const rank=l=>{
     if(LOCALE.country==='RU')return l.sys==='rubles'?0:1;
@@ -278,16 +278,18 @@ function payAmount(l){
   return {label:fmtUSD(TARIFF.price),value:TARIFF.price,currency:'USD'};
 }
 function payButtonsHtml(){
-  const links=payLinks();
+  let links=payLinks();
   if(!links.length)return `<a class="btn main" data-tg="payment_help" href="https://t.me/back4heart" target="_blank" rel="noopener">${L('Написать Роману об оплате','Написати Роману про оплату')}</a>`;
-  const hasUsd=links.some(l=>l.cur==='$');
+  const seen=new Set();
+  links=links.filter(l=>{const a=payAmount(l);const k=a.label;if(seen.has(k))return false;seen.add(k);return true});
+  const btn=(l,main)=>{const a=payAmount(l);return `<a class="btn ${main?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${a.value}" data-currency="${a.currency}" href="${l.url}" target="_blank" rel="noopener">${L('Оплатить','Оплатити')} · ${a.label}</a>`};
   let notes='';
+  const hasUsd=links.some(l=>l.cur==='$');
   if(hasUsd&&!LOCALE.ua)notes+=`<p class="small">${L('Цена в долларах. На странице оплаты сумма может быть показана в гривне по курсу банка - это та же сумма в долларах, указанная на кнопке.','Ціна в доларах. На сторінці оплати сума може бути показана в гривні за курсом банку - це та сама сума в доларах, вказана на кнопці.')}</p>`;
-  notes+=`<p class="small">${L('После оплаты откроется Telegram-бот с доступом к материалу. Если материал не пришёл автоматически, напишите Роману в Telegram и пришлите подтверждение оплаты - он отправит доступ вручную, как правило в течение 24 часов.','Після оплати відкриється Telegram-бот із доступом до матеріалу. Якщо матеріал не надійшов автоматично, напишіть Роману в Telegram і надішліть підтвердження оплати - він надішле доступ вручну, як правило протягом 24 годин.')}</p>`;
-  return links.map((l,i)=>{
-    const a=payAmount(l);
-    return `<a class="btn ${i===0?'main':''}" data-pay="${l.sys}" data-cur="${l.cur}" data-price="${a.value}" data-currency="${a.currency}" href="${l.url}" target="_blank" rel="noopener">${L('Оплатить','Оплатити')} · ${a.label}</a>`;
-  }).join('')+notes;
+  notes+=`<p class="small">${L('После оплаты вернитесь в Telegram-бот: доступ к материалу пришлёт бот или Роман вручную в течение 24 часов. Если бот не открылся или материал не пришёл, напишите Роману в Telegram и пришлите подтверждение оплаты.','Після оплати поверніться в Telegram-бот: доступ до матеріалу надішле бот або Роман вручну протягом 24 годин. Якщо бот не відкрився або матеріал не надійшов, напишіть Роману в Telegram і надішліть підтвердження оплати.')}</p>`;
+  let html=btn(links[0],true);
+  if(links.length>1)html+=`<details><summary>${L('Другие способы оплаты','Інші способи оплати')}</summary>`+links.slice(1).map(l=>btn(l,false)).join('')+`</details>`;
+  return html+notes;
 }
 function botToken(v){return String(v||'').replace(/_/g,'-').replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')}
 function botUrl(core){
@@ -315,6 +317,11 @@ function resultScreen(fresh){
   render(`<p><span class="badge">${L('Ваш результат','Ваш результат')}</span></p>
   <h1>${esc(r.title)}</h1>
   ${r.sub?`<p>${esc(r.sub)}</p>`:''}
+  ${r.cards.slice(0,1).map(c=>`<section class="card"><h2>${esc(c[0])}</h2><p>${esc(c[1])}</p></section>`).join('')}
+  <section class="card"><h2>${L('Что попробовать дальше','Що спробувати далі')}</h2>
+    ${r.now.map(x=>`<div class="check"><b>✓</b><span>${esc(x)}</span></div>`).join('')}
+    ${r.later.length?`<p class="small" style="margin-top:14px">${L('Дальше:','Далі:')}</p><ul class="ticks">${r.later.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  </section>
   <section class="card offer">
     <p class="small" style="margin-top:0">${L('Материал под ваш результат','Матеріал під ваш результат')}</p>
     <div class="offer-head"><img src="img/cover-intensive.jpg" alt="">
@@ -325,11 +332,11 @@ function resultScreen(fresh){
     <p class="small">${L('Гарантия возврата в течение 7 дней, если не подойдёт. Первый день можно послушать бесплатно в боте.','Гарантія повернення протягом 7 днів, якщо не підійде. Перший день можна послухати безкоштовно в боті.')}</p>
     <a class="btn quiet" data-tg="free_day1" data-product="intensive" href="${botUrl('day1_intensive_'+LOCALE.lang)}" target="_blank" rel="noopener">${L('Сначала послушать первый день бесплатно','Спочатку послухати перший день безкоштовно')}</a>
   </section>
-  ${r.cards.map(c=>`<section class="card"><h2>${esc(c[0])}</h2><p>${esc(c[1])}</p></section>`).join('')}
-  <section class="card"><h2>${L('Что попробовать дальше','Що спробувати далі')}</h2>
-    ${r.now.map(x=>`<div class="check"><b>✓</b><span>${esc(x)}</span></div>`).join('')}
-    ${r.later.length?`<p class="small" style="margin-top:14px">${L('Дальше:','Далі:')}</p><ul class="ticks">${r.later.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  <section class="card"><h2>${L('Нужен разбор именно вашей ситуации?','Потрібен розбір саме вашої ситуації?')}</h2>
+    <p>${L('Интенсив - готовый материал на 7 дней. Если хотите, чтобы я лично разобрал вашу историю и дал план под неё, начните с короткой диагностики.','Інтенсив - готовий матеріал на 7 днів. Якщо хочете, щоб я особисто розібрав вашу історію і дав план під неї, почніть з короткої діагностики.')}</p>
+    <a class="btn quiet" data-tg="diagnostics" href="https://back4heart.site/miniapp.html?source=test_molchanie" target="_blank" rel="noopener">${L('Пройти диагностику для личного разбора','Пройти діагностику для особистого розбору')}</a>
   </section>
+  ${r.cards.slice(1).map(c=>`<section class="card"><h2>${esc(c[0])}</h2><p>${esc(c[1])}</p></section>`).join('')}
   <section class="card"><h2>${L('Не теряйте свой результат','Не губіть свій результат')}</h2>
     <p>${L('Бот сохранит ваш результат и пришлёт план следующим шагом - чтобы вы могли вернуться к нему в любой момент.','Бот збереже ваш результат і надішле план наступним кроком - щоб ви могли повернутися до нього будь-коли.')}</p>
     <a class="btn" data-tg="save_result" data-product="intensive" data-result="${sortedCodes}" href="${botUrl(['ozhidanie',sortedCodes,'intensive',LOCALE.lang].join('_'))}" target="_blank" rel="noopener">${L('Сохранить результат в Telegram','Зберегти результат у Telegram')}</a>
