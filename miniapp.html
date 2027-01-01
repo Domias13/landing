@@ -153,7 +153,7 @@ let COUNTRY=(QS0=>QS0.get('country')||'')(new URLSearchParams(location.search));
 if(!COUNTRY){fetch('https://api.country.is/').then(r=>r.json()).then(d=>{COUNTRY=d.country||'';refreshPrices()}).catch(()=>{})}
 const LOCAL={UA:{razbor:{label:'799 ₴',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
 KZ:{razbor:{label:'9 200 ₸',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},note:'Оплата картой на защищённой странице оплаты, сумма в тенге.'},
-RU:{razbor:{label:'≈ 1 900 ₽',url:'https://web.tribute.tg/p/IUs'},note:'Оплата в рублях на защищённой странице оплаты, точная сумма покажется там.'}};
+RU:{razbor:{label:'≈ 1 900 ₽',url:'https://web.tribute.tg/p/D91'},call:{label:'≈ 4 700 ₽',url:'https://web.tribute.tg/p/IUs'},note:'Оплата в рублях на защищённой странице оплаты, точная сумма покажется там.'}};
 function priceLabel(tier){const l=LOCAL[COUNTRY];if(l&&l[tier])return l[tier].label;return tier==='razbor'?'19,99 евро':tier==='call'?'49,99 евро':'9,99 евро'}
 function payNote(){const l=LOCAL[COUNTRY];return l?l.note:'Оплата картой и другими способами на защищённой странице оплаты, сумма в валюте твоей страны покажется там.'}
 function refreshPrices(){document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=payNote()})}
@@ -361,7 +361,7 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
  <div class="tiers">
   <div class="tier main-tier"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">19,99 евро</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF план на 7 дней + готовые сообщения. Материал по ситуации включён. В течение 24 часов после твоих ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">19,99 евро</span></button></div>
   <div class="tier"><p class="tier-price">9,99 евро</p><p><b>Только материал</b></p><p class="small">Тематический PDF по твоей ситуации, без личного разбора.</p><button class="btn" onclick="payMini()">Купить только материал · 9,99 евро</button></div>
-  <div class="tier"><p class="tier-price">49,99 евро</p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна.</p><button class="btn" onclick="pay('call')">Хочу созвон · 49,99 евро</button></div>
+  <div class="tier"><p class="tier-price"><span data-price="call">49,99 евро</span></p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна.</p><button class="btn" onclick="pay('call')">Хочу созвон · <span data-price="call">49,99 евро</span></button></div>
  </div>
  <p class="small" data-paynote>Оплата картой и другими способами на защищённой странице оплаты, сумма в валюте твоей страны покажется там.</p>
  <p class="small">Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени.</p>
