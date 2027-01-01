@@ -130,6 +130,12 @@ input[type=checkbox]{accent-color:var(--gold)}
 .modal-box iframe{width:100%;height:58vh;border:1px solid var(--line);border-radius:14px;background:#fff}
 .modal-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(232,200,122,.12);color:var(--ink);font-size:16px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.result-top{padding-top:2px}
+.result-top h1{font-size:21px;line-height:1.35;margin:10px 0 4px}
+.offer-first{margin:12px 0;padding:16px}
+.offer-first p{margin:7px 0;line-height:1.45}
+.offer-first .tier-price{font-size:28px;margin:8px 0 2px}
+.offer-first .btn.main{padding:17px 14px;font-size:17px}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -275,42 +281,39 @@ function goalStep(goal){
 let offerSeen=false,priceSeen=false;
 function trackOfferOnce(){if(offerSeen)return;offerSeen=true;track('offer_view')}
 function trackPriceOnce(){if(priceSeen)return;priceSeen=true;track('price_view')}
-function dmLineHTML(){return `<p class="small" style="text-align:center">Не готова оплачивать сейчас? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click')" style="color:#e8c87a">Напиши мне в личку в Telegram, разберём твою ситуацию</a>.</p>`}
-function offerBlockHTML(d){return `<div class="card" id="offerBlock">
- <p><b>Что я сделаю с твоей историей</b></p>
- <p>После оплаты ты заполнишь подробную анкету или надиктуешь голосовое. Я лично изучу твою историю: хронологию, его слова против действий, деньги, жильё и детей, если это про твою ситуацию. Пришлю аудио своим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён, отдельно платить за него не нужно. Готово в течение 24 часов после твоих ответов.</p>
- <p class="tier-price"><span data-price="razbor">19,99 евро</span></p>
+function dmLineHTML(){return `<p class="small" style="text-align:center">Не готовы оплачивать сейчас? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click')" style="color:#e8c87a">Напишите мне в личку в Telegram, разберём вашу ситуацию</a>.</p>`}
+function offerBlockHTML(d){return `<div class="card main-tier offer-first" id="offerBlock">
+ <p><b>Что я сделаю с вашей историей</b></p>
+ <p>Лично изучу вашу историю по подробной анкете: хронологию, его слова против действий. Пришлю аудио своим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён. Готово в течение 24 часов после ваших ответов.</p>
+ <p class="tier-price" id="offerPrice"><span data-price="razbor">19,99 евро</span></p>
  <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">19,99 евро</span></button>
  ${dmLineHTML()}
  <p class="small">Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени.</p>
  <button class="btn" onclick="track('sample_view');openSample()">👁 Посмотреть образец PDF-разбора</button>
  <button class="btn quiet" onclick="result4()">Все форматы: материал, разбор, созвон</button>
 </div>`}
-function watchOffer(){const el=document.getElementById('offerBlock');if(!el)return;
- if(!('IntersectionObserver' in window)){trackOfferOnce();trackPriceOnce();return}
- const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=0.3){trackOfferOnce();trackPriceOnce();io.disconnect()}})},{threshold:[0.3]});
- io.observe(el)}
-function result(){const d=DATA[slug];track('result_view');
+function watchOffer(){const el=document.getElementById('offerBlock');const pr=document.getElementById('offerPrice');if(!el)return;
+ const check=()=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)trackOfferOnce();
+  if(pr){const q=pr.getBoundingClientRect();if(q.top<innerHeight&&q.bottom>0)trackPriceOnce()}};
+ check();requestAnimationFrame(check);setTimeout(check,350);
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(e.target===el)trackOfferOnce();if(e.target===pr)trackPriceOnce()}})},{threshold:[0,0.1,0.5]});
+  io.observe(el);if(pr)io.observe(pr)}}
+function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('result_view');
   const v=variantText(d);
   const selected=v.mine.slice(0,5);
-  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
-  <p style="text-align:center">Вы обратились с вопросом: ${esc(d.q)}.</p>
-  <h1 style="font-size:24px;text-align:center">Предварительная диагностика завершена</h1>
+  render(`<div class="result-top" style="text-align:center"><span class="badge">Предварительная диагностика завершена</span>
+  <h1>${esc(CONCL[slug]||'По вашим ответам уже можно обозначить тему ситуации, но для более точного вывода нужно восстановить последовательность событий.')}</h1></div>
+  ${offerBlockHTML(d)}
   <div class="card">
    <p><b>Краткое резюме ваших ответов</b></p>
+   <p>Вы обратились с вопросом: ${esc(d.q)}.</p>
    <p>Вы указали: ${esc(selected.join('; ').toLowerCase())}.</p>
    <p>Это помогает обозначить исходные обстоятельства вашей ситуации. Но этих ответов недостаточно, чтобы делать окончательные выводы о причинах поведения партнёра или рекомендовать окончательное решение.</p>
    ${Object.values(freeTexts).filter(Boolean).length?`<p><b>Ваше описание ситуации</b></p>${Object.entries(freeTexts).filter(([k,v])=>v).map(([k,v])=>`<p>«${esc(v)}»</p>`).join('')}`:''}
-  </div>
-  <button class="btn main" onclick="result2()">Личный разбор - <span data-price="razbor">19,99 евро</span>: что входит</button>
-  <div class="card">
-   <p><b>Что уже можно заметить</b></p>
-   <p>${esc(CONCL[slug]||'По вашим ответам уже можно обозначить тему ситуации, но для более точного вывода нужно восстановить последовательность событий.')}</p>
    <p><b>Что важно с учётом вашей цели</b></p>
    <p>${esc(goalStep((d.questions[d.questions.length-1][1][answers[d.questions.length]]||'') + ' ' + (freeTexts[d.questions.length-1]||'')))}</p>
    <p class="small">Это предварительное наблюдение по вашим ответам, а не вывод о мыслях или намерениях другого человека.</p>
   </div>
-  ${offerBlockHTML(d)}
   <div class="card">
    <p><b>Что ещё необходимо узнать</b></p>
    <p>${esc(v.missing)}</p>
