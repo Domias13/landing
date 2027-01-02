@@ -200,8 +200,9 @@ input[type=checkbox]{accent-color:var(--gold)}
 
 .t26-shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .t26-shot{margin:0;background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.35);border-radius:14px;overflow:hidden}
-.t26-shot img{width:100%;height:150px;object-fit:cover;display:block}
+.t26-shot img{width:100%;height:auto;max-height:220px;object-fit:contain;background:#111;display:block}
 .t26-shot figcaption{font-size:15px;padding:8px 10px;color:#e6dbc4}
+.price-nowrap{white-space:nowrap}
 .offer-first{font-size:17px}
 .offer-first p{font-size:17px;line-height:1.5}
 .offer-first .small{font-size:15px;line-height:1.45}
@@ -539,7 +540,7 @@ const CORE=[
  ['warm','Он сам спрашивает, как у тебя дела, по своей инициативе.','Він сам питає, як у тебе справи, за власною ініціативою.',{ostyl:2,ryadom:2,molchit:1},'freq'],
  ['warm','Ты рассказываешь ему важное, и он правда слушает.','Ти розповідаєш йому важливе, і він справді слухає.',{ryadom:2,ostyl:1},'freq'],
  ['trust','Его слова совпадают с тем, что он делает в обычные дни.','Його слова збігаються з тим, що він робить у звичайні дні.',{obeschaet:2,kachali:1},'agree'],
- ['trust','Ты спокойно оставляешь его телефон и соцсети без проверки.','Ти спокійно залишаєш його телефон і соцмережі без перевірки.',{izmena:2,zavisimost:1,molchit:1},'agree'],
+ ['trust','Ты спокойно относишься к его телефону и соцсетям, желание проверять их у тебя отсутствует.','Ти спокійно ставишся до його телефону і соцмереж, бажання перевіряти їх у тебе відсутнє.',{izmena:2,zavisimost:1,molchit:1},'agree'],
  ['conflict','Вы вместе обсуждаете проблему и приходите к решению.','Ви разом обговорюєте проблему і доходите рішення.',{razvod:2,ryadom:1},'freq'],
  ['conflict','После извинений его поведение правда меняется.','Після вибачень його поведінка справді змінюється.',{obeschaet:2,razvod:1},'freq'],
  ['alone','Рядом с ним ты чувствуешь себя нужной и спокойной.','Поруч із ним ти почуваєшся потрібною і спокійною.',{ryadom:2,ostyl:1,razvod:1},'agree'],
@@ -644,7 +645,7 @@ function t26info(){track('test26_midway_info');const uk=LANG==='uk';
  <div class="t26-glass">
  <div class="t26-stats"><div class="t26-stat"><b data-count="7">7</b><span>${uk?'років роботи з жінками':'лет работы с женщинами'}</span></div><div class="t26-stat"><b data-count="2000" data-suffix="+">2 000+</b><span>${uk?'жінок пройшли мої програми і консультації':'женщин прошли мои программы и консультации'}</span></div></div><div class="t26-status"><b data-count="200" data-suffix="+">200+</b><span>${uk?'більше 200 жінок пишуть мені в особисті повідомлення щомісяця':'больше 200 женщин пишут мне в личку каждый месяц'}</span></div>
  <p style="font-size:19px;font-weight:800">${uk?'Мене читають':'Меня читают'}:</p>
- <div class="t26-shots">${shots.map(sh=>`<figure class="t26-shot"><img src="${sh[0]}" alt="${sh[1]}" loading="lazy" style="object-position:50% 50%"><figcaption><b>${sh[1]}</b> · ${sh[2]} ${uk?'підписників':'подписчиков'}</figcaption></figure>`).join('')}</div>
+ <div class="t26-shots">${shots.map(sh=>`<figure class="t26-shot"><img src="${sh[0]}" alt="${sh[1]}" loading="lazy" style="object-position:50% 50%"><figcaption><b>${sh[1]}</b> · ${sh[2]} ${uk?'підписників':'подписчиков'} · 27.12.2026</figcaption></figure>`).join('')}</div>
  <p class="small">${uk?'Далі два короткі питання, щоб висновок був саме про твою ситуацію.':'Дальше два коротких вопроса, чтобы вывод был именно про твою ситуацию.'}</p>
  </div>
  <div class="t26-sticky"><button class="btn main" onclick="t26clar(0)">${TT[LANG].cont}</button>
@@ -787,12 +788,28 @@ function payProd(key){
 function prodBlock(key,uk,main){
  const name=prodName(key,uk);
  return `<p><b>${main?'':(uk?'Або ':'Или ')}${esc(name)}</b></p><p class="small">${esc(prodDesc(key,uk))}</p>`
- +`<button class="btn${main?' main':''}" onclick="payProd('${key}')">${key==='workbook'?(uk?'Хочу робочий зошит':'Хочу рабочую тетрадь'):key==='bundle'?(uk?'Хочу набір':'Хочу набор'):(uk?'Хочу':'Хочу')+' '+esc(name)} · <span data-prod="${key}">…</span></button>`
+ +`<button class="btn${main?' main':''}" onclick="payProd('${key}')">${uk?'Купити':'Купить'}: ${esc(name)} · <span class="price-nowrap" data-prod="${key}">…</span></button>`
  +`<p class="small" data-prodnote="${key}"></p>`}
+const PAINBRIDGE={
+ molchit:['По твоим ответам главное сейчас - его молчание и твоё ожидание, поэтому первый шаг - тетрадь про молчание: что делать и чего ему писать не стоит.','За твоїми відповідями головне зараз - його мовчання і твоє очікування, тому перший крок - зошит про мовчання: що робити і чого йому писати не варто.'],
+ zabyt:['По твоим ответам тебя держит надежда и привычка ждать, поэтому первый шаг - интенсив по шагам: собрать себя и выйти из ожидания.','За твоїми відповідями тебе тримає надія і звичка чекати, тому перший крок - інтенсив за кроками: зібрати себе і вийти з очікування.'],
+ kachali:['По твоим ответам он возвращается и снова пропадает, поэтому первый шаг - тетрадь: как перестать ждать и проверить его выбор делами.','За твоїми відповідями він повертається і знову зникає, тому перший крок - зошит: як перестати чекати і перевірити його вибір справами.'],
+ nevybiraet:['По твоим ответам он возвращается и снова пропадает, поэтому первый шаг - тетрадь: как перестать ждать и проверить его выбор делами.','За твоїми відповідями він повертається і знову зникає, тому перший крок - зошит: як перестати чекати і перевірити його вибір справами.'],
+ drugaya:['По твоим ответам он уже с другой, поэтому первый шаг - интенсив: собрать себя после этого удара по шагам.','За твоїми відповідями він уже з іншою, тому перший крок - інтенсив: зібрати себе після цього удару за кроками.'],
+ ryadom:['По твоим ответам рядом с ним тебе одиноко, поэтому первый шаг - «Перевод с мужского»: его слова против поступков, чтобы увидеть картину честно.','За твоїми відповідями поруч із ним тобі самотньо, тому перший крок - «Переклад з чоловічої»: його слова проти вчинків, щоб побачити картину чесно.'],
+ ostyl:['По твоим ответам он остыл и тянется к тебе всё реже, поэтому первый шаг - «Перевод с мужского»: что значат его слова и поступки на самом деле.','За твоїми відповідями він охолов і тягнеться до тебе все рідше, тому перший крок - «Переклад з чоловічої»: що означають його слова і вчинки насправді.'],
+ obeschaet:['По твоим ответам обещания расходятся с делами, поэтому первый шаг - «Красные флаги»: аудит отношений по фактам, а не по словам.','За твоїми відповідями обіцянки розходяться зі справами, тому перший крок - «Червоні прапорці»: аудит стосунків за фактами, а не за словами.'],
+ izmena:['По твоим ответам доверие сейчас самое уязвимое место, поэтому первый шаг - «Красные флаги»: проверить факты по чек-листам, а не себя.','За твоїми відповідями довіра зараз найвразливіше місце, тому перший крок - «Червоні прапорці»: перевірити факти за чек-листами, а не себе.'],
+ razvod:['По твоим ответам ты стоишь перед решением о браке, поэтому первый шаг - тетрадь решения: разложить факты, детей, деньги и цену каждого пути.','За твоїми відповідями ти стоїш перед рішенням про шлюб, тому перший крок - зошит рішення: розкласти факти, дітей, гроші і ціну кожного шляху.'],
+ deti:['По твоим ответам ты стоишь перед решением о браке, поэтому первый шаг - тетрадь решения: разложить факты, детей, деньги и цену каждого пути.','За твоїми відповідями ти стоїш перед рішенням про шлюб, тому перший крок - зошит рішення: розкласти факти, дітей, гроші і ціну кожного шляху.'],
+ gody:['По твоим ответам ты стоишь перед решением о браке, поэтому первый шаг - тетрадь решения: разложить факты, детей, деньги и цену каждого пути.','За твоїми відповідями ти стоїш перед рішенням про шлюб, тому перший крок - зошит рішення: розкласти факти, дітей, гроші і ціну кожного шляху.'],
+ zavisimost:['По твоим ответам провал - надежда и зависимость: ты держишься за него и теряешь себя, поэтому первый шаг - «Ловушка хорошей девочки» про границы, умение говорить «нет» и возвращать себе энергию.','За твоїми відповідями провал - надія і залежність: ти тримаєшся за нього і втрачаєш себе, тому перший крок - «Пастка хорошої дівчинки» про межі, вміння казати «ні» і повертати собі енергію.']};
+function painBridgeHTML(uk){const b=PAINBRIDGE[T26.pain]||PAINBRIDGE[slug];return b?`<p class="small">${esc(b[uk?1:0])}</p>`:''}
+
 function samaOfferHTML(uk){
  const m=PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit;
  let h=`<div class="card main-tier offer-first"><p class="tier-price"><span data-prod="${m[0]}">…</span></p>`
-  +prodBlock(m[0],uk,true);
+  +painBridgeHTML(uk)+prodBlock(m[0],uk,true);
  if(T26.pain==='razvod'||T26.pain==='deti'||slug==='razvod'||slug==='deti')
   h+=`<p class="small">${uk?'Чесно: у ситуації «розлучатися чи зберігати» зошит дає структуру, але рішення краще перевірити особистою консультацією або розбором.':'Честно: в ситуации «разводиться или сохранять» тетрадь даёт структуру, но решение лучше проверить личной консультацией или разбором.'}</p>`;
  return h+'</div>'}
@@ -808,9 +825,9 @@ function addonsHTML(uk,mainKey){
   const price=k==='razbor'?priceLabel('razbor'):(prodInfo(k)?prodInfo(k).label:'');
   const note=k==='bundle'?(uk?'Одна оплата за набір.':'Одна оплата за набор.'):(uk?'Окрема оплата цього продукту.':'Отдельная оплата этого продукта.');
   const btn=k==='razbor'?`<button class="btn" onclick="pay('razbor')">${uk?'Хочу розбір':'Хочу разбор'} · ${price}</button><p class="small">${esc(tierPayNote('razbor'))}</p>`
-   :`<button class="btn" onclick="payProd('${k}')">${uk?'Хочу':'Хочу'} · ${price}</button><p class="small" data-prodnote="${k}"></p>`;
+   :`<button class="btn" onclick="payProd('${k}')">${uk?'Купити':'Купить'} · <span class="price-nowrap">${price}</span></button><p class="small" data-prodnote="${k}"></p>`;
   return `<label class="t26-addon"><input type="checkbox" onchange="toggleAddonProd(this,'${k}')"><span><b>${esc(name)}</b> · <span class="addon-price">${price}</span><br><span class="small">${note}</span><span id="addon-${k}" style="display:none">${btn}</span></span></label>`}).join('');
- return `<div class="card"><p style="font-size:18px"><b>${uk?'Додати до головного продукту':'Добавить к главному продукту'}</b></p><p class="small">${uk?'Познач галочкою те, що хочеш додати. Головний продукт вище лишається головним.':'Отметь галочкой то, что хочешь добавить. Главный продукт выше остаётся главным.'}</p>${items}</div>`}
+ return `<div class="card"><p style="font-size:18px"><b>${uk?'Ще продукти, оплачуються окремо':'Ещё продукты, оплачиваются отдельно'}</b></p><p class="small">${uk?'Познач галочкою продукт, який хочеш купити окремо. Головний продукт вище лишається головним.':'Отметь галочкой продукт, который хочешь купить отдельно. Главный продукт выше остаётся главным.'}</p>${items}</div>`}
 function toggleAddonProd(el,key){const box=document.getElementById('addon-'+key);if(box)box.style.display=el.checked?'block':'none';
  track(el.checked?'addon_add':'addon_remove',{product:key,pain:T26.pain||slug||''})}
 function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();freeTexts={};
@@ -839,7 +856,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  <p class="small">${high?(uk?'За твоїми відповідями гострої проблеми зараз немає.':'По твоим ответам острой проблемы сейчас нет.'):(uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас')+': <b>'+esc(painLabel(T26.pain))+'</b>'}</p>
  ${offer}
   ${addonsHTML(uk,high?'workbook':(T26.format==='intensive'?((PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit)[0]):(T26.format==='call'?'call':(T26.format==='therapy'?'therapy':'razbor'))))}
- <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">0</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
+ <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">0 ${uk?'зі 100':'из 100'}</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
  <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):sw.flat?(uk?'Усі області зараз низькі. Головний провал за твоєю ситуацією':'Все области сейчас низкие. Главный провал по твоей ситуации'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал'))}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
  ${clarEcho.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(clarEcho.join(' · '))}</p>`:''}
  <p class="small">${uk?'Це висновок за твоїми відповідями, а не вирок і не вгадування його думок.':'Это вывод по твоим ответам, а не приговор и не угадывание его мыслей.'}</p>
@@ -852,8 +869,8 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll('[data-w]').forEach(el=>{requestAnimationFrame(()=>{el.style.width=el.dataset.w+'%'})});
  document.querySelectorAll('[data-score]').forEach(el=>{const t=+el.dataset.score;
-  if(reduced){el.textContent=t;return}
-  const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(t*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+  if(reduced){el.textContent=t+' '+(LANG==='uk'?'зі 100':'из 100');return}
+  const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/800),e=1-Math.pow(1-k,3);el.textContent=Math.round(t*e)+' '+(LANG==='uk'?'зі 100':'из 100');if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
  if(T26.format==='therapy')showTherapy(null);
  watchOffer()}
 function result(){t26result()}
