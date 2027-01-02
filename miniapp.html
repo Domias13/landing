@@ -433,6 +433,13 @@ body{font-size:17px}p{font-size:17px;line-height:1.5}.small{font-size:14.5px;lin
 .frag-img{width:100%;max-height:none;height:auto;object-fit:initial;cursor:zoom-in}
 .frag-img.zoom{width:190%;max-width:none;cursor:zoom-out}
 .t26-trust .revs.compact img{max-height:none;object-fit:contain}
+
+/* cold-fix 2027-01-02: readable fragments, sticky total */
+.frag-wrap{overflow:auto;max-height:72vh;-webkit-overflow-scrolling:touch}
+.frag-img{width:150%;max-width:none;height:auto;object-fit:initial}
+.frag-img.zoom{width:220%;max-width:none}
+.checkout-sticky #checkoutStickySummary{margin:0 0 6px;color:var(--gold2)}
+.result-pad{height:190px}
 </style>
 </head><body><div class="wrap" id="app"></div>
 <script>
@@ -646,12 +653,12 @@ const PRIO={razvod:1,drugaya:2,izmena:2,molchit:3,zabyt:4,kachali:5,ryadom:6,obe
 /* [area, ru, uk, pain weights when answer is low] answers 3=often..0=never */
 const CORE=[
  ['warm','Он сам спрашивает, как у тебя дела?','Він сам питає, як у тебе справи?',{ostyl:2,ryadom:2,molchit:1},'freq','gone'],
- ['warm','Ты рассказываешь ему важное, и он правда слушает?','Ти розповідаєш йому важливе, і він справді слухає?',{ryadom:2,ostyl:1},'freq','gone'],
+ ['warm','Рядом с ним тебе спокойно, и он правда слушает, когда ты рассказываешь важное?','Поруч із ним тобі спокійно, і він справді слухає, коли ти розповідаєш важливе?',{ryadom:2,ostyl:1},'freq','gone'],
  ['trust','Его слова совпадают с его делами?','Його слова збігаються з його справами?',{obeschaet:2,kachali:1},'agree','gone'],
  ['trust','Ты спокойно относишься к его телефону и соцсетям?','Ти спокійно ставишся до його телефону і соцмереж?',{izmena:2,zavisimost:1,molchit:1},'agree','gone'],
  ['conflict','Вы вместе обсуждаете проблему и приходите к решению?','Ви разом обговорюєте проблему і доходите рішення?',{razvod:2,ryadom:1},'freq','gone'],
  ['conflict','После извинений его поведение правда меняется?','Після вибачень його поведінка справді змінюється?',{obeschaet:2,razvod:1},'freq','apology'],
- ['alone','Рядом с ним ты чувствуешь себя нужной и спокойной?','Поруч із ним ти почуваєшся потрібною і спокійною?',{ryadom:2,ostyl:1,razvod:1},'agree','gone'],
+ ['alone','Ты чувствуешь себя нужной ему?','Ти почуваєшся потрібною йому?',{ryadom:2,ostyl:1,razvod:1},'agree','gone'],
  ['alone','Он сам берёт на себя часть общих дел и планов?','Він сам бере на себе частину спільних справ і планів?',{kachali:1,obeschaet:1,molchit:1},'freq','gone'],
  ['hope','Твоё настроение остаётся ровным, когда он долго молчит?','Твій настрій залишається рівним, коли він довго мовчить?',{molchit:2,zabyt:1,zavisimost:1},'agree',null],
  ['hope','Ты остаёшься с ним из желания быть рядом?','Ти залишаєшся з ним із бажання бути поруч?',{zavisimost:2,razvod:1},'agree','gone'],
@@ -662,14 +669,20 @@ const TT={
  ru:{step:'шаг',of:'из',back:'← Назад',cont:'Продолжить',ans:{freq:['Часто','Иногда','Редко','Никогда'],conf:['Уверена','Скорее уверена','Сомневаюсь','Совсем сомневаюсь'],agree:['Да','Скорее да','Скорее нет','Нет']}},
  uk:{step:'крок',of:'з',back:'← Назад',cont:'Продовжити',ans:{freq:['Часто','Іноді','Рідко','Ніколи'],conf:['Впевнена','Скоріше впевнена','Сумніваюся','Зовсім сумніваюся'],agree:['Так','Скоріше так','Скоріше ні','Ні']}}};
 const TOTAL=21;
-let T26={pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};
+let T26={v:24,pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};
 function t26save(){try{T26.country=COUNTRY||T26.country||'';localStorage.setItem('b4h_test21',JSON.stringify(T26))}catch(e){}}
 function t26saved(){try{const d=JSON.parse(localStorage.getItem('b4h_test21')||'null');
- if(d&&d.step>=1&&d.step<=22)return d}catch(e){}return null}
+ if(d&&d.step>=1&&d.step<=22){
+  if(d.v!==24){/* old combined hope option is ambiguous: keep status, re-ask what holds */
+   if(Array.isArray(d.clar)&&d.clar.length>1)d.clar=[d.clar[0]];
+   if(d.sev>=2)d.sev=-1;
+   d.v=24}
+  return d}}catch(e){}return null}
 function t26firstIncomplete(){
  if(T26.safety<0)return ()=>t26safety();
+ if(typeof T26.clar[0]!=='number')return ()=>t26clar(0);
  for(let i=0;i<CORE.length;i++)if(typeof T26.core[i]!=='number')return ()=>t26core(i);
- for(let i=0;i<2;i++)if(typeof T26.clar[i]!=='number')return ()=>t26clar(i);
+ if(typeof T26.clar[1]!=='number')return ()=>t26clar(1);
  if(T26.sev<0)return ()=>t26sev();
  return null}
 function t26restore(){const d=t26saved();if(!d)return start();
@@ -684,35 +697,48 @@ function t26restore(){const d=t26saved();if(!d)return start();
  if(st===17)return t26whatif();
  return t26whatif()}
 function t26restart(){try{localStorage.removeItem('b4h_test21')}catch(e){}
- T26={v:23,pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};start()}
+ T26={v:24,pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};start()}
 function t26begin(){try{localStorage.removeItem('b4h_test21')}catch(e){}
- T26={v:23,pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:COUNTRY||''};t26safety()}
+ T26={v:24,pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:COUNTRY||''};t26safety()}
 function t26head(step){if(T26.step!==step){T26.step=step;t26save()}return `<div class="t26-bar"><i style="width:${step/TOTAL*100}%"></i></div><p class="small" style="text-align:center">${TT[LANG].step} ${step} ${TT[LANG].of} ${TOTAL}</p>`}
 function painLabel(k){const p=PAINS.find(x=>x[0]===k);return p?(LANG==='uk'?p[2]:p[1]):k}
 const CLAR=[
  {q:['Где он сейчас?','Де він зараз?'],opts:[
-  ['Рядом: живём вместе или встречаемся','Поруч: живемо разом або зустрічаємося',{ryadom:3,ostyl:2,razvod:2,obeschaet:1,izmena:1}],
+  ['Рядом: живём вместе или встречаемся','Поруч: живемо разом або зустрічаємося',{ryadom:4,ostyl:2,razvod:2,obeschaet:1,izmena:1}],
   ['То появляется, то пропадает','То з’являється, то зникає',{kachali:4,molchit:2}],
   ['Ушёл и молчит','Пішов і мовчить',{molchit:6,zabyt:2}],
-  ['Он уже с другой','Він уже з іншою',{drugaya:5,zabyt:2}]]},
+  ['Он уже с другой','Він уже з іншою',{drugaya:9,zabyt:2}]]},
  {q:['Что держит тебя сильнее всего?','Що тримає тебе найсильніше?'],opts:[
   ['Дети, брак, общий быт','Діти, шлюб, спільний побут',{razvod:4}],
-  ['Надежда, что он вернётся или изменится','Надія, що він повернеться або зміниться',{zabyt:3,kachali:2,obeschaet:2,molchit:2}],
+  ['Надежда, что он вернётся','Надія, що він повернеться',{zabyt:4,kachali:3,molchit:2}],
+  ['Надежда, что он изменится','Надія, що він зміниться',{ryadom:4,ostyl:3,obeschaet:2,razvod:1}],
   ['Страх остаться одной, не могу без него','Страх залишитися самій, не можу без нього',{zavisimost:7}],
   ['Подозрения: проверяю и ищу доказательства','Підозри: перевіряю і шукаю докази',{izmena:4}]]}];
+function coreWeights(i){
+ if(i===10&&!affairSignal())return {ryadom:1,obeschaet:1,ostyl:1};
+ return CORE[i][3]}
+function affairSignal(){
+ return T26.clar[0]===1||T26.clar[0]===3||(typeof T26.core[3]==='number'&&T26.core[3]<=1)||T26.clar[1]===4}
 function derivePain(){
  const raw={},max={};PAINS.forEach(p=>{raw[p[0]]=0;max[p[0]]=0});
  let gone=0;
- CORE.forEach((q,i)=>{Object.entries(q[3]).forEach(([k,w])=>{max[k]+=w*3});
+ CORE.forEach((q,i)=>{const wt=coreWeights(i);Object.entries(wt).forEach(([k,w])=>{max[k]+=w*3});
   const v=T26.core[i];if(v===undefined)return;
   if(v===-1){gone++;return}
   const low=3-v;
-  Object.entries(q[3]).forEach(([k,w])=>{raw[k]+=w*low})});
+  Object.entries(wt).forEach(([k,w])=>{raw[k]+=w*low})});
  const score={};PAINS.forEach(p=>{score[p[0]]=max[p[0]]?raw[p[0]]/max[p[0]]*10:0});
  if(gone){score.zabyt+=3;score.molchit+=2;score.drugaya+=1}
  CLAR.forEach((c,i)=>{const o=c.opts[T26.clar[i]];if(!o)return;
   Object.entries(o[2]).forEach(([k,w])=>{score[k]+=w})});
  if(T26.safety>=2)score.zavisimost+=6;else if(T26.safety===1)score.zavisimost+=3;
+ if(T26.sev===2){score.ryadom+=3;score.ostyl+=2}
+ if(T26.sev===3){score.razvod+=2;score.obeschaet+=1}
+ if(T26.sev>=4)score.razvod+=3;
+ /* Status gate: together cannot be breakup pains. */
+ if(T26.clar[0]===0){['zabyt','drugaya','molchit','kachali'].forEach(k=>{score[k]-=100})}
+ if(T26.clar[0]===2){['ryadom','ostyl'].forEach(k=>{score[k]-=100})}
+ if(T26.clar[0]===3){['ryadom','ostyl','kachali'].forEach(k=>{score[k]-=100})}
  const entry=(typeof SRC!=='undefined'&&SRC.entry)||'';
  if(entry==='deti')score.razvod+=3;
  if(entry==='ryadom'){score.ryadom+=3;score.ostyl+=1}
@@ -724,35 +750,43 @@ function start(){track('app_open',SRC);checkPaidReturn();atStart=true;
  render(`<div class="intro-video-wrap"><div class="who-video"><video src="img/roman-intro.mp4" data-fallback="img/1798899095476.mp4" data-track="intro_video_play" poster="img/roman-intro.jpg" preload="none" playsinline title="Роман Вельд"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="${uk?'Моє відео':'Моё видео'}">▶</button></div><p class="intro-video-cap">▶ Роман Вельд, 34 ${uk?'секунди':'секунды'}</p></div>
  <div style="text-align:center"><span class="badge">BACK4HEART · ТЕСТ</span></div>
  <h1 class="t26-head">${uk?'Розберися, де саме провал у твоїх стосунках':'Разберись, где именно провал в твоих отношениях'}</h1>
- <p>${uk?'21 крок. Відповідай, як є зараз. У кінці бал за п’ятьма областями, висновок за твоїми відповідями і наступний крок під твою ситуацію.':'21 шаг. Отвечай, как есть сейчас. В конце балл по пяти областям, вывод по твоим ответам и следующий шаг под твою ситуацию.'}</p>
- <p>${uk?'Тест безкоштовний. Він не обіцяє, що він повернеться чи напише. Він показує факти.':'Тест бесплатный. Он не обещает, что он вернётся или напишет. Он показывает факты.'}</p>
+ <p>${uk?'21 крок, приблизно 2-3 хвилини. Відповідай, як є зараз. У кінці бал за п’ятьма областями і висновок за твоїми відповідями.':'21 шаг, примерно 2-3 минуты. Отвечай, как есть сейчас. В конце балл по пяти областям и вывод по твоим ответам.'}</p>
+ <p>${uk?'Тест і висновок безкоштовні. У кінці покажу платні варіанти допомоги під твою ситуацію, ціну - у твоїй валюті після вибору країни. Купувати не обов’язково.':'Тест и вывод бесплатные. В конце покажу платные варианты помощи под твою ситуацию, цену - в твоей валюте после выбора страны. Покупать не обязательно.'}</p>
+ <p>${uk?'Він не обіцяє, що він повернеться чи напише. Він показує факти.':'Он не обещает, что он вернётся или напишет. Он показывает факты.'}</p>
   ${(()=>{const sv=t26saved();return sv?`<button class="btn main" onclick="t26restore()">${uk?'ПРОДОВЖИТИ З КРОКУ':'ПРОДОЛЖИТЬ С ШАГА'} ${Math.min(sv.step,TOTAL)}</button><button class="btn quiet" onclick="t26begin()">${uk?'Почати спочатку':'Начать сначала'}</button>`:`<button class="btn main" onclick="t26begin()">${uk?'ПОЧАТИ ТЕСТ':'НАЧАТЬ ТЕСТ'}</button>`})()}
  ${IP_COUNTRY==='UA'?`<button class="btn quiet" onclick="setLang(LANG==='uk'?'ru':'uk');start()">${uk?'Русская версия':'Українська версія'}</button>`:''}
  <p class="small">Роман Вельд · back4heart. ${uk?'Без зобов’язань.':'Без обязательств.'}</p>`)}
 function t26safety(){atStart=false;track('test26_start');track('diagnostic_start');const uk=LANG==='uk';
  const opts=uk?['Ні, такого немає','Контролює і тисне, але без погроз','Є погрози або фізичне насильство','Боюся його реакції, якщо скажу чесно']:['Нет, такого нет','Контролирует и давит, но без угроз','Есть угрозы или физическое насилие','Боюсь его реакции, если скажу честно'];
- render(t26head(1)+`<button class="t26-backlink" onclick="start()">${TT[LANG].back}</button><h1>${uk?'Є погрози, фізичне насильство, переслідування або страх поруч із ним?':'Есть угрозы, физическое насилие, преследование или страх рядом с ним?'}</h1>
- <p class="small">${uk?'Відповідь не зупиняє тест. Вона потрібна, щоб висновок не був сліпим.':'Ответ не останавливает тест. Он нужен, чтобы вывод не был слепым.'}</p>`+
- opts.map((o,i)=>`<button class="btn t26-opt${T26.safety===i?' sel':''}" onclick="T26.safety=${i};t26save();track('test26_safety',{answer:${i}});t26core(0)">${esc(o)}</button>`).join(''))}
+ render(t26head(1)+`<button class="t26-backlink" onclick="start()">${TT[LANG].back}</button><p class="small">${uk?'Спочатку один важливий вопрос, щоб висновок був чесним.':'Сначала один важный вопрос, чтобы вывод был честным.'}</p><h1 style="font-size:23px">${uk?'Поруч із ним тобі безпечно?':'Рядом с ним тебе безопасно?'}</h1>
+ <p>${uk?'Якщо є погрози, насильство або страх, обери чесний варіант нижче. Тест продовжиться, а безпеку я поставлю першою у висновку.':'Если есть угрозы, насилие или страх, выбери честный вариант ниже. Тест продолжится, а безопасность я поставлю первой в выводе.'}</p>`+
+ opts.map((o,i)=>`<button class="btn t26-opt${T26.safety===i?' sel':''}" onclick="T26.safety=${i};t26save();track('test26_safety',{answer:${i}});t26clar(0)">${esc(o)}</button>`).join(''))}
 function t26core(i){
- if(i>=CORE.length)return t26clar(0);
- const q=CORE[i];const step=2+i;const uk=LANG==='uk';
- const extra=q[5]==='gone'?[[uk?'Його вже немає':'Его уже нет',-1]]
-   :(q[5]==='apology'?[[uk?'Він не вибачається':'Он не извиняется',0],[uk?'Його вже немає':'Его уже нет',-1]]:[]);
- render(t26head(step)+`<p class="small">${esc(AREAS[q[0]][uk?1:0])}</p><h1 style="font-size:23px">${esc(uk?q[2]:q[1])}</h1>`+
+ if(i>=CORE.length)return t26clar(1);
+ const q=CORE[i];const step=3+i;const uk=LANG==='uk';
+ const breakup=T26.clar[0]>=1;
+ const qtext=(i===10&&!affairSignal())
+   ?(uk?'Ти довіряєш йому в головному?':'Ты доверяешь ему в главном?')
+   :(uk?q[2]:q[1]);
+ let extra=[];
+ if(q[5]==='apology')extra.push([uk?'Він не вибачається':'Он не извиняется',0]);
+ if(i===4)extra.push([uk?'Ми майже не сваримося, він просто холодний':'Мы почти не ссоримся, он просто холодный',1]);
+ if((q[4]||'freq')==='agree')extra.push([uk?'По-різному':'По-разному',1]);
+ if((q[4]||'freq')==='conf')extra.push([uk?'Не знаю':'Не знаю',1]);
+ if(breakup&&q[5])extra.push([uk?'Його вже немає':'Его уже нет',-1]);
+ render(t26head(step)+`<p class="small">${esc(AREAS[q[0]][uk?1:0])}</p><h1 style="font-size:23px">${esc(qtext)}</h1>`+
  TT[LANG].ans[q[4]||'freq'].map((o,k)=>{const v=3-k;return `<button class="btn t26-opt${T26.core[i]===v?' sel':''}" onclick="t26coreAns(${i},${v},this)">${o}</button>`}).join('')
- +extra.map(x=>`<button class="btn t26-opt${T26.core[i]===x[1]&&x[1]===-1?' sel':''}" onclick="t26coreAns(${i},${x[1]},this)">${x[0]}</button>`).join('')
+ +extra.map(x=>`<button class="btn t26-opt" onclick="t26coreAns(${i},${x[1]},this)">${x[0]}</button>`).join('')
  +`<button class="t26-backlink" onclick="t26coreBack(${i})">${TT[LANG].back}</button>`)}
 let t26busy=false;
 function t26coreAns(i,v,btn){if(t26busy)return;t26busy=true;if(btn)btn.classList.add('sel');
  setTimeout(()=>{t26busy=false;T26.core[i]=v;t26save();track('test26_answer',{question:i+1,area:CORE[i][0],answer:v});t26core(i+1)},260)}
-function t26coreBack(i){if(i===0)return t26safety();return t26core(i-1)}
+function t26coreBack(i){if(i===0)return t26clar(0);return t26core(i-1)}
 function t26count(){document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,suf=el.dataset.suffix||'';const fin=end.toLocaleString('ru-RU')+suf;if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fin;return}const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=k>=1?fin:Math.round(end*e).toLocaleString('ru-RU')+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(()=>{el.textContent=fin},1100)})}
 function t26trust(){t26core(6)}
 function t26ringSVG(v,label,big,countAttr){
  const r=30,C=2*Math.PI*r,off=C*(1-Math.max(0,Math.min(100,v))/100);
- const num=countAttr?`<text class="ring-num" x="36" y="41" text-anchor="middle" ${countAttr}>${label.num}</text>`
-   :`<text class="ring-num" x="36" y="41" text-anchor="middle">${v}</text>`;
+ const num=`<text class="ring-num" x="36" y="41" text-anchor="middle" ${countAttr||''}>${label.num!==undefined?label.num:v}</text>`;
  return `<div class="t26-ring${big?' big':''}"><svg viewBox="0 0 72 72" role="img" aria-label="${esc(label.text)}: ${v}"><circle class="ring-bg" cx="36" cy="36" r="${r}"></circle><circle class="ring-fg" cx="36" cy="36" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-ringoff="${off.toFixed(1)}"></circle>${num}</svg><span>${esc(label.text)}</span></div>`}
 function t26animateRings(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -768,9 +802,9 @@ function t26animateBars(){
   setTimeout(()=>{el.style.width=el.dataset.barw+'%'},1200)})}
 function t26ringStats(uk){
  return '<div class="t26-rings">'
- +t26ringSVG(100,{num:'7',text:uk?'років роботи з жінками':'лет работы с женщинами'},true,'data-count="7"')
- +t26ringSVG(100,{num:'2 000+',text:uk?'жінок пройшли мої програми і консультації':'женщин прошли мои программы и консультации'},true,'data-count="2000" data-suffix="+"')
- +t26ringSVG(100,{num:'200+',text:uk?'жінок пишуть мені в особисті щомісяця':'женщин пишут мне в личку каждый месяц'},true,'data-count="200" data-suffix="+"')
+ +t26ringSVG(100,{num:'7',text:uk?'років роботи з жінками':'лет работы с женщинами'},true)
+ +t26ringSVG(100,{num:'2 000+',text:uk?'жінок пройшли мої програми і консультації':'женщин прошли мои программы и консультации'},true)
+ +t26ringSVG(100,{num:'200+',text:uk?'жінок пишуть мені в особисті щомісяця':'женщин пишут мне в личку каждый месяц'},true)
  +'</div>'}
 function t26audBars(uk){
  const rows=[['Instagram','107 '+(uk?'тис.':'тыс.'),100],['Facebook','31 '+(uk?'тис.':'тыс.'),29],['TikTok','29,2 '+(uk?'тис.':'тыс.'),27],['Threads','11,7 '+(uk?'тис.':'тыс.'),11]];
@@ -834,7 +868,7 @@ function t26whatif(){derivePain();track('test26_info_view',{screen:'whatif',pain
  const pw=PAIN_WHATIF[T26.pain]||null;
  const scen=high
   ?`<p>${uk?'За твоїми відповідями гострої картини зараз немає. Якщо нічого не змінювати, те хороше, що є, швидше за все збережеться. Питання тільки в тому, що ти сама хочеш посилити.':'По твоим ответам острой картины сейчас нет. Если ничего не менять, то хорошее, что есть, скорее всего сохранится. Вопрос только в том, что ты сама хочешь усилить.'}</p>`
-  :`<p><b>${uk?'Найслабше місце зараз':'Самое слабое место сейчас'}: ${esc(AREAS[weak][uk?1:0])} - ${sc[weak]} ${uk?'зі 100':'из 100'}.</b></p>`
+  :`<p><b>${uk?'Найслабше місце зараз':'Самое слабое место сейчас'}: ${esc(weakText(sw,uk))}.</b></p>`
    +((pw?pw.s:(WHATIF[weak]||WHATIF.hope))).map(t=>`<p>${esc(t[uk?1:0])}</p>`).join('')
    +(low?`<p class="small">${uk?'Це не статистика з інтернету. У':'Это не статистика из интернета. В'} ${low} ${uk?'з':'из'} ${answered} ${uk?'відповідей ти сама вибрала найважчі варіанти.':'ответов ты сама выбрала самые тяжёлые варианты.'}</p>`:'');
  const tl=(!high&&pw)?pw.t.map(x=>x[uk?1:0]):null;
@@ -868,20 +902,20 @@ function t26info(){track('test26_midway_info');track('test26_info_view',{screen:
   <div class="t26-shots">${shots.map(sh=>`<figure class="t26-shot"><img src="${sh[0]}" alt="Back4Heart ${sh[1]}" loading="lazy"><figcaption><b>Back4Heart · ${sh[1]}</b> · ${sh[2]} ${uk?'підписників':'подписчиков'}</figcaption></figure>`).join('')}</div>
  </div>
  <div class="t26-sticky"><button class="btn main" onclick="t26country()">${TT[LANG].cont}</button>
- <button class="btn quiet" onclick="t26whatif()">${TT[LANG].back}</button></div></div>`);t26count();t26animateBars();t26animateRings()}
+ <button class="btn quiet" onclick="t26whatif()">${TT[LANG].back}</button></div></div>`);t26animateBars();t26animateRings()}
 function t26clar(i){const uk=LANG==='uk';const c=CLAR[i];
- render(t26head(14+i)+`<h1>${esc(c.q[uk?1:0])}</h1><div class="t26-tiles">`+
- c.opts.map((o,k)=>`<button class="t26-tile${T26.clar[i]===k?' sel':''}" onclick="T26.clar[${i}]=${k};derivePain();t26save();track('test26_clarify',{question:${i+1},answer:${k},pain:T26.pain});${i===0?'t26clar(1)':'t26sev()'}">${esc(o[uk?1:0])}</button>`).join('')+
- `</div><button class="t26-backlink" onclick="${i===0?'t26core(11)':'t26clar(0)'}">${TT[LANG].back}</button>`)}
+ render(t26head(i===0?2:15)+`<h1>${esc(c.q[uk?1:0])}</h1><div class="t26-tiles">`+
+ c.opts.map((o,k)=>`<button class="t26-tile${T26.clar[i]===k?' sel':''}" onclick="T26.clar[${i}]=${k};derivePain();t26save();track('test26_clarify',{question:${i+1},answer:${k},pain:T26.pain});${i===0?'t26core(0)':'t26sev()'}">${esc(o[uk?1:0])}</button>`).join('')+
+ `</div><button class="t26-backlink" onclick="${i===0?'t26safety()':'t26core(11)'}">${TT[LANG].back}</button>`)}
 function t26sev(){const uk=LANG==='uk';
- const opts=uk?[['😀','У нас усе добре, хочу ще краще'],['🙂','Є проблеми, але загалом ми щасливі'],['😟','Ми часто сваримося, і нічого не вирішується'],['😠','Усе погано, думаю про розрив'],['💔','Усе погано, сил терпіти більше немає']]:[['😀','У нас всё хорошо, хочу ещё лучше'],['🙂','Есть проблемы, но в целом мы счастливы'],['😟','Мы часто ссоримся, и ничего не решается'],['😠','Всё плохо, думаю о разрыве'],['💔','Всё плохо, сил терпеть больше нет']];
+ const opts=uk?[['😀','У нас усе добре, хочу ще краще'],['🙂','Є проблеми, але загалом ми щасливі'],['🧊','Ми майже не сваримося, він просто холодний'],['😟','Ми часто сваримося, і нічого не вирішується'],['😠','Усе погано, думаю про розрив'],['💔','Усе погано, сил терпіти більше немає']]:[['😀','У нас всё хорошо, хочу ещё лучше'],['🙂','Есть проблемы, но в целом мы счастливы'],['🧊','Мы почти не ссоримся, он просто холодный'],['😟','Мы часто ссоримся, и ничего не решается'],['😠','Всё плохо, думаю о разрыве'],['💔','Всё плохо, сил терпеть больше нет']];
  render(t26head(16)+`<h1>${uk?'Наскільки ти задоволена тим, що зараз у стосунках?':'Насколько ты удовлетворена тем, что сейчас в отношениях?'}</h1><div class="t26-tiles">`+
  opts.map((o,i)=>`<button class="t26-tile${T26.sev===i?' sel':''}" onclick="T26.sev=${i};t26save();track('test26_severity',{severity:${i}});t26whatif()"><span class="t26-face">${o[0]}</span>${esc(o[1])}</button>`).join('')+
  `</div><button class="t26-backlink" onclick="t26clar(1)">${TT[LANG].back}</button>`)}
 function t26country(){const uk=LANG==='uk';
  let opts=[['UA','🇺🇦','Україна'],['KZ','🇰🇿',uk?'Казахстан':'Казахстан'],['RU','🇷🇺',uk?'Росія':'Россия'],['BY','🇧🇾',uk?'Білорусь':'Беларусь'],['DE','🇪🇺',uk?'Європа (євро)':'Европа (евро)'],['US','🌍',uk?'Інша країна (долари)':'Другая страна (доллары)']];
  if(IP_COUNTRY==='UA')opts=opts.filter(o=>o[0]!=='RU');
- render(t26head(19)+`<h1>${uk?'У якій ти країні?':'В какой ты стране?'}</h1><p>${uk?'Щоб показати ціну у твоїй валюті, а не в чужій.':'Чтобы показать цену в твоей валюте, а не в чужой.'}</p><div class="t26-tiles">`+
+ render(t26head(19)+`<h1>${uk?'У якій ти країні?':'В какой ты стране?'}</h1><p>${uk?'Щоб показати ціну у твоїй валюті і оплату твоєю карткою.':'Чтобы показать цену в твоей валюте и оплату твоей картой.'}</p><div class="t26-tiles">`+
  opts.map(o=>`<button class="t26-tile${COUNTRY===o[0]?' sel':''}" onclick="COUNTRY='${o[0]}';USER_COUNTRY=true;T26.country='${o[0]}';setLang('${o[0]}'==='UA'?'uk':'ru');t26save();refreshPrices();track('test26_country',{country:'${o[0]}'});t26format()"><span class="t26-face">${o[1]}</span>${o[2]}</button>`).join('')+
  `</div><button class="t26-backlink" onclick="t26info()">${TT[LANG].back}</button>`)}
 function t26format(){const uk=LANG==='uk';derivePain();
@@ -889,10 +923,10 @@ function t26format(){const uk=LANG==='uk';derivePain();
  const sama=prodInfo(m[0]),raz=payInfo('razbor'),call=payInfo('call');
  const th=THERAPY[COUNTRY]||(EUROZONE.includes(COUNTRY)?THERAPY.EUR:THERAPY.USD);
  const opts=[
-  ['intensive',uk?'Сама за кроками, у своєму темпі':'Сама по шагам, в своём темпе',prodName(m[0],uk),sama?sama.label:''],
+  ['intensive',uk?'Сама за кроками, у своєму темпі':'Сама по шагам, в своём темпе',prodName(m[0],uk)+' - '+prodDesc(m[0],uk),sama?sama.label:''],
   ['razbor',uk?'Щоб Ви розібрали мою ситуацію і дали план':'Чтобы Вы разобрали мою ситуацию и дали план',uk?'Аудіо 7-12 хвилин + PDF, зошит включений, готово за 2-3 години після відповідей':'Аудио 7-12 минут + PDF, тетрадь включена, готово за 2-3 часа после ответов',raz?raz.label:''],
   ['call',uk?'Записатися на особисту консультацію':'Записаться на личную консультацію',uk?'Розбір + зустріч 60 хвилин, аудіо без камери':'Разбор + встреча 60 минут, аудио без камеры',call?call.label:''],
-  ['therapy',uk?'Пакети: особисте ведення / терапія':'Пакеты: личное ведение / терапия',uk?'Сесії 60 хвилин аудіо, пакети 4, 8 і 12':'Сессии 60 минут аудио, пакеты 4, 8 и 12',th?th.single[0]:'']];
+  ['therapy',uk?'Пакети: особисте ведення / терапія':'Пакеты: личное ведение / терапия',uk?'Веду я, Роман Вельд. Сесії 60 хвилин аудіо. Ціна праворуч - за 1 сесію, пакети 4, 8 і 12 дешевші за сесію':'Веду я, Роман Вельд. Сессии 60 минут аудио. Цена справа - за 1 сессию, пакеты 4, 8 и 12 дешевле за сессию',th?th.single[0]:'']];
  render(t26head(20)+`<h1>${uk?'Як тобі зручніше?':'Как тебе удобнее?'}</h1>`+
  opts.map(o=>`<button class="btn t26-opt${T26.format===o[0]?' sel':''}" onclick="T26.format='${o[0]}';t26save();track('test26_format',{format:'${o[0]}'});t26result()"><span><b>${esc(o[1])}</b><br><span class="small">${esc(o[2])}</span></span><span class="price-nowrap" style="margin-left:auto;font-weight:800">${esc(o[3])}</span></button>`).join('')
  +`<p class="small">${uk?'Я Роман Вельд, коуч зі стосунків: КПТ, психологія міжособистісних стосунків і поведінки, особисті межі. Розбори і терапію веду сам.':'Я Роман Вельд, коуч по отношениям: КПТ, психология межличностных отношений и поведения, личные границы. Разборы и терапию веду сам.'}</p>`
@@ -906,6 +940,12 @@ function t26scores(){
   allSum+=vals.reduce((n,v)=>n+v,0);allN+=qs.length*3});
  const overall=allN?allSum/allN:0;const out={};
  Object.keys(AREAS).forEach(a=>{out[a]=Math.round(6+(avgs[a]*0.8+overall*0.2)*88)});
+ if(T26.clar[0]===0){out.warm=Math.max(2,out.warm-3);out.alone=Math.max(2,out.alone-5);out.hope=Math.min(94,out.hope+6)}
+ if(T26.clar[1]===2){out.hope=Math.max(2,out.hope-4);out.warm=Math.max(2,out.warm-2)}
+ if(T26.clar[1]===1){out.hope=Math.max(2,out.hope-6)}
+ if(T26.sev===2){out.warm=Math.max(2,out.warm-4);out.alone=Math.max(2,out.alone-3)}
+ if(T26.sev===3){out.conflict=Math.max(2,out.conflict-6)}
+ if(T26.sev>=4){out.conflict=Math.max(2,out.conflict-9);out.alone=Math.max(2,out.alone-4)}
  if(T26.safety>=2){out.trust=Math.max(2,out.trust-25);out.alone=Math.max(2,out.alone-15)}
  else if(T26.safety===1){out.trust=Math.max(2,out.trust-10)}
  return out}
@@ -917,7 +957,11 @@ function t26strongWeak(sc){
  const weak=painAreas.map(k=>weakC.find(e=>e[0]===k)).find(Boolean)||weakC[0];
  const strongC=entries.filter(e=>e[1]===max&&e[0]!==weak[0]);
  const strong=strongC.find(e=>!painAreas.includes(e[0]))||strongC[0]||weak;
- return {strong,weak,flat:max-min<=4}}
+ const weakList=entries.filter(e=>e[1]<=min+1).sort((a,b)=>a[1]-b[1]);
+ return {strong,weak,weakList,flat:max-min<=4}}
+function weakText(sw,uk){
+ const list=(sw.weakList&&sw.weakList.length>1)?sw.weakList.slice(0,2):[sw.weak];
+ return list.map(e=>AREAS[e[0]][uk?1:0]+' - '+e[1]+' '+(uk?'зі 100':'из 100')).join(uk?' і ':' и ')}
 
 /* ===== Workbooks by pain + product map (2027-01-02, Roman) =====
    Mini-products renamed to workbooks with clear titles. Workbook content
@@ -943,7 +987,7 @@ function workbookTitle(sl,uk){const w=WORKBOOKS[sl]||WORKBOOKS[T26.pain]||WORKBO
 /* Product prices/links by country from catalog 2027-01-02.
    Order per product: RU, UA, KZ, BY, other. */
 const PROD={
- intensive:{ru:'Аудиоинтенсив, 7 уроков',uk:'Аудіоінтенсив, 7 уроків',desc:['7 аудиоуроков по шагам, в своём темпе.','7 аудіоуроків за кроками, у своєму темпі.'],
+ intensive:{ru:'Аудиоинтенсив, 7 уроков',uk:'Аудіоінтенсив, 7 уроків',desc:['7 аудиоуроков по 15-20 минут с заданиями: собрать себя, перестать ждать и вернуть энергию. Слушать в Telegram или по доступу на почту, доступ навсегда. Автор - Роман Вельд.','7 аудіоуроків по 15-20 хвилин із завданнями: зібрати себе, перестати чекати і повернути енергію. Слухати в Telegram або за доступом на пошту, доступ назавжди. Автор - Роман Вельд.'],
   RU:['1 699 ₽',1699,'RUB','tribute','https://web.tribute.tg/p/zK6'],UA:['399 ₴',399,'UAH','wayforpay','https://secure.wayforpay.com/button/bd79c278fab86'],KZ:['4 600 ₸',4600,'KZT','wayforpay','https://secure.wayforpay.com/button/bdb15b1bc9a4f'],BY:['32 BYN',32,'BYN','stripe','https://buy.stripe.com/4gMcN7eH8dO9b3IboY3ZK1C'],OTHER:['$9.99',9.99,'USD','stripe','https://buy.stripe.com/6oUbJ30QifWh2xceBa3ZK0k']},
  perevod:{ru:'Перевод с мужского',uk:'Переклад з чоловічої',desc:['Его слова против поступков: 24 фразы, чек-листы, что значит на самом деле.','Його слова проти вчинків: 24 фрази, чек-листи, що це означає насправді.'],
   RU:['1 699 ₽',1699,'RUB','tribute','https://web.tribute.tg/p/OYk'],UA:['679 ₴',679,'UAH','wayforpay','https://secure.wayforpay.com/button/b7c203d51721d'],KZ:['6 900 ₸',6900,'KZT','wayforpay','https://secure.wayforpay.com/button/b0fd69259a59b'],BY:['48 BYN',48,'BYN','stripe','https://buy.stripe.com/7sY3cxfLc25r3Bg50A3ZK1A'],OTHER:['$14.99',14.99,'USD','stripe','https://buy.stripe.com/6oU28tgPg6lHfjY0Kk3ZK0S']},
@@ -995,7 +1039,7 @@ function prodName(key,uk){
   return (uk?'Набір: ':'Набор: ')+main+' + '+wb}
  const pr=PROD[key];return pr?(uk?pr.uk:pr.ru):key}
 function prodDesc(key,uk){
- if(key==='workbook')return uk?'Завдання за твоєю ситуацією.':'Задания по твоей ситуации.';
+ if(key==='workbook')return (T26.pain==='ryadom'||T26.pain==='ostyl')?(uk?'Завдання саме для ситуації, коли він поруч, але холодний: тепло, розмови і рішення без ілюзій.':'Задания именно для ситуации, когда он рядом, но холодный: тепло, разговоры и решение без иллюзий.'):(uk?'Завдання за твоєю ситуацією.':'Задания по твоей ситуации.');
  if(key==='bundle')return uk?'Два продукти зі знижкою.':'Два продукта со скидкою.';
  const pr=PROD[key];return pr?pr.desc[uk?1:0]:''}
 function prodPayNote(key){
@@ -1121,9 +1165,12 @@ function updateCheckout(){
   if(i)e.textContent=fmtMoney(addonDiscValue(e.dataset.addonDisc,i,c.main),i.currency)});
  const sum=document.getElementById('checkoutSummary');
  if(sum)sum.innerHTML=c.addons.length?((uk?'Разом зі знижкою: ':'Итого со скидкой: ')+'<b class="price-nowrap">'+fmtMoney(c.total,cur)+'</b>'):'';
+ const sticky=document.getElementById('checkoutStickySummary');
+ if(sticky)sticky.innerHTML=c.addons.length?((uk?'Разом набір зі знижкою: ':'Итого набор со скидкой: ')+'<span class="price-nowrap">'+fmtMoney(c.total,cur)+'</span>'+(c.link.onepay?'':(uk?' · зараз оплата головного ':' · сейчас оплата главного ')+'<span class="price-nowrap">'+fmtMoney(c.link.amount,cur)+'</span>')):'';
  const note=document.getElementById('checkoutNote');
  if(note){const prov={tribute:'Tribute',wayforpay:'WayForPay',stripe:'Stripe'}[c.link.provider]||c.link.provider;
   note.textContent=prov+' · '+fmtMoney(c.link.amount,cur)
+   +(c.link.provider==='tribute'?(uk?' · сервіс оплати карткою':' · сервис оплаты картой МИР'):'')
    +((c.addons.length&&!c.link.onepay)?(uk?' · додані зі знижкою надішлю посиланням після оплати головного':' · добавленные со скидкой пришлю ссылкой после оплаты главного'):'')}
 }
 function payCheckout(){
@@ -1154,7 +1201,11 @@ function addonsHTML(uk,mainKey){
   const full=info?fmtMoney(info.value,info.currency):'';
   const disc=info&&main?fmtMoney(addonDiscValue(k,info,main),info.currency):'';
   const upgrade=(k==='razbor'&&mainKey==='workbook');
-  return `<label class="t26-addon"><input type="checkbox" ${CHECKOUT.addons.has(k)?'checked':''} onchange="toggleAddonProd(this,'${k}')">${COVERS[k]?coverHTML(k,uk,'addon-cover'):''}<span class="addon-main"><b>${esc(name)}</b>&nbsp;·&nbsp;<s>${full}</s>&nbsp;<span class="addon-price" data-addon-disc="${k}">${disc}</span> <span class="small">${upgrade?(uk?'(доплата, зошит уже в розборі)':'(доплата, тетрадь уже в разборе)'):'(-10%)'}</span>${fragBtnHTML(k,uk)}</span></label>`}).join('');
+  const bundleSet=[mainKey,k].sort().join('+');
+  const onePay=!!(BUNDLE_LINKS[bundleSet]&&!['RU','KZ','BY'].includes(COUNTRY)&&main&&main.provider==='wayforpay');
+  const payLine=onePay?(uk?'Одна оплата набору за посиланням нижче.':'Одна оплата набора по ссылке ниже.')
+    :(uk?'Доплата за посиланням після оплати головного.':'Доплата ссылкой после оплаты главного.');
+  return `<label class="t26-addon"><input type="checkbox" ${CHECKOUT.addons.has(k)?'checked':''} onchange="toggleAddonProd(this,'${k}')">${COVERS[k]?coverHTML(k,uk,'addon-cover'):''}<span class="addon-main"><b>${esc(name)}</b>&nbsp;·&nbsp;<s>${full}</s>&nbsp;<span class="addon-price" data-addon-disc="${k}">${disc}</span> <span class="small">${upgrade?(uk?'(доплата, зошит уже в розборі)':'(доплата, тетрадь уже в разборе)'):'(-10%)'}</span><br><span class="small">${payLine}</span>${fragBtnHTML(k,uk)}</span></label>`}).join('');
  return `<div class="card"><p style="font-size:18px"><b>${uk?'Додати зі знижкою':'Добавить со скидкой'}</b></p>${items}<p class="small" id="checkoutSummary"></p></div>`}
 function toggleAddonProd(el,key){
  if(el.checked)CHECKOUT.addons.add(key);else CHECKOUT.addons.delete(key);
@@ -1171,19 +1222,28 @@ function resultFaqHTML(uk,mainKey){
  const when=isRaz?(uk?'Протягом 2-3 годин після твоїх відповідей на анкету.':'В течение 2-3 часов после твоих ответов на анкету.')
   :isCall?(uk?'Анкета одразу після оплати, зустріч - у узгоджений час.':'Анкета сразу после оплаты, встреча - в согласованное время.')
   :isTherapy?(uk?'Перша сесія - у узгоджений час після оплати.':'Первая сессия - в согласованное время после оплаты.')
-  :(uk?'Після оплати напиши мені в Telegram - надішлю матеріал у відповідь.':'После оплаты напиши мне в Telegram - пришлю материал в ответ.');
+  :(uk?'Матеріал надішлю протягом 24 годин після твого повідомлення з підтвердженням оплати.':'Материал пришлю в течение 24 часов после твоего сообщения с подтверждением оплаты.');
+ const together=(T26.clar[0]===0);
  const items=uk?[
   ['Що я отримаю?',got],
-  ['Як прийде після оплати?','Напиши мені в Telegram одразу після платежу - надішлю анкету або матеріал у відповідь і підтверджу оплату.'],
-  ...(isTherapy?[]:[['А додані продукти зі знижкою?','Якщо на сторінці оплати сума тільки головного продукту, напиши мені в Telegram після оплати - надішлю посилання на доплату зі знижкою і продукти.']]),
+  ...(together?[['Ми ще разом, мені це підійде?','Так. Цей варіант саме для ситуації, коли ви ще разом. Його участь не потрібна, ти працюєш зі своєю частиною і фактами.']]:[]),
+  ['Як прийде після оплати?','Напиши мені в Telegram одразу після платежу і надішли підтвердження. Анкету або матеріал надішлю у відповідь протягом 24 годин, розбір - протягом 2-3 годин після твоїх відповідей.'],
+  ...(isTherapy?[]:[['А додані продукти зі знижкою?','Якщо на сторінці оплати сума тільки головного продукту, напиши мені в Telegram після оплати - надішлю посилання на доплату зі знижкою і продукти. Одна оплата набору тільки там, де це прямо написано біля галочки.']]),
   ['Можна самій, без його згоди?','Так. Його участь і згода не потрібні.'],
+  ['Чоловік побачить оплату або листування?','Листування в Telegram бачимо тільки ти і я, імена в анкеті можна змінювати. У виписці банку буде сервіс оплати, точна назва залежить від банку. Повністю приховати оплату від того, хто має доступ до твоєї картки, я не можу.'],
+  ['Як довго доступ і скільки тривають уроки?','Матеріали і доступ до інтенсиву залишаються у тебе. Уроки інтенсиву - 7 аудіо по 15-20 хвилин із завданнями, слухати можна в Telegram або за доступом на пошту.'],
+  ['У мене немає Telegram, що робити?','Доступ до інтенсиву прийде на пошту, вказану при оплаті. Якщо листа немає, перевір спам і напиши мені в особисті Threads @back4heart з підтвердженням оплати - надішлю доступ вручну.'],
   ['Коли буде готово?',when],
   ['Якщо передумаю?','Повернення протягом 7 днів без зайвих питань: напиши мені в особисті, поверну гроші тим самим способом, яким платила. Строк зарахування залежить від твого банку.']]
  :[
   ['Что я получу?',got],
-  ['Как придёт после оплаты?','Напиши мне в Telegram сразу после платежа - пришлю анкету или материал в ответ и подтвержу оплату.'],
-  ...(isTherapy?[]:[['А добавленные продукты со скидкой?','Если на странице оплаты сумма только главного продукта, напиши мне в Telegram после оплаты - пришлю ссылку на доплату со скидкой и продукты.']]),
+  ...(together?[['Мы ещё вместе, мне это подойдёт?','Да. Этот вариант именно для ситуации, когда вы ещё вместе. Его участие не нужно, ты работаешь со своей частью и фактами.']]:[]),
+  ['Как придёт после оплаты?','Напиши мне в Telegram сразу после платежа и пришли подтверждение. Анкету или материал пришлю в ответ в течение 24 часов, разбор - в течение 2-3 часов после твоих ответов.'],
+  ...(isTherapy?[]:[['А добавленные продукты со скидкой?','Если на странице оплаты сумма только главного продукта, напиши мне в Telegram после оплаты - пришлю ссылку на доплату со скидкой и продукты. Одна оплата набора только там, где это прямо написано у галочки.']]),
   ['Можно одной, без его согласия?','Да. Его участие и согласие не нужны.'],
+  ['Муж увидит оплату или переписку?','Переписку в Telegram видим только ты и я, имена в анкете можно менять. В выписке банка будет сервис оплаты, точное название зависит от банка. Полностью скрыть оплату от того, у кого есть доступ к твоей карте, я не могу.'],
+  ['Как долго доступ и сколько длятся уроки?','Материалы и доступ к интенсиву остаются у тебя. Уроки интенсива - 7 аудио по 15-20 минут с заданиями, слушать можно в Telegram или по доступу на почту.'],
+  ['У меня нет Telegram, что делать?','Доступ к интенсиву придёт на почту, указанную при оплате. Если письма нет, проверь спам и напиши мне в личные сообщения Threads @back4heart с подтверждением оплаты - пришлю доступ вручную.'],
   ['Когда будет готово?',when],
   ['Если передумаю?','Возврат в течение 7 дней без лишних вопросов: напиши мне в личку, верну деньги тем же способом, которым платила. Срок зачисления зависит от твоего банка.']];
  return `<div class="card t26-faq"><h2>${uk?'Часті питання':'Частые вопросы'}</h2>`+items.map(x=>`<details><summary>${esc(x[0])}</summary><p>${x[1]}</p></details>`).join('')+'</div>'}
@@ -1211,7 +1271,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  }
  const contra=(T26.sev<=1&&Math.min(...Object.values(sc))<40)
   ?`<p class="small">${uk?'Ти оцінила стосунки загалом добре, а відповіді на питання показують провал нижче. Вірю фактам з відповідей, а не загальній оцінці.':'Ты оценила отношения в целом хорошо, а ответы на вопросы показывают провал ниже. Верю фактам из ответов, а не общей оценке.'}</p>`
-  :((T26.sev>=3&&Math.min(...Object.values(sc))>=83)?`<p class="small">${uk?'Ти оцінила стосунки важко, а відповіді на питання сильні. Це теж факт: болить сильніше, ніж видно за відповідями.':'Ты оценила отношения тяжело, а ответы на вопросы сильные. Это тоже факт: болит сильнее, чем видно по ответам.'}</p>`:'');
+  :((T26.sev>=4&&Math.min(...Object.values(sc))>=83)?`<p class="small">${uk?'Ти оцінила стосунки важко, а відповіді на питання сильні. Це теж факт: болить сильніше, ніж видно за відповідями.':'Ты оценила отношения тяжело, а ответы на вопросы сильные. Это тоже факт: болит сильнее, чем видно по ответам.'}</p>`:'');
  const strongTxt=(!high&&strong[1]>60&&!sw.flat)
   ?((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. ')
   :'';
@@ -1219,7 +1279,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  ${danger?`<div class="safety-top"><b>${uk?'Спочатку безпека.':'Сначала безопасность.'}</b> ${uk?'Якщо вдома страшно або є насильство, звернися по локальну допомогу у своїй країні або до людини, якій довіряєш, і не залишайся з цим сама. Розбір цю проблему не вирішує.':'Если дома страшно или есть насилие, обратись за локальной помощью в своей стране или к человеку, которому доверяешь, и не оставайся с этим одна. Разбор эту проблему не решает.'}</div>`:''}
  <p class="small">${high?(uk?'За твоїми відповідями гострої проблеми зараз немає.':'По твоим ответам острой проблемы сейчас нет.'):(uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас')+': <b>'+esc(painLabel(T26.pain))+'</b>'}</p>
  <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">${v} ${uk?'зі 100':'из 100'}</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
- <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):(sw.flat?(uk?'Усі області зараз низькі. Головний провал за твоєю ситуацією':'Все области сейчас низкие. Главный провал по твоей ситуации'):strongTxt+(uk?'Провал':'Провал'))+': <b>'+esc(AREAS[weak[0]][uk?1:0])+'</b>.'}</p>
+ <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):(sw.flat?(uk?'Усі області зараз низькі. Головний провал за твоєю ситуацією':'Все области сейчас низкие. Главный провал по твоей ситуации'):strongTxt+(uk?'Провал':'Провал'))+': <b>'+esc(weakText(sw,uk))+'</b>.'}</p>
  ${contra}
  ${clarEcho.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(clarEcho.join(' · '))}</p>`:''}
  </div>
@@ -1231,8 +1291,8 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  <button class="btn quiet" onclick="t26format()">${uk?'Інший формат':'Другой формат'}</button>
  <button class="t26-backlink" onclick="t26format()">${TT[LANG].back}</button>
  <div class="result-pad"></div>
- ${mainKey==='therapy'?'':`<div class="checkout-sticky"><button class="btn main" data-checkout-btn onclick="payCheckout()">${uk?'Оплатити':'Оплатить'}</button><div class="pay-icons" data-checkout-icons></div><p class="small" id="checkoutNote"></p></div>`}`);
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ ${mainKey==='therapy'?'':`<div class="checkout-sticky"><p class="small" id="checkoutStickySummary" style="text-align:center;font-weight:700"></p><button class="btn main" data-checkout-btn onclick="payCheckout()">${uk?'Оплатити':'Оплатить'}</button><div class="pay-icons" data-checkout-icons></div><p class="small" id="checkoutNote"></p></div>`}`);
+ const reduced=true;
  document.querySelectorAll('[data-w]').forEach(el=>{requestAnimationFrame(()=>{el.style.width=el.dataset.w+'%'})});
  document.querySelectorAll('[data-score]').forEach(el=>{const t=+el.dataset.score;
   if(reduced){el.textContent=t+' '+(LANG==='uk'?'зі 100':'из 100');return}
@@ -1324,7 +1384,7 @@ function offerBlockHTML(d){
  </ul>
  ${samplePreviewHTML()}
  ${dmLineHTML()}`}
-const REV_BY_PAIN={molchit:[6,4,7],zabyt:[4,7,6],kachali:[4,6,7],drugaya:[6,4,7],ryadom:[6,7,4],obeschaet:[6,7,4],izmena:[6,7,4],ostyl:[4,6,7],razvod:[6,4,7],zavisimost:[7,4,6]};
+const REV_BY_PAIN={molchit:[6,4,7],zabyt:[4,7,6],kachali:[4,6,7],drugaya:[6,4,7],ryadom:[6,7],obeschaet:[6,7],izmena:[6,7,4],ostyl:[6,7],razvod:[6,7],zavisimost:[7,6,4]};
 function reviewsHTML(compact,painKey){const uk=typeof LANG!=='undefined'&&LANG==='uk';
  const order=(painKey&&REV_BY_PAIN[painKey])||[6,4,7];
  return `<p style="margin:8px 0 2px"><b>${uk?'Відгуки моїх клієнток':'Отзывы моих клиенток'}</b> <span class="small">${uk?'анонімно, гортай убік':'анонимно, листайте вбок'}</span></p><div class="revs${compact?' compact':''}" id="revStrip">${order.map(i=>`<img src="img/rev${i}.jpg" alt="${uk?'Відгук клієнтки':'Отзыв клиентки'}" loading="lazy">`).join('')}</div><div class="rev-nav"><button aria-label="${uk?'Назад':'Назад'}" onclick="document.getElementById('revStrip').scrollBy({left:-260,behavior:'smooth'})">‹</button><button aria-label="${uk?'Вперед':'Вперёд'}" onclick="document.getElementById('revStrip').scrollBy({left:260,behavior:'smooth'})">›</button></div>`}
