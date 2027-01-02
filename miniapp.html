@@ -167,6 +167,9 @@ input[type=checkbox]{accent-color:var(--gold)}
 .offer-points{margin:6px 0;padding-left:18px;line-height:1.4}
 .offer-points li{margin:3px 0}
 .offer-first .btn.quiet{padding:11px 14px;margin:6px 0}
+.sample-preview{margin:10px 0 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.sample-preview iframe{width:100%;height:210px;border:0;display:block;pointer-events:none}
+.after-pay{border-top:1px solid rgba(201,162,75,.3);padding-top:8px;margin-top:8px;line-height:1.5}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -212,10 +215,10 @@ function detectCountry(){
  next();
 }
 if(!COUNTRY)detectCountry();
-const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
-KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},note:'Личный разбор - оплата картой на защищённой странице оплаты в тенге. Материал отдельно и созвон - оплата картой на защищённой странице Stripe, сумма в тенге.'},
-RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'},
-BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Оплата картой на защищённой странице Stripe, сумма в белорусских рублях.'}};
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},note:'Сейчас откроется WayForPay: «Личный разбор», 799 ₴. Оплата картой, сумма в гривнах.'},
+KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},note:'Сейчас откроется WayForPay: «Личный разбор», 9 200 ₸. Оплата картой, сумма в тенге. Материал отдельно и созвон оплачиваются через Stripe в тенге.'},
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Сейчас откроется Tribute: «Личный разбор», 1 900 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.'},
+BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Сейчас откроется Stripe: «Личный разбор», 64 BYN. Оплата картой, сумма в белорусских рублях.'}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
 /* UA/KZ ladder prices are shown in her currency. UA pays WayForPay in UAH
    (material/call links created 2027-01-02); UA never falls back to Stripe.
@@ -237,11 +240,19 @@ function priceLabel(tier){
 function payNote(){
  if(!COUNTRY)return COUNTRY_FAILED?'Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.':'Определяем вашу страну для цены…';
  const l=LOCAL[COUNTRY];if(l)return l.note;
- return 'Оплата картой на защищённой странице Stripe, сумма в евро.';
+ return 'Сейчас откроется Stripe: «Личный разбор», €19.99. Оплата картой, сумма в евро.';
 }
+function genericPayNote(){
+ if(!COUNTRY)return payNote();
+ if(COUNTRY==='RU')return 'Оплата в рублях через Tribute: карты МИР, Visa и Mastercard, T-Pay, SberPay.';
+ if(COUNTRY==='UA')return 'Оплата в гривнах через WayForPay.';
+ if(COUNTRY==='KZ')return 'Личный разбор - WayForPay в тенге. Материал отдельно и созвон - Stripe в тенге.';
+ if(COUNTRY==='BY')return 'Оплата в белорусских рублях через Stripe.';
+ return 'Оплата в евро через Stripe.'}
 function refreshPrices(){
  document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});
- document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=payNote()});
+ document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=e.dataset.paynote==='generic'?genericPayNote():payNote()});
+ document.querySelectorAll('[data-start-price]').forEach(e=>{e.textContent=COUNTRY?priceLabel('razbor'):'в вашей валюте'});
  document.querySelectorAll('[data-tier]').forEach(e=>{e.style.display=tierAvailable(e.dataset.tier)?'':'none'});
  document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display='none'});
  if(typeof maybeTrackPrice==='function')maybeTrackPrice();
@@ -316,7 +327,7 @@ function start(){track('app_open',SRC);checkPaidReturn();
   <button class="btn main" onclick="question()">Продолжить</button>
   <button class="btn" onclick="if(confirm('Начать заново? Сохранённые ответы будут очищены.')){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];freeTexts={};situations()}">Начать заново</button>`);return}render(`<div class="intro-video-wrap"><div class="who-video"><video src="img/roman-intro.mp4" data-fallback="img/1798899095476.mp4" data-track="intro_video_play" poster="img/roman-intro.jpg" preload="none" playsinline title="Роман Вельд о диагностике"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="Посмотреть видео Романа, 34 секунды, со звуком">▶</button></div><p class="intro-video-cap">▶ Роман Вельд, 34 секунды, со звуком</p></div><div style="text-align:center"><span class="badge">BACK4HEART · ПРЕДВАРИТЕЛЬНАЯ ДИАГНОСТИКА</span></div><h1>Он молчит, возвращается, но не выбирает?</h1>
 <p>Бесплатная диагностика для женщин после расставания, развода или в отношениях, где тепла нет. Выберите свою ситуацию и ответьте на 6 вопросов - это около 2 минут.</p>
-<p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-price="razbor">…</span>.</p>
+<p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-start-price>в вашей валюте</span>.</p>
 <button class="btn main" onclick="situations()">ПРОЙТИ БЕСПЛАТНУЮ ДИАГНОСТИКУ</button>
 <p class="small">Роман Вельд · back4heart. Бесплатно и без обязательств.</p>`)}
 let showAll=false;
@@ -382,7 +393,7 @@ function refCode(){return slug+'_'+answers.join('')}
 const FOCUS={"deti": "Здесь сначала нужен не прыжок в пустоту, а расчёт: деньги, жильё, помощь с детьми и срок. И отдельно честный взгляд, что дети уже видят дома сейчас.", "razvod": "Здесь решение надо принимать по фактам и с датой, а не на эмоциях после ссоры: что повторяется, что обещано и что сделано действиями.", "molchit": "В этой ситуации важно оценивать не его предполагаемые чувства, а отсутствие взаимной инициативы и то, как долго вы готовы оставаться в неопределённости.", "zabyt": "Здесь главный вопрос не он, а что именно держит вас: сам человек, незакрытый разговор или надежда, что всё можно вернуть. От этого зависит, что делать дальше.", "drugaya": "Здесь важно смотреть не на то, счастлив ли он с другой, а на то, что его появление в вашей жизни даёт ему и что забирает у вас.", "kachali": "Здесь картина строится на цикле: появление, тепло, исчезновение. Важно оценить не отдельные сообщения, а весь цикл и вашу роль в нём.", "ryadom": "Здесь важно отделить совместный быт от близости: человек рядом физически ещё не значит, что вы не одна в этих отношениях.", "obeschaet": "Здесь оценивать нужно не обещания, а разрыв между словами и повторяющимися действиями за срок, который вы уже дали.", "gody": "Здесь главный счёт не его поведение, а ваши годы: сколько уже вложено и сколько вы готовы вложить ещё без изменений.", "izmena": "Здесь важно отделить факты от подозрений: что вы видели сами, что додумывает тревога и какой проверки вам не хватает для решения.", "nevybiraet": "Здесь важно смотреть на выбор действиями: кого он выбирает, когда нужно что-то решить, а не что говорит, когда удобно.", "ostyl": "Здесь важно понять, это усталость и быт, которые можно оживить, или он уже вышел из отношений и просто не сказал.", "onaostyla": "Здесь важно отделить её усталость от потери интереса и смотреть на её действия, а не на ваши попытки вернуть прежнее тепло давлением.", "onaushla": "Здесь важно понять, что именно она закрыла: отношения, надежду на изменения или способ общения, и есть ли дверь, которую не стоит ломать."};
 const WHY=["Это задаёт срок и цену ожидания: чем дольше неопределённость, тем дороже она обходится вам, а не ему.", "Это показывает, с чего всё началось и была ли причина в конфликте или в его выборе дистанцироваться.", "Это ваша часть картины: ваши действия влияют на то, нужно ли ему вообще что-то решать.", "Это его наблюдаемое поведение. По нему, а не по догадкам о чувствах, можно судить о выборе.", "Это то, что вы хотите получить на выходе. От этого зависит, какой план вообще имеет смысл."];
 const MISSING={"deti": "Не хватает: точного расчёта денег и жилья, кто может помочь с детьми, как дети реагируют дома и что будет для вас точкой решения.", "razvod": "Не хватает: хронологии ссор и обещаний, что уже пробовали менять и чем это заканчивалось, и расчёта денег и жилья при уходе.", "molchit": "Не хватает: точной хронологии последних сообщений, кто писал последним и что именно, как он обычно ведёт себя после ссор, были ли раньше подобные периоды молчания и чем они заканчивались.", "zabyt": "Не хватает: как закончились отношения, был ли закрывающий разговор, есть ли контакт сейчас и что вы проверяете в его соцсетях.", "drugaya": "Не хватает: когда он появляется, что пишет, знает ли другая женщина о вас и что вы отвечаете.", "kachali": "Не хватает: длины цикла, кто первым возвращается после исчезновения и что происходит в тёплой фазе.", "ryadom": "Не хватает: как выглядит обычный день рядом, есть ли разговоры не о быте и попытки с вашей стороны и его реакция.", "obeschaet": "Не хватает: конкретных обещаний с датами, что было сделано и что нет, и срока, который вы уже давали.", "gody": "Не хватает: сколько лет в таком режиме, что менялось за это время и что будет для вас точкой решения.", "izmena": "Не хватает: фактов, которые вы видели сами, отдельно от подозрений, и его объяснений по каждому факту.", "nevybiraet": "Не хватает: ситуаций выбора с датами, кого он выбрал действиями и что говорил при этом.", "ostyl": "Не хватает: когда началось охлаждение, что было до него и как он реагирует на близость и разговоры.", "onaostyla": "Не хватает: когда началось охлаждение, её реакции на ваши попытки и есть ли у неё силы и желание что-то менять.", "onaushla": "Не хватает: её последних слов дословно, причин ухода с её стороны и был ли контакт после."};
-const CONCL={"deti": "По вашим ответам держит не любовь к такой жизни, а страх не потянуть одной и тревога за детей. Это решается планом и расчётом, а не терпением без срока.", "razvod": "По вашим ответам решение о разводе уже давно крутится в голове, но пока нет даты и проверки действиями. Без этого угрозы разводом перестают работать.", "molchit": "По вашим ответам видно, что инициатива сейчас распределена неравномерно, а причина молчания пока не установлена.", "zabyt": "По вашим ответам видно, что связь закончилась, а внутренняя привязанность ещё нет. Это разные вещи, и работать нужно со второй.", "drugaya": "По вашим ответам видно, что он уже в других отношениях, а контакт с вами сохраняет. Что это значит для вас, важнее, чем его мотивы.", "kachali": "По вашим ответам виден повторяющийся цикл появления и исчезновения. Оценивать нужно цикл целиком, а не тёплую фазу.", "ryadom": "По вашим ответам видно, что физическая близость есть, а эмоциональной не хватает. Это не обязательно конец, но это уже не норма.", "obeschaet": "По вашим ответам виден разрыв между обещаниями и повторяющимися действиями. Срок, который вы уже дали, часть картины.", "gody": "По вашим ответам главный счёт это ваши годы в неопределённости. Вопрос не только в нём, а в цене ещё одного года.", "izmena": "По вашим ответам пока есть подозрения и часть фактов, но не доказанная измена. Смешивать их опасно для решения.", "nevybiraet": "По вашим ответам видно, что определённости в выборе нет. Слова и действия здесь нужно проверять отдельно.", "ostyl": "По вашим ответам видно охлаждение, но пока нельзя утверждать, усталость это или выход из отношений.", "onaostyla": "По вашим ответам видно её охлаждение, но причина пока не установлена. Давление здесь обычно усиливает дистанцию.", "onaushla": "По вашим ответам видно, что она закрыла отношения или способ общения. Пока нельзя утверждать, есть ли дверь обратно."};
+const CONCL={"deti": "По вашим ответам решение упирается в детей, деньги и страх не потянуть одной. Что из этого главное и что реально потянуть, проверим по фактам и расчёту, а не по догадкам.", "razvod": "По вашим ответам вопрос развода уже стоит, но пока нет даты и проверки действиями. Без этого угрозы разводом перестают работать.", "molchit": "По вашим ответам видно, что инициатива сейчас распределена неравномерно, а причина молчания пока не установлена.", "zabyt": "По вашим ответам видно, что связь закончилась, а внутренняя привязанность ещё нет. Это разные вещи, и работать нужно со второй.", "drugaya": "По вашим ответам видно, что он уже в других отношениях, а контакт с вами сохраняет. Что это значит для вас, важнее, чем его мотивы.", "kachali": "По вашим ответам виден повторяющийся цикл появления и исчезновения. Оценивать нужно цикл целиком, а не тёплую фазу.", "ryadom": "По вашим ответам видно, что физическая близость есть, а эмоциональной не хватает. Это не обязательно конец, но это уже не норма.", "obeschaet": "По вашим ответам виден разрыв между обещаниями и повторяющимися действиями. Срок, который вы уже дали, часть картины.", "gody": "По вашим ответам главный счёт это ваши годы в неопределённости. Вопрос не только в нём, а в цене ещё одного года.", "izmena": "По вашим ответам пока есть подозрения и часть фактов, но не доказанная измена. Смешивать их опасно для решения.", "nevybiraet": "По вашим ответам видно, что определённости в выборе нет. Слова и действия здесь нужно проверять отдельно.", "ostyl": "По вашим ответам видно охлаждение, но пока нельзя утверждать, усталость это или выход из отношений.", "onaostyla": "По вашим ответам видно её охлаждение, но причина пока не установлена. Давление здесь обычно усиливает дистанцию.", "onaushla": "По вашим ответам видно, что она закрыла отношения или способ общения. Пока нельзя утверждать, есть ли дверь обратно."};
 function dynamicConclusion(d){
  const a=answers.slice(1);
  const txt=i=>(a[i]!==undefined&&d.questions[i])?(d.questions[i][1][a[i]]||''):'';
@@ -400,6 +411,7 @@ function dynamicConclusion(d){
  if(/молчит|тишина|исчез|пропадает|холод|онлайн/.test(all))parts.push('Его молчание или холод - это тоже ответ действиями, даже если словами он ничего не сказал. Что за ним стоит, по диагностике утверждать нельзя: это одна из гипотез для разбора.');
  if(/обеща|изменится|уйдёт от неё|особенная/.test(all))parts.push('Обещания здесь нужно отделить от действий с датами: что было обещано, что сделано и что повторилось.');
  if(goal)parts.push('Ваша цель: '+low(goal)+'. План имеет смысл только под эту цель, а не общий совет из интернета.');
+ parts.push('Это предварительный вывод только по этим ответам. Почему он так себя ведёт, по диагностике утверждать нельзя - это гипотезы. В личном разборе я проверю их по вашей полной истории: хронологии, его словам и действиям с датами.');
  return parts.join(' ');
 }
 function variantText(d){
@@ -441,7 +453,9 @@ function maybeTrackPrice(force){if(priceSeen)return;const label=priceLabel('razb
  priceSeen=true;const info=payInfo('razbor');track('price_view',info?{value:info.value,currency:info.currency}:{})}
 function trackPriceOnce(force){maybeTrackPrice(force)}
 function dmLineHTML(){return `<p class="small" style="text-align:center">Вопрос по оплате или доступу? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'payment_help'})" style="color:#e8c87a">Напишите мне в Telegram</a> - помогу с оплатой и доступом.</p>`}
-function afterPayHTML(){return `<p class="small"><b>Что будет после оплаты:</b> вы вернётесь в Telegram-бот, где придёт анкета для разбора или материал. Если бот не открылся или анкета не пришла, напишите мне в Telegram и пришлите подтверждение оплаты - отправлю вручную.</p>`}
+function afterPayHTML(){return `<p class="small after-pay"><b>Что будет после оплаты:</b> я пришлю анкету в Telegram и на почту. Отвечать можно письменно или голосовыми, имена можно менять - вашу историю читаю только я. Аудио моим голосом 7-12 минут и PDF пришлю в течение 24 часов после ваших ответов. Если что-то не открылось, напишите мне в личку и пришлите подтверждение оплаты - разберёмся вручную. Возврат в течение 7 дней: просто напишите мне в личку.</p>`}
+const RAZBOR_AUDIO_SAMPLE='';
+function samplePreviewHTML(){return `<p style="margin:12px 0 2px"><b>Вот так выглядит мой личный разбор</b><br><span class="small">Первая страница учебного обезличенного примера, имена изменены. Это не шаблон для всех: ваш разбор я соберу по вашей анкете.</span></p><div class="sample-preview"><iframe src="primer.html" title="Первая страница примера личного разбора" loading="lazy" tabindex="-1"></iframe></div>${RAZBOR_AUDIO_SAMPLE?`<p class="small">Фрагмент аудио из обезличенного разбора:</p><audio controls preload="none" src="${RAZBOR_AUDIO_SAMPLE}" style="width:100%"></audio>`:''}<button class="btn quiet" onclick="openSample()">Посмотреть пример разбора полностью</button>`}
 function offerBlockHTML(d){
  const last=d.questions.length-1;
  const goal=(d.questions[last][1][answers[last+1]]||freeTexts[last]||'').trim();
@@ -457,14 +471,12 @@ function offerBlockHTML(d){
  <p class="tier-price" id="offerPrice"><span data-price="razbor">…</span></p>
  <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button>
  <p class="small" data-paynote>Определяем вашу страну для цены…</p>
- <button class="btn quiet" onclick="result4()">Только материал - <span data-price="mini">…</span></button>
+ ${afterPayHTML()}
+ ${samplePreviewHTML()}
  <button class="btn quiet" onclick="saveToBot()">Сохранить результат и вернуться позже в боте</button>
  <p class="small" style="text-align:center;margin:2px 0">Бот получит код вашей ситуации и ответов. Текст своими словами в бот не передаётся.</p>
 </div>
- <button class="btn" onclick="openSample()">👁 Посмотреть образец PDF-разбора</button>
- ${afterPayHTML()}
- <p class="small">Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени. Данные карты мне не передаются.</p>
- <button class="btn quiet" onclick="result4()">Все форматы: материал, разбор, созвон</button>
+ <button class="btn quiet" onclick="result4()">Другие форматы тише: только материал, разбор с созвоном, терапия</button>
  ${dmLineHTML()}`}
 function reviewsHTML(compact){return `<p style="margin:10px 0 2px"><b>Отзывы моих клиенток</b> <span class="small">анонимно, листайте вбок</span></p><div class="revs${compact?' compact':''}">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>`}
 function watchOffer(){const el=document.getElementById('offerBlock');const pr=document.getElementById('offerPrice');if(!el)return;
@@ -478,7 +490,8 @@ function result(){const d=DATA[slug];track('result_view');
   const v=variantText(d);
   const selected=v.mine.slice(0,5);
   render(`<div class="result-top" style="text-align:center"><span class="badge">Предварительная диагностика завершена</span>
-  <h1>${esc(CONCL[slug]||dynamicConclusion(d))}</h1></div>
+  <h1>${esc(CONCL[slug]||dynamicConclusion(d))}</h1>
+  <p class="small">Ваша ситуация: ${esc(d.btn.toLowerCase())}. Вы ответили: ${esc(selected.slice(0,4).join('; ').toLowerCase())}.</p></div>
   ${offerBlockHTML(d)}
   ${reviewsHTML(true)}
   <div class="card">
@@ -504,7 +517,7 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1 style="font-size:22px;text-align:center">Выберите формат</h1>
  <div class="tiers">
-  <div class="tier main-tier" data-tier="razbor"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">…</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} включён. Готово в течение 24 часов после ваших ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button></div>
+  <div class="tier main-tier" data-tier="razbor"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">…</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} включён. Готово в течение 24 часов после ваших ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button><p class="small" data-paynote>Определяем вашу страну для цены…</p>${afterPayHTML()}</div>
   <div class="tier" data-tier="mini"><p class="tier-price"><span data-price="mini">…</span></p><p><b>Только материал</b></p><p class="small">Тематический PDF ${esc(d.mini)} по вашей ситуации, без личного разбора, анкеты и аудио.</p>
    <label class="addon"><input type="checkbox" id="addonRazbor" onchange="toggleAddon(this.checked)"><span><b>Добавить личный разбор - плюс <span data-price="addon">…</span></b><br>Подробная анкета, аудио 7-12 минут, PDF с планом и готовыми сообщениями. Материал уже входит в разбор, второй раз за него платить не нужно.</span></label>
    <p class="small" id="miniTotal">Итого: <span data-price="mini">…</span></p>
@@ -513,9 +526,8 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
  </div>
  ${reviewsHTML(true)}
  <div class="card" data-unavailable-note style="display:none"><p class="small">Цены выше - в вашей валюте. Материал отдельно и созвон пока оформляю лично: нажмите кнопку формата или напишите мне в Telegram, пришлю ссылку на оплату в вашей валюте. Личный разбор оплачивается сразу.</p><a class="btn quiet" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'tier_unavailable'})">Написать Роману</a></div>
- <p class="small" data-paynote>Определяем вашу страну для цены…</p>
- ${afterPayHTML()}
- <p class="small">Платёж разовый, подписки нет. Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени, данные карты мне не передаются.</p>
+ <p class="small" data-paynote="generic">Определяем вашу страну для цены…</p>
+ <p class="small">Платёж разовый, подписки нет. Данные карты мне не передаются.</p>
  ${dmLineHTML()}
  <button class="btn" onclick="openSample()">👁 Посмотреть образец PDF-разбора</button>
  <details><summary>Кто проводит разбор и как проходит работа</summary>
