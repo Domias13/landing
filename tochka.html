@@ -122,19 +122,19 @@ li{margin-bottom:10px;font-size:17px}
 
 <script>
 var LINKS={
- tochka:{uah:['799 ₴','https://secure.wayforpay.com/button/b3c9f51f7481f'],usd:['$19.99','https://secure.wayforpay.com/button/b25743fb81d3a'],kzt:['9 200 ₸','https://secure.wayforpay.com/button/b3c35d6aaea88'],stripe:['$19.99','https://buy.stripe.com/eVqbJ37eG5hD0p4eBa3ZK1d']},
- gody:{uah:['1 199 ₴','https://secure.wayforpay.com/button/bca710dd49eac'],usd:['$29.99','https://secure.wayforpay.com/button/b99e6dc8da250'],kzt:['13 800 ₸','https://secure.wayforpay.com/button/ba53112a65c73'],stripe:['$29.99','https://buy.stripe.com/9B64gB56y4dzc7MboY3ZK1e']},
- consult:{stripe:['$50','https://buy.stripe.com/aFacN7cz0eSddbQakU3ZK1f']}
+ tochka:{uah:['799 ₴','https://secure.wayforpay.com/button/b3c9f51f7481f'],usd:['$19.99','https://secure.wayforpay.com/button/b25743fb81d3a'],kzt:['9 200 ₸','https://secure.wayforpay.com/button/b3c35d6aaea88'],stripe:['$19.99','https://buy.stripe.com/eVqbJ37eG5hD0p4eBa3ZK1d'],byn:['64 BYN','https://buy.stripe.com/bJeaEZ42udO9dbQakU3ZK1K']},
+ gody:{uah:['1 199 ₴','https://secure.wayforpay.com/button/bca710dd49eac'],usd:['$29.99','https://secure.wayforpay.com/button/b99e6dc8da250'],kzt:['13 800 ₸','https://secure.wayforpay.com/button/ba53112a65c73'],stripe:['$29.99','https://buy.stripe.com/9B64gB56y4dzc7MboY3ZK1e'],byn:['96 BYN','https://buy.stripe.com/bJebJ3gPgfWh8VAboY3ZK1L']},
+ consult:{stripe:['$50','https://buy.stripe.com/aFacN7cz0eSddbQakU3ZK1f'],byn:['160 BYN','https://buy.stripe.com/28E5kF0Qi25rdbQ1Oo3ZK1M']}
 };
 var DUAL=['KZ','KG','UZ','TJ','AM','AZ','GE','MD'];
 function buttons(product,country){
  var L=LINKS[product],out=[];
  if(product==='consult'){
-   if(country==='RU'||country==='BY'||DUAL.indexOf(country)>=0)out.push(L.stripe);
+   if(country==='BY')out.push(L.byn); else if(country==='RU'||DUAL.indexOf(country)>=0)out.push(L.stripe);
    return out;
  }
  if(country==='UA')out.push(L.uah);
- else if(country==='RU'||country==='BY')out.push(L.stripe);
+ else if(country==='BY')out.push(L.byn); else if(country==='RU')out.push(L.stripe);
  else if(country==='KZ'){out.push(L.kzt);out.push(L.stripe);}
  else if(DUAL.indexOf(country)>=0){out.push(L.usd);out.push(L.stripe);}
  else out.push(L.usd);
@@ -149,10 +149,10 @@ function render(country){
  });
  var priceMain=document.getElementById('price-main'),priceGody=document.getElementById('price-gody');
  if(country==='UA'){priceMain.textContent='799 ₴';priceGody.textContent='1 199 ₴';}
- if(country==='KZ'){priceMain.textContent='9 200 ₸';priceGody.textContent='13 800 ₸';}
+ if(country==='KZ'){priceMain.textContent='9 200 ₸';priceGody.textContent='13 800 ₸';} if(country==='BY'){priceMain.textContent='64 BYN';priceGody.textContent='96 BYN';}
  var priceConsult=document.getElementById('price-consult');
  if(country==='UA')priceConsult.textContent='2 200 ₴';
- if(country==='KZ')priceConsult.textContent='23 000 ₸';
+ if(country==='KZ')priceConsult.textContent='23 000 ₸'; if(country==='BY')priceConsult.textContent='160 BYN';
  document.querySelectorAll('[data-product]').forEach(function(a){
   a.addEventListener('click',function(){
    var p=a.getAttribute('data-product');
