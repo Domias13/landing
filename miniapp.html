@@ -289,6 +289,32 @@ button.t26-copy:active{transform:scale(.94);background:rgba(201,162,75,.3)}
 .btn.main{transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
 .btn.main:active{transform:scale(.97)}
 @media (prefers-reduced-motion: reduce){.t26-trust h1,.t26-stat,.t26-status{animation:none}.btn.main,.rev-nav button{transition:none}}
+
+/* fix 2027-01-02 evening: trust fit 700px, back arrow, result price first */
+.btn.quiet::after{content:""}
+.btn.main::after{content:""}
+.t26-trust{padding-bottom:14px}
+.t26-trust .face.sm{width:34px;height:34px}
+.t26-trust h1{font-size:20px;margin:4px 0}
+.t26-trust .t26-glass{padding:10px 12px}
+.t26-trust .t26-glass p{margin:4px 0;line-height:1.4;font-size:15px}
+.t26-trust .t26-stats{gap:8px;margin:8px 0 2px}
+.t26-trust .t26-stat{padding:8px}
+.t26-trust .t26-stat b{font-size:20px}
+.t26-trust .t26-stat span{font-size:12px}
+.t26-trust .revs.compact{padding:4px 2px 6px}
+.t26-trust .revs.compact img{flex:0 0 58%;width:58%;max-width:220px;max-height:112px;object-fit:contain}
+.rev-nav{margin-top:0}
+.rev-nav button{width:34px;height:30px}
+.t26-sticky{display:flex;gap:8px;bottom:6px;margin-top:8px;padding:6px}
+.t26-sticky .btn.main{flex:2;margin:0;padding:11px 10px}
+.t26-sticky .btn.quiet{flex:1;margin:0;padding:11px 8px;justify-content:center;text-align:center}
+.offer-first{padding:12px 14px;margin:10px 0}
+.offer-first .who-video video{width:48px;height:48px}
+.offer-first .tier-price{margin:6px 0 2px}
+.offer-first .btn.main{margin:8px 0;padding:13px 14px}
+.offer-first .offer-points{margin:8px 0;padding-left:18px}
+.offer-first .offer-points li{margin:4px 0;line-height:1.4}
 </style>
 </head><body><div class="wrap" id="app"></div>
 <script>
@@ -576,7 +602,11 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  const d=DATA[slug]||DATA.molchit;
  const clarEcho=CLAR.map((c,i)=>c.opts[T26.clar[i]]?c.opts[T26.clar[i]][uk?1:0]:null).filter(Boolean);
  const danger=(T26.safety>=2||T26.sev===4);
+ const high=!danger&&Math.min(...Object.values(sc))>=83;
  let offer='';
+ if(high){
+  offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-price="mini">…</span></p><p><b>${uk?'М\'який формат: матеріал за твоєю ситуацією':'Мягкий формат: материал по твоей ситуации'} ${esc(d.mini)}</b></p><p class="small">${uk?'За твоїми відповідями гострої проблеми немає, терміновий розбір не потрібен. Якщо хочеш посилити те, що вже працює, почни з матеріалу у своєму темпі. Розбір залишиться опцією нижче, а не необхідністю.':'По твоим ответам острой проблемы нет, срочный разбор не нужен. Если хочешь усилить то, что уже работает, начни с материала в своём темпе. Разбор останется опцией ниже, а не необходимостью.'}</p><button class="btn main" onclick="pay('mini')">${uk?'Хочу матеріал':'Хочу материал'} · <span data-price="mini">…</span></button><p class="small" data-paynote></p></div>`;
+ }else
  if(T26.format==='intensive'){
   offer=`<div class="card main-tier"><p class="tier-price"><span data-price="mini">…</span></p><p><b>${uk?'Матеріал за твоєю ситуацією':'Материал по твоей ситуации'} ${esc(d.mini)}</b></p><p class="small">${uk?'Тематичний PDF саме про це:':'Тематический PDF именно про это:'} ${esc(painLabel(T26.pain).toLowerCase())}. ${uk?'Сама, у своєму темпі, без анкети і очікування.':'Сама, в своём темпе, без анкеты и ожидания.'}</p><button class="btn main" onclick="pay('mini')">${uk?'Хочу матеріал':'Хочу материал'} · <span data-price="mini">…</span></button><p class="small" data-paynote></p><a class="btn quiet" href="https://back4heart.site/#/product/intensive" target="_blank" rel="noopener" onclick="track('intensive_click',{pain:'${T26.pain}'})">${uk?'Або аудіоінтенсив, 7 уроків':'Или аудиоинтенсив, 7 уроков'}</a></div>`;
  }else if(T26.format==='call'){
@@ -587,14 +617,14 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
   offer=offerBlockHTML(d);
  }
  render(t26head(21)+`<h1>${uk?'Твій результат':'Твой результат'}</h1>
- <p class="small">${uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас'}: <b>${esc(painLabel(T26.pain))}</b></p>
+ <p class="small">${high?(uk?'За твоїми відповідями гострої проблеми зараз немає.':'По твоим ответам острой проблемы сейчас нет.'):(uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас')+': <b>'+esc(painLabel(T26.pain))+'</b>'}</p>
+ ${offer}
  <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">0</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
- <p>${sw.flat?(uk?'Сильної області за відповідями немає, бали рівні. Провал за твоєю головною ситуацією':'Сильной области по ответам нет, баллы равны. Провал по твоей главной ситуации'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал'))}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
+ <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):sw.flat?(uk?'Сильної області за відповідями немає, бали рівні. Провал за твоєю головною ситуацією':'Сильной области по ответам нет, баллы равны. Провал по твоей главной ситуации'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал'))}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
  ${clarEcho.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(clarEcho.join(' · '))}</p>`:''}
  <p class="small">${uk?'Це висновок за твоїми відповідями, а не вирок і не вгадування його думок.':'Это вывод по твоим ответам, а не приговор и не угадывание его мыслей.'}</p>
  ${danger?`<p class="small"><b>${uk?'Якщо вдома страшно або є насильство: спочатку безпека.':'Если дома страшно или есть насилие: сначала безопасность.'}</b> ${uk?'Звернися по локальну допомогу у своїй країні або до людини, якій довіряєш, і не залишайся з цим сама. Розбір цю проблему не вирішує.':'Обратись за локальной помощью в своей стране или к человеку, которому доверяешь, и не оставайся с этим одна. Разбор эту проблему не решает.'}</p>`:''}
  </div>
- ${offer}
  <button class="btn quiet" onclick="saveToBot()">${uk?'Надіслати висновок і приклад у Telegram':'Прислать вывод и пример в Telegram'}</button>
  <button class="btn quiet" onclick="result4()">${uk?'Інші формати':'Другие форматы'}</button>
  ${reviewsHTML(true)}
@@ -680,12 +710,13 @@ function offerBlockHTML(d){
  <div class="who-row"><div class="who-video"><video src="video/roman-video.mp4" data-fallback="images/1798387372260.mp4" poster="${PHOTO}" preload="none" playsinline title="Моё видеообращение"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="Посмотреть моё видео">▶</button></div><p><b>Я Роман Вельд, коуч по отношениям, разбор делаю сам</b><br><span class="who-video-label">▶ Посмотреть моё видео, со звуком</span></p></div>
  <p class="tier-price" id="offerPrice"><span data-price="razbor">…</span></p>
  <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button>
+ <p class="small" style="margin:2px 0"><b>Готово в течение 2-3 часов после ваших ответов.</b></p>
  <p class="offer-q">Ваш вопрос: ${esc(d.q)}.${goal?' Вы хотите: '+esc(goal.charAt(0).toLowerCase()+goal.slice(1))+'.':''}</p>
  <ul class="offer-points">
  <li>После оплаты придёт анкета - отвечаете письменно или голосовым, как удобно.</li>
  <li>Я сам изучу вашу историю: хронологию, его слова против действий.</li>
  <li>Пришлю аудио моим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён.</li>
- <li>Срок честно: готово в течение 2-3 часов после ваших ответов. От оплаты это время на ваши ответы плюс 2-3 часа моей работы.</li>
+ <li>От оплаты это время на ваши ответы плюс 2-3 часа моей работы.</li>
  </ul>
  <p class="small" data-paynote>Определяем вашу страну для цены…</p>
  ${afterPayHTML()}
