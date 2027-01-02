@@ -355,11 +355,11 @@ function detectCountry(){
  next();
 }
 if(!COUNTRY)detectCountry();
-const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},note:'Сейчас откроется WayForPay: «Личный разбор», 799 ₴. Оплата картой, сумма в гривнах.'},
-KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},note:'Сейчас откроется WayForPay: «Личный разбор», 9 200 ₸. Оплата картой, сумма в тенге. Материал отдельно и созвон оплачиваются через Stripe в тенге.'},
-RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Сейчас откроется Tribute: «Личный разбор», 1 900 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.'},
-BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Сейчас откроется Stripe: «Личный разбор», 64 BYN. Оплата картой, сумма в белорусских рублях. Материал отдельно (32 BYN) и созвон (160 BYN) тоже оплачиваются через Stripe в белорусских рублях.'}};
-const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},intensive:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bd79c278fab86'},note:'Сейчас откроется WayForPay: «Личный разбор», 799 ₴. Оплата картой, сумма в гривнах.'},
+KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},intensive:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bdb15b1bc9a4f'},note:'Сейчас откроется WayForPay: «Личный разбор», 9 200 ₸. Оплата картой, сумма в тенге. Материал отдельно и созвон оплачиваются через Stripe в тенге.'},
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},intensive:{label:'1 699 ₽',value:1699,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/zK6'},note:'Сейчас откроется Tribute: «Личный разбор», 1 900 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.'},
+BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},intensive:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMcN7eH8dO9b3IboY3ZK1C'},note:'Сейчас откроется Stripe: «Личный разбор», 64 BYN. Оплата картой, сумма в белорусских рублях. Материал отдельно (32 BYN) и созвон (160 BYN) тоже оплачиваются через Stripe в белорусских рублях.'}};
+const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10},intensive:{label:'$9.99',value:9.99,currency:'USD'}};
 /* UA/KZ ladder prices are shown in her currency. UA pays WayForPay in UAH
    (material/call links created 2027-01-02); UA never falls back to Stripe.
    KZ material/call pay by Stripe in KZT (links above). */
@@ -369,7 +369,7 @@ function payInfo(tier){
  const l=LOCAL[COUNTRY]&&LOCAL[COUNTRY][tier];
  if(l)return {label:l.label,value:l.value,currency:l.currency,provider:l.provider,url:l.url,country:COUNTRY};
  const e=EUR_PRICE[tier];if(!e)return null;
- return {label:e.label,value:e.value,currency:'EUR',provider:'stripe',url:PAY[tier]||PAY.razbor,country:COUNTRY||''};
+ return {label:e.label,value:e.value,currency:e.currency||'EUR',provider:'stripe',url:PAY[tier]||PAY.razbor,country:COUNTRY||''};
 }
 function priceLabel(tier){
  if(!COUNTRY)return '…';
@@ -387,6 +387,14 @@ function payNote(){
   return 'Зараз відкриється Stripe: «Особистий розбір», €19.99. Оплата карткою, сума в євро.'}
  const l=LOCAL[COUNTRY];if(l)return l.note;
  return 'Сейчас откроется Stripe: «Личный разбор», €19.99. Оплата картой, сумма в евро.'}
+function intensivePayNote(){
+ const uk=typeof LANG!=='undefined'&&LANG==='uk';
+ if(!COUNTRY)return payNote();
+ if(COUNTRY==='UA')return uk?'Зараз відкриється WayForPay: «Інтенсив 7 днів», 399 ₴. Оплата карткою, сума в гривнях.':'Сейчас откроется WayForPay: «Интенсив 7 дней», 399 ₴. Оплата картой, сумма в гривнах.';
+ if(COUNTRY==='KZ')return 'Сейчас откроется WayForPay: «Интенсив 7 дней», 4 600 ₸. Оплата картой, сумма в тенге, банк может конвертировать по своему курсу.';
+ if(COUNTRY==='RU')return 'Сейчас откроется Tribute: «Интенсив», 1 699 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.';
+ if(COUNTRY==='BY')return 'Сейчас откроется Stripe: «Интенсив 7 дней», 32 BYN. Оплата картой, сумма в белорусских рублях.';
+ return uk?'Зараз відкриється Stripe: «Інтенсив 7 днів», $9.99. Оплата карткою, сума в доларах США.':'Сейчас откроется Stripe: «Интенсив 7 дней», $9.99. Оплата картой, сумма в долларах США.'}
 function genericPayNote(){
  const uk=typeof LANG!=='undefined'&&LANG==='uk';
  if(!COUNTRY)return payNote();
@@ -402,7 +410,7 @@ function genericPayNote(){
  return 'Оплата в евро через Stripe.'}
 function refreshPrices(){
  document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});
- document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=e.dataset.paynote==='generic'?genericPayNote():payNote()});
+ document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=e.dataset.paynote==='generic'?genericPayNote():(e.dataset.paynote==='intensive'?intensivePayNote():payNote())});
  document.querySelectorAll('[data-start-price]').forEach(e=>{e.textContent=COUNTRY?priceLabel('razbor'):'в вашей валюте'});
  document.querySelectorAll('[data-tier]').forEach(e=>{e.style.display=tierAvailable(e.dataset.tier)?'':'none'});
  document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display='none'});
@@ -450,7 +458,7 @@ function showTherapy(btn){
  if(btn)btn.style.display='none';
 }
 function animatePrices(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('.price-num').forEach(el=>{const t=parseFloat(el.dataset.val||'0');if(!t)return;const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/650),e=1-Math.pow(1-k,3);el.textContent=(t*e).toFixed(2).replace('.',',');if(k<1)requestAnimationFrame(step);else el.textContent=t.toFixed(2).replace('.',',')};requestAnimationFrame(step)})}
-const PAY={razbor:"https://buy.stripe.com/9B6bJ3cz0bG17Rw9gQ3ZK1l",call:"https://buy.stripe.com/28EfZj42ufWhgo264E3ZK1m",mini:"https://buy.stripe.com/dRm6oJ9mO9xTfjY9gQ3ZK1n"};
+const PAY={razbor:"https://buy.stripe.com/9B6bJ3cz0bG17Rw9gQ3ZK1l",call:"https://buy.stripe.com/28EfZj42ufWhgo264E3ZK1m",mini:"https://buy.stripe.com/dRm6oJ9mO9xTfjY9gQ3ZK1n",intensive:"https://buy.stripe.com/6oUbJ30QifWh2xceBa3ZK0k"};
 let slug=null,idx=-1,answers=[],midwayShown=false,freeTexts={};
 const ICONS={"deti": "🧒", "razvod": "⚖️", "molchit": "🔇", "zabyt": "💭", "drugaya": "💔", "kachali": "🎢", "ryadom": "🧊", "obeschaet": "🗣", "gody": "⏳", "izmena": "🔍", "nevybiraet": "🚪", "ostyl": "📉", "onaostyla": "🧊", "onaushla": "🚶"};
 const PHOTO='img/d76e0731547b.jpg';
@@ -685,7 +693,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
   offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-price="mini">…</span></p><p><b>${uk?'М\'який формат: матеріал за твоєю ситуацією':'Мягкий формат: материал по твоей ситуации'} ${esc(d.mini)}</b></p><p class="small">${uk?'За твоїми відповідями гострої проблеми немає, терміновий розбір не потрібен. Якщо хочеш посилити те, що вже працює, почни з матеріалу у своєму темпі. Розбір залишиться опцією нижче, а не необхідністю.':'По твоим ответам острой проблемы нет, срочный разбор не нужен. Если хочешь усилить то, что уже работает, начни с материала в своём темпе. Разбор останется опцией ниже, а не необходимостью.'}</p><button class="btn main" onclick="pay('mini')">${uk?'Хочу матеріал':'Хочу материал'} · <span data-price="mini">…</span></button><p class="small" data-paynote></p></div>`;
  }else
   if(T26.format==='intensive'){
-   offer=`<div class="card main-tier offer-first"><p><b>${uk?'Аудіоінтенсив, 7 уроків':'Аудиоинтенсив, 7 уроков'}</b></p><p class="small">${uk?'Сама, за кроками, у своєму темпі: 7 уроків про твою ситуацію':'Сама, по шагам, в своём темпе: 7 уроков про твою ситуацию'} - ${esc(painLabel(T26.pain).toLowerCase())}. ${uk?'Оплата на сторінці інтенсиву, у твоїй валюті.':'Оплата на странице интенсива, в твоей валюте.'}</p><a class="btn main" href="https://back4heart.site/#/product/intensive" target="_blank" rel="noopener" onclick="track('intensive_click',{pain:'${T26.pain}',country:'${COUNTRY||''}'})">${uk?'Хочу інтенсив, 7 уроків':'Хочу интенсив, 7 уроков'}</a><p class="tier-price"><span data-price="mini">…</span></p><p><b>${uk?'Або матеріал за твоєю ситуацією':'Или материал по твоей ситуации'} ${esc(d.mini)}</b></p><p class="small">${uk?'Тематичний PDF саме про це, оплата одразу.':'Тематический PDF именно про это, оплата сразу.'}</p><button class="btn" onclick="pay('mini')">${uk?'Хочу матеріал':'Хочу материал'} · <span data-price="mini">…</span></button><p class="small" data-paynote></p></div>`;
+   offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-price="intensive">…</span></p><p><b>${uk?'Аудіоінтенсив, 7 уроків':'Аудиоинтенсив, 7 уроков'}</b></p><p class="small">${uk?'Сама, за кроками, у своєму темпі: 7 уроків про твою ситуацію':'Сама, по шагам, в своём темпе: 7 уроков про твою ситуацию'} - ${esc(painLabel(T26.pain).toLowerCase())}. ${uk?'Оплата одразу, у твоїй валюті.':'Оплата сразу, в твоей валюте.'}</p><button class="btn main" onclick="pay('intensive')">${uk?'Хочу інтенсив, 7 уроків':'Хочу интенсив, 7 уроков'} · <span data-price="intensive">…</span></button><p class="small" data-paynote="intensive"></p><p><b>${uk?'Або матеріал за твоєю ситуацією':'Или материал по твоей ситуации'} ${esc(d.mini)}</b></p><p class="small">${uk?'Тематичний PDF саме про це, оплата одразу.':'Тематический PDF именно про это, оплата сразу.'}</p><button class="btn" onclick="pay('mini')">${uk?'Хочу матеріал':'Хочу материал'} · <span data-price="mini">…</span></button><p class="small" data-paynote></p></div>`;
  }else if(T26.format==='call'){
   offer=`<div class="card main-tier"><p class="tier-price"><span data-price="call">…</span></p><p><b>${uk?'Розбір + созвон зі мною, 60 хвилин':'Разбор + созвон со мной, 60 минут'}</b></p><p class="small">${uk?'Анкета після оплати, я вивчу твою історію до зустрічі. Твоє питання:':'Анкета после оплаты, я изучу твою историю до встречи. Твой вопрос:'} ${esc(d.q)}. ${uk?'Камера не обов’язкова.':'Камера не обязательна.'}</p><button class="btn main" onclick="pay('call')">${uk?'Хочу розбір із созвоном':'Хочу разбор с созвоном'} · <span data-price="call">…</span></button><p class="small" data-paynote></p>${afterPayHTML()}</div>`;
  }else if(T26.format==='therapy'){
@@ -848,7 +856,7 @@ function refCode(){const sl=slug||T26.pain||'test';const a=(answers&&answers.len
 function pay(tier){
  const info=payInfo(tier);
  if(!info||!info.url){track('checkout_blocked',{tier,country:COUNTRY||''});track('dm_click',{context:'tier_dm_fallback',tier});location.href='https://t.me/back4heart';return}
- const product=tier==='call'?'razbor_call':(tier==='mini'?'mini':'razbor');
+ const product=tier==='call'?'razbor_call':(tier==='mini'?'mini':(tier==='intensive'?'intensive':'razbor'));
  track('checkout_start',{product,tier,value:info.value,currency:info.currency,country:info.country,payment_system:info.provider});
  try{fbq('track','InitiateCheckout',{content_name:product,value:info.value,currency:info.currency})}catch(e){}
  if(info.provider==='stripe'){location.href=info.url+'?client_reference_id='+encodeURIComponent(refCode());return}
