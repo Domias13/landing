@@ -155,6 +155,12 @@ input[type=checkbox]{accent-color:var(--gold)}
 .who-row.playing{flex-direction:column;align-items:center;text-align:center}
 .who-row.playing .who-video{flex:0 0 min(240px,70vw);width:min(240px,70vw);height:min(240px,70vw)}
 .who-row.playing .who-video video{width:100%;height:100%}
+.intro-video-wrap{text-align:center;margin:2px auto 0}
+.intro-video-wrap .who-video{flex:none;width:118px;height:118px;margin:0 auto}
+.intro-video-wrap .who-video video{width:118px;height:118px}
+.intro-video-wrap.playing .who-video{width:min(260px,76vw);height:min(260px,76vw)}
+.intro-video-wrap.playing .who-video video{width:100%;height:100%}
+.intro-video-cap{color:#e8c87a;font-size:13px;font-weight:600;margin:5px 0 2px}
 .offer-first p{margin:4px 0}
 .offer-points{margin:4px 0}
 .offer-points li{margin:2px 0}
@@ -308,7 +314,7 @@ function start(){track('app_open',SRC);checkPaidReturn();
   render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><h1>Продолжить предварительную диагностику?</h1>
   <p>Ваши ответы сохранены. Можно продолжить с того места, где вы остановились, или начать заново.</p>
   <button class="btn main" onclick="question()">Продолжить</button>
-  <button class="btn" onclick="if(confirm('Начать заново? Сохранённые ответы будут очищены.')){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];freeTexts={};situations()}">Начать заново</button>`);return}render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><div style="text-align:center"><span class="badge">BACK4HEART · ПРЕДВАРИТЕЛЬНАЯ ДИАГНОСТИКА</span></div><h1>Он молчит, возвращается, но не выбирает?</h1>
+  <button class="btn" onclick="if(confirm('Начать заново? Сохранённые ответы будут очищены.')){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];freeTexts={};situations()}">Начать заново</button>`);return}render(`<div class="intro-video-wrap"><div class="who-video"><video src="img/roman-intro.mp4" data-fallback="img/1798899095476.mp4" data-track="intro_video_play" poster="img/roman-intro.jpg" preload="none" playsinline title="Роман Вельд о диагностике"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="Посмотреть видео Романа, 34 секунды, со звуком">▶</button></div><p class="intro-video-cap">▶ Роман Вельд, 34 секунды, со звуком</p></div><div style="text-align:center"><span class="badge">BACK4HEART · ПРЕДВАРИТЕЛЬНАЯ ДИАГНОСТИКА</span></div><h1>Он молчит, возвращается, но не выбирает?</h1>
 <p>Бесплатная диагностика для женщин после расставания, развода или в отношениях, где тепла нет. Выберите свою ситуацию и ответьте на 6 вопросов - это около 2 минут.</p>
 <p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-price="razbor">…</span>.</p>
 <button class="btn main" onclick="situations()">ПРОЙТИ БЕСПЛАТНУЮ ДИАГНОСТИКУ</button>
@@ -417,8 +423,8 @@ function goalStep(goal){
 }
 
 let offerSeen=false,priceSeen=false,videoPlayTracked=false;
-function playRomanVideo(btn){const row=btn.closest('.who-row');const v=row?row.querySelector('video'):null;if(!v)return;
- if(!videoPlayTracked){videoPlayTracked=true;track('video_play')}
+function playRomanVideo(btn){const row=btn.closest('.who-row,.intro-video-wrap');const v=row?row.querySelector('video'):null;if(!v)return;
+ track(v.dataset.track||'video_play')
  row.classList.add('playing');btn.style.display='none';v.controls=true;
  /* Compressed video/roman-video.mp4 is the primary source; until that
     binary is uploaded to the repo, fall back to the original already
