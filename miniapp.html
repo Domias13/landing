@@ -235,6 +235,27 @@ function track(name,params){
 .t26-drag.dragging{opacity:.75;transform:scale(1.02);border-color:#e8c87a}
 .t26-copy{width:auto;padding:8px 14px;font-size:14px}
 .t26-copy::after{content:""}
+
+/* fix 2027-01-02: phone fit, sticky nav, dark-gold priority arrows */
+.t26-compact h1{font-size:22px;margin:8px 0}
+.t26-compact p{margin:6px 0}
+.t26-pains .btn{padding:10px 14px;margin:6px 0;font-size:15px;border-radius:13px}
+.t26-pains .btn::after{font-size:18px}
+.t26-sticky{position:sticky;bottom:8px;z-index:20;margin-top:10px;padding:8px;border-radius:18px;background:rgba(20,16,13,.92);border:1px solid rgba(201,162,75,.35);backdrop-filter:blur(12px);box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.t26-sticky .btn{margin:4px 0}
+.t26-sticky .btn.quiet{padding:9px 14px}
+.t26-trust h1{font-size:22px;margin:6px 0}
+.t26-trust .face.sm{width:42px;height:42px}
+.t26-trust .t26-glass{padding:12px 14px}
+.t26-trust .t26-glass p{margin:6px 0;line-height:1.45}
+.t26-trust .revs.compact img{max-height:170px;object-fit:cover;object-position:top}
+.t26-cost h1{font-size:22px;margin:8px 0}
+.t26-cost .t26-status{padding:8px 10px;margin:6px 0}
+.t26-cost p{margin:8px 0;line-height:1.45}
+.t26-cost .t26-drag{padding:10px 12px;margin:6px 0}
+button.t26-copy{background:rgba(201,162,75,.16);border:1px solid rgba(232,200,122,.55);color:#e8c87a;border-radius:10px;padding:6px 11px;font-size:15px;cursor:pointer}
+button.t26-copy:active{transform:scale(.94);background:rgba(201,162,75,.3)}
+@media (max-height:820px){.wrap{padding-top:14px}.t26-pains .btn{padding:9px 13px;margin:5px 0}}
 @media (prefers-reduced-motion: reduce){
  .t26-head{animation:none;color:#e8c87a;-webkit-background-clip:initial}
  .t26-bar i,.t26-opt{transition:none}
@@ -420,12 +441,12 @@ function start(){track('app_open',SRC);checkPaidReturn();
  <button class="btn quiet" onclick="LANG=LANG==='uk'?'ru':'uk';start()">${uk?'Русская версия':'Українська версія'}</button>
  <p class="small">${uk?'Роман Вельд · back4heart. Без зобов’язань.':'Роман Вельд · back4heart. Без обязательств.'}</p>`)}
 function t26pain(){track('test26_start');track('diagnostic_start');
- render(t26head(1)+`<h1>${LANG==='uk'?'Що зараз головне?':'Что сейчас главное?'}</h1><p>${LANG==='uk'?'Обери одну біль. Другу можна додати далі.':'Выбери одну боль. Вторую можно добавить дальше.'}</p>`+
- PAINS.map(p=>`<button class="btn t26-opt${T26.pain===p[0]?' sel':''}" onclick="T26.pain='${p[0]}';t26save();track('test26_pain',{pain:'${p[0]}'});t26second()">${esc(LANG==='uk'?p[2]:p[1])}</button>`).join(''))}
+ render(t26head(1)+`<div class="t26-compact"><h1>${LANG==='uk'?'Що зараз головне?':'Что сейчас главное?'}</h1><p>${LANG==='uk'?'Обери одну біль. Другу можна додати далі.':'Выбери одну боль. Вторую можно добавить дальше.'}</p>`+
+ '<div class="t26-pains">'+PAINS.map(p=>`<button class="btn t26-opt${T26.pain===p[0]?' sel':''}" onclick="T26.pain='${p[0]}';t26save();track('test26_pain',{pain:'${p[0]}'});t26second()">${esc(LANG==='uk'?p[2]:p[1])}</button>`).join('')+'</div></div>')}
 function t26second(){
- render(t26head(2)+`<h1>${LANG==='uk'?'Є ще щось поруч із цим?':'Есть ещё что-то рядом с этим?'}</h1>`+
- PAINS.filter(p=>p[0]!==T26.pain).map(p=>`<button class="btn t26-opt${T26.second===p[0]?' sel':''}" onclick="T26.second='${p[0]}';t26save();track('test26_pain2',{pain:'${p[0]}'});t26safety()">${esc(LANG==='uk'?p[2]:p[1])}</button>`).join('')+
- `<button class="btn quiet" onclick="T26.second='';t26save();t26safety()">${TT[LANG].skip}</button><button class="btn quiet" onclick="t26pain()">${TT[LANG].back}</button>`)}
+ render(t26head(2)+`<div class="t26-compact"><h1>${LANG==='uk'?'Є ще щось поруч із цим?':'Есть ещё что-то рядом с этим?'}</h1>`+
+ '<div class="t26-pains">'+PAINS.filter(p=>p[0]!==T26.pain).map(p=>`<button class="btn t26-opt${T26.second===p[0]?' sel':''}" onclick="T26.second='${p[0]}';t26save();track('test26_pain2',{pain:'${p[0]}'});t26safety()">${esc(LANG==='uk'?p[2]:p[1])}</button>`).join('')+'</div>'+
+ `<div class="t26-sticky"><button class="btn quiet" onclick="T26.second='';t26save();t26safety()">${TT[LANG].skip}</button><button class="btn quiet" onclick="t26pain()">${TT[LANG].back}</button></div></div>`)}
 function t26safety(){const uk=LANG==='uk';
  const opts=uk?['Ні, такого немає','Контролює і тисне, але без погроз','Є погрози, переслідування або насильство, мені страшно','Боюся його реакції, якщо скажу чесно']:['Нет, такого нет','Контролирует и давит, но без угроз','Есть угрозы, преследование или насилие, мне страшно','Боюсь его реакции, если скажу честно'];
  render(t26head(3)+`<h1>${uk?'Є погрози, переслідування, контроль грошей або страх поруч із ним?':'Есть угрозы, преследование, контроль денег или страх рядом с ним?'}</h1>`+
@@ -452,22 +473,22 @@ function t26coreAns(i,v,btn){if(t26busy)return;t26busy=true;if(btn)btn.classList
  setTimeout(()=>{t26busy=false;T26.core[i]=v;t26save();track('test26_answer',{question:i+1,area:CORE[i][0],answer:v});t26core(i+1)},260)}
 function t26coreBack(i){if(i===0)return t26safety();if(i===7)return t26trust();if(i===13)return t26cost();t26core(i-1)}
 function t26trust(){track('test26_midway_trust');const uk=LANG==='uk';
- render(t26head(10)+`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
+ render(t26head(10)+`<div class="t26-trust"><img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1>${uk?'Хто я і чому мені можна довіряти':'Кто я и почему мне можно доверять'}</h1>
  <div class="t26-glass"><p>${uk?'Я Роман Вельд, коуч зі стосунків. 7 років вивчаю психологію поведінки і міжособистісних стосунків, КПТ і особисті межі. Розбори і терапію проводжу сам, без команди і шаблонів.':'Я Роман Вельд, коуч по отношениям. 7 лет изучаю психологию поведения и межличностных отношений, КПТ и личные границы. Разборы и терапию провожу сам, без команды и шаблонов.'}</p>
  <p>${uk?'Моя аудиторія на 27.12.2026: Instagram близько 107 тис., TikTok 29,2 тис., Facebook 31 тис., Threads близько 11,7 тис. Це розмір аудиторії, а не гарантія результату.':'Моя аудитория на 27.12.2026: Instagram около 107 тыс., TikTok 29,2 тыс., Facebook 31 тыс., Threads около 11,7 тыс. Это размер аудитории, а не гарантия результата.'}</p></div>
  ${reviewsHTML(true)}
- <button class="btn main" onclick="t26core(7)">${TT[LANG].cont}</button>
- <button class="btn quiet" onclick="t26core(6)">${TT[LANG].back}</button>`)}
+ <div class="t26-sticky"><button class="btn main" onclick="t26core(7)">${TT[LANG].cont}</button>
+ <button class="btn quiet" onclick="t26core(6)">${TT[LANG].back}</button></div></div>`)}
 function t26cost(){track('test26_midway_cost');const uk=LANG==='uk';
- render(t26head(17)+`<h1>${uk?'Що буде, якщо нічого не міняти':'Что будет, если ничего не менять'}</h1>
+ render(t26head(17)+`<div class="t26-cost"><h1>${uk?'Що буде, якщо нічого не міняти':'Что будет, если ничего не менять'}</h1>
  <div class="t26-status"><b>1</b><span>${uk?'Ти далі чекатимеш його повідомлень і перевірятимеш телефон.':'Ты дальше будешь ждать его сообщений и проверять телефон.'}</span></div>
  <div class="t26-status"><b>2</b><span>${uk?'Він звикне, що ти завжди поруч, хоч би що він робив.':'Он привыкнет, что ты всегда рядом, что бы он ни делал.'}</span></div>
  <div class="t26-status"><b>3</b><span>${uk?'Через рік питання буде те саме, тільки сил менше.':'Через год вопрос будет тот же, только сил меньше.'}</span></div>
  <p>${uk?'Потягни, що для тебе важливіше зараз. Можна і кнопками вгору-вниз. Це не обов’язково для результату.':'Перетащи, что для тебя важнее сейчас. Можно и кнопками вверх-вниз. Это не обязательно для результата.'}</p>
  <div id="t26prio">${T26.prio.map((p,i)=>`<div class="btn t26-drag" draggable="true" data-i="${i}"><span>⠿ ${esc(p)}</span><span style="margin-left:auto"><button class="t26-copy" onclick="t26move(${i},-1)" aria-label="Выше">↑</button> <button class="t26-copy" onclick="t26move(${i},1)" aria-label="Ниже">↓</button></span></div>`).join('')}</div>
- <button class="btn main" onclick="t26core(13)">${TT[LANG].cont}</button>
- <button class="btn quiet" onclick="t26core(12)">${TT[LANG].back}</button>`);
+ <div class="t26-sticky"><button class="btn main" onclick="t26core(13)">${TT[LANG].cont}</button>
+ <button class="btn quiet" onclick="t26core(12)">${TT[LANG].back}</button></div></div>`);
  let dragI=null;
  document.querySelectorAll('.t26-drag').forEach(el=>{
   el.addEventListener('dragstart',()=>{dragI=+el.dataset.i;el.classList.add('dragging')});
@@ -497,16 +518,30 @@ function t26format(){const uk=LANG==='uk';
  render(t26head(25)+`<h1>${uk?'Як тобі зручніше?':'Как тебе удобнее?'}</h1>`+
  opts.map(o=>`<button class="btn t26-opt${T26.format===o[0]?' sel':''}" onclick="T26.format='${o[0]}';t26save();track('test26_format',{format:'${o[0]}'});t26result()"><span>${esc(o[1])}<br><span class="small">${esc(o[2])}</span></span></button>`).join('')+
  `<button class="btn quiet" onclick="t26country()">${TT[LANG].back}</button>`)}
+const PAIN_AREA={molchit:['alone','hope','warm'],zabyt:['hope','alone'],kachali:['trust','hope'],drugaya:['hope','alone'],ryadom:['warm','alone'],obeschaet:['trust','conflict'],izmena:['trust'],ostyl:['warm','alone'],razvod:['conflict','alone'],zavisimost:['hope','alone']};
 function t26scores(){const out={};
  Object.keys(AREAS).forEach(a=>{const qs=CORE.map((q,i)=>[q,i]).filter(x=>x[0][0]===a);
   const sum=qs.reduce((n,x)=>n+([2,0,1][T26.core[x[1]]]||0),0);
   out[a]=Math.round(sum/(qs.length*2)*100)});
+ /* Acute stated pain contradicts a perfect score: cap every area.
+    Severity 2 (often fights) caps at 83, severity 3 (bad, breakup) at 67. */
+ const cap=T26.sev>=3?67:(T26.sev===2?83:100);
+ Object.keys(out).forEach(a=>{out[a]=Math.min(out[a],cap)});
  return out}
+function t26strongWeak(sc){
+ const entries=Object.entries(sc);
+ const max=Math.max(...entries.map(e=>e[1])),min=Math.min(...entries.map(e=>e[1]));
+ const painAreas=PAIN_AREA[T26.pain]||[];
+ const weakC=entries.filter(e=>e[1]===min);
+ const weak=painAreas.map(k=>weakC.find(e=>e[0]===k)).find(Boolean)||weakC[0];
+ const strongC=entries.filter(e=>e[1]===max&&e[0]!==weak[0]);
+ const strong=strongC.find(e=>!painAreas.includes(e[0]))||strongC[0]||weak;
+ return {strong,weak,flat:max===min}}
 function t26result(){slug=routeSlug();answers=T26.core.slice();freeTexts={};
  track('test26_complete',{pain:T26.pain,pain2:T26.second,severity:T26.sev,format:T26.format,country:COUNTRY});
  track('diagnostic_complete',SRC);track('result_view');
  const sc=t26scores();const sorted=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
- const strong=sorted[0],weak=sorted[sorted.length-1];const uk=LANG==='uk';
+ const sw=t26strongWeak(sc),strong=sw.strong,weak=sw.weak;const uk=LANG==='uk';
  const d=DATA[slug];
  const echo=T26.core.map((v,i)=>v===1?CORE[i][uk?2:1]:null).filter(Boolean).slice(0,3);
  let offer='';
@@ -522,7 +557,7 @@ function t26result(){slug=routeSlug();answers=T26.core.slice();freeTexts={};
  render(t26head(26)+`<h1>${uk?'Твій результат':'Твой результат'}</h1>
  <p class="small">${esc(painLabel(T26.pain))}${T26.second?' · '+esc(painLabel(T26.second)):''}</p>
  <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">0</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
- <p>${uk?'Найсильніше зараз':'Сильнее всего сейчас'}: <b>${esc(AREAS[strong[0]][uk?1:0])}</b>. ${uk?'Провал':'Провал'}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
+ <p>${sw.flat?(uk?'Сильної області за відповідями немає, бали рівні. Провал за твоєю головною біллю':'Сильной области по ответам нет, баллы равны. Провал по твоей главной боли'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал'))}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
  ${echo.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(echo.join(' '))}</p>`:''}
  <p class="small">${uk?'Це висновок за твоїми відповідями, а не вирок і не вгадування його думок.':'Это вывод по твоим ответам, а не приговор и не угадывание его мыслей.'}</p></div>
  ${offer}
