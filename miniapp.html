@@ -192,12 +192,12 @@ function detectCountry(){
 if(!COUNTRY)detectCountry();
 const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
 KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},note:'Оплата картой на защищённой странице оплаты, сумма в тенге.'},
-RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'}};
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'},
+BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Оплата картой на защищённой странице Stripe, сумма в белорусских рублях.'}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
 /* UA and KZ: only the razbor has a verified local-currency link. Material and
    call are hidden there instead of falling back to Stripe in euros. */
 function tierAvailable(tier){if(COUNTRY==='UA'||COUNTRY==='KZ')return tier==='razbor';return true}
-const BYN_APPROX={razbor:64,mini:32,call:160,addon:32};
 function payInfo(tier){
  if(!COUNTRY)return null;
  const l=LOCAL[COUNTRY]&&LOCAL[COUNTRY][tier];
@@ -208,15 +208,13 @@ function payInfo(tier){
 }
 function priceLabel(tier){
  if(!COUNTRY)return '…';
- if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA'||COUNTRY==='KZ')return '';if(COUNTRY==='BY')return '€10.00 (≈32 BYN)';return '€10.00'}
+ if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA'||COUNTRY==='KZ')return '';if(COUNTRY==='BY')return '32 BYN';return '€10.00'}
  const info=payInfo(tier);if(!info)return '';
- if(COUNTRY==='BY'&&BYN_APPROX[tier])return info.label+' (≈'+BYN_APPROX[tier]+' BYN)';
  return info.label;
 }
 function payNote(){
  if(!COUNTRY)return COUNTRY_FAILED?'Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.':'Определяем вашу страну для цены…';
  const l=LOCAL[COUNTRY];if(l)return l.note;
- if(COUNTRY==='BY')return 'Оплата картой на защищённой странице Stripe. Сумма спишется в евро, банк покажет эквивалент в белорусских рублях по своему курсу - примерно 64 BYN за разбор.';
  return 'Оплата картой на защищённой странице Stripe, сумма в евро.';
 }
 function refreshPrices(){
@@ -229,6 +227,7 @@ const EUROZONE=['AT','BE','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT'
 const THERAPY={
  UA:{cur:'₴',packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5']]},
  KZ:{cur:'₸',packs:[['4 сессии','82 800 ₸','https://secure.wayforpay.com/button/bb25dc8e1af9f'],['8 сессий','147 200 ₸','https://secure.wayforpay.com/button/bc9b7f34998e3'],['12 сессий','193 200 ₸','https://secure.wayforpay.com/button/b22d8cd484dec']]},
+ BY:{cur:'BYN',packs:[['4 сессии','580 BYN','https://buy.stripe.com/fZu4gBdD425r0p48cM3ZK1x'],['8 сессий','1 030 BYN','https://buy.stripe.com/28EcN7dD4aBXefU64E3ZK1y'],['12 сессий','1 350 BYN','https://buy.stripe.com/bJe4gBgPg7pLefUakU3ZK1z']]},
  EUR:{cur:'€',packs:[['4 сессии','€179.99','https://buy.stripe.com/7sYaEZgPgbG1fjYakU3ZK1o'],['8 сессий','€319.99','https://buy.stripe.com/bJefZjdD4cK5fjY8cM3ZK1q'],['12 сессий','€419.99','https://buy.stripe.com/6oUfZjcz08tPefU78I3ZK1s']]},
  USD:{cur:'$',packs:[['4 сессии','$180','https://buy.stripe.com/28EaEZbuWdO91t88cM3ZK1p'],['8 сессий','$320','https://buy.stripe.com/5kQeVffLc25rdbQ3Ww3ZK1r'],['12 сессий','$420','https://buy.stripe.com/cNi8wR7eGfWhdbQfFe3ZK1t']]}};
 function therapyHTML(){return `<div class="card"><p><b>Если одной сессии мало</b></p>
@@ -240,8 +239,8 @@ function showTherapy(btn){
  const box=document.getElementById('therapyPacks');if(!box)return;
  if(COUNTRY==='RU'){box.innerHTML='<p class="small">Оплата терапии в рублях - напишите мне в Telegram, пришлю ссылку и предложу время первой сессии.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_ru\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
  if(!COUNTRY){box.innerHTML='<p class="small">Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_unknown_country\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
- const t=THERAPY[COUNTRY]||((EUROZONE.includes(COUNTRY)||COUNTRY==='BY')?THERAPY.EUR:THERAPY.USD);
- box.innerHTML=t.packs.map(x=>{const lbl=(COUNTRY==='BY'&&x[1].startsWith('€'))?x[1]+' (≈'+Math.round(parseFloat(x[1].slice(1))*3.21)+' BYN)':x[1];return `<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]} · ${lbl}</a>`}).join('')
+ const t=THERAPY[COUNTRY]||(EUROZONE.includes(COUNTRY)?THERAPY.EUR:THERAPY.USD);
+ box.innerHTML=t.packs.map(x=>`<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]} · ${x[1]}</a>`).join('')
   +'<p class="small">После оплаты напишите мне в Telegram - согласуем время первой сессии. Перенос сессии не позже чем за 24 часа.</p>';
  if(btn)btn.style.display='none';
 }
