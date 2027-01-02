@@ -460,9 +460,9 @@ function t26safetyStop(){const uk=LANG==='uk';
  <p>${uk?'Якщо є погрози, переслідування, насильство або страх поруч із ним, це важливіше за будь-які плани про стосунки. Якщо є пряма загроза, телефонуй у місцеві екстрені служби. Розкажи людині, якій довіряєш.':'Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.'}</p>
  <p>${uk?'Тест і розбір проблему безпеки не вирішать. Платний продукт тут не пропоную.':'Тест и разбор проблему безопасности не решат. Платный продукт здесь не предлагаю.'}</p>
  <button class="btn" onclick="start()">${uk?'На початок':'В начало'}</button>`)}
-function t26core(i){
- if(i===6)return t26trust();
- if(i===12)return t26cost();
+function t26core(i,skipMid){
+ if(i===6&&!skipMid)return t26trust();
+ if(i===12&&!skipMid)return t26cost();
  if(i>=CORE.length)return t26sev();
  const q=CORE[i];
  render(t26head(4+i+(i>6?1:0)+(i>12?1:0))+`<p class="small">${esc(AREAS[q[0]][LANG==='uk'?1:0])}</p><h1 style="font-size:23px">${esc(LANG==='uk'?q[2]:q[1])}</h1>`+
@@ -471,15 +471,15 @@ function t26core(i){
 let t26busy=false;
 function t26coreAns(i,v,btn){if(t26busy)return;t26busy=true;if(btn)btn.classList.add('sel');
  setTimeout(()=>{t26busy=false;T26.core[i]=v;t26save();track('test26_answer',{question:i+1,area:CORE[i][0],answer:v});t26core(i+1)},260)}
-function t26coreBack(i){if(i===0)return t26safety();if(i===7)return t26trust();if(i===13)return t26cost();t26core(i-1)}
+function t26coreBack(i){if(i===0)return t26safety();if(i===6)return t26trust();if(i===12)return t26cost();t26core(i-1)}
 function t26trust(){track('test26_midway_trust');const uk=LANG==='uk';
  render(t26head(10)+`<div class="t26-trust"><img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1>${uk?'Хто я і чому мені можна довіряти':'Кто я и почему мне можно доверять'}</h1>
  <div class="t26-glass"><p>${uk?'Я Роман Вельд, коуч зі стосунків. 7 років вивчаю психологію поведінки і міжособистісних стосунків, КПТ і особисті межі. Розбори і терапію проводжу сам, без команди і шаблонів.':'Я Роман Вельд, коуч по отношениям. 7 лет изучаю психологию поведения и межличностных отношений, КПТ и личные границы. Разборы и терапию провожу сам, без команды и шаблонов.'}</p>
  <p>${uk?'Моя аудиторія на 27.12.2026: Instagram близько 107 тис., TikTok 29,2 тис., Facebook 31 тис., Threads близько 11,7 тис. Це розмір аудиторії, а не гарантія результату.':'Моя аудитория на 27.12.2026: Instagram около 107 тыс., TikTok 29,2 тыс., Facebook 31 тыс., Threads около 11,7 тыс. Это размер аудитории, а не гарантия результата.'}</p></div>
  ${reviewsHTML(true)}
- <div class="t26-sticky"><button class="btn main" onclick="t26core(7)">${TT[LANG].cont}</button>
- <button class="btn quiet" onclick="t26core(6)">${TT[LANG].back}</button></div></div>`)}
+ <div class="t26-sticky"><button class="btn main" onclick="t26core(6,true)">${TT[LANG].cont}</button>
+ <button class="btn quiet" onclick="t26core(5)">${TT[LANG].back}</button></div></div>`)}
 function t26cost(){track('test26_midway_cost');const uk=LANG==='uk';
  render(t26head(17)+`<div class="t26-cost"><h1>${uk?'Що буде, якщо нічого не міняти':'Что будет, если ничего не менять'}</h1>
  <div class="t26-status"><b>1</b><span>${uk?'Ти далі чекатимеш його повідомлень і перевірятимеш телефон.':'Ты дальше будешь ждать его сообщений и проверять телефон.'}</span></div>
@@ -487,8 +487,8 @@ function t26cost(){track('test26_midway_cost');const uk=LANG==='uk';
  <div class="t26-status"><b>3</b><span>${uk?'Через рік питання буде те саме, тільки сил менше.':'Через год вопрос будет тот же, только сил меньше.'}</span></div>
  <p>${uk?'Потягни, що для тебе важливіше зараз. Можна і кнопками вгору-вниз. Це не обов’язково для результату.':'Перетащи, что для тебя важнее сейчас. Можно и кнопками вверх-вниз. Это не обязательно для результата.'}</p>
  <div id="t26prio">${T26.prio.map((p,i)=>`<div class="btn t26-drag" draggable="true" data-i="${i}"><span>⠿ ${esc(p)}</span><span style="margin-left:auto"><button class="t26-copy" onclick="t26move(${i},-1)" aria-label="Выше">↑</button> <button class="t26-copy" onclick="t26move(${i},1)" aria-label="Ниже">↓</button></span></div>`).join('')}</div>
- <div class="t26-sticky"><button class="btn main" onclick="t26core(13)">${TT[LANG].cont}</button>
- <button class="btn quiet" onclick="t26core(12)">${TT[LANG].back}</button></div></div>`);
+ <div class="t26-sticky"><button class="btn main" onclick="t26core(12,true)">${TT[LANG].cont}</button>
+ <button class="btn quiet" onclick="t26core(11)">${TT[LANG].back}</button></div></div>`);
  let dragI=null;
  document.querySelectorAll('.t26-drag').forEach(el=>{
   el.addEventListener('dragstart',()=>{dragI=+el.dataset.i;el.classList.add('dragging')});
