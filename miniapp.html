@@ -531,7 +531,7 @@ const TOTAL=21;
 let T26={pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};
 function t26save(){try{T26.country=COUNTRY||T26.country||'';localStorage.setItem('b4h_test21',JSON.stringify(T26))}catch(e){}}
 function t26saved(){try{const d=JSON.parse(localStorage.getItem('b4h_test21')||'null');
- if(d&&d.step>=1&&d.step<=21&&(d.safety>=0||(d.core||[]).length))return d}catch(e){}return null}
+ if(d&&d.step>=1&&d.step<=21)return d}catch(e){}return null}
 function t26restore(){const d=t26saved();if(!d)return start();
  T26=Object.assign({pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''},d);
  if(T26.country)COUNTRY=T26.country;
@@ -548,6 +548,8 @@ function t26restore(){const d=t26saved();if(!d)return start();
  return t26result()}
 function t26restart(){try{localStorage.removeItem('b4h_test21')}catch(e){}
  T26={pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};start()}
+function t26begin(){try{localStorage.removeItem('b4h_test21')}catch(e){}
+ T26={pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:COUNTRY||''};t26safety()}
 function t26head(step){if(T26.step!==step){T26.step=step;t26save()}return `<div class="t26-bar"><i style="width:${step/TOTAL*100}%"></i></div><p class="small" style="text-align:center">${TT[LANG].step} ${step} ${TT[LANG].of} ${TOTAL}</p>`}
 function painLabel(k){const p=PAINS.find(x=>x[0]===k);return p?(LANG==='uk'?p[2]:p[1]):k}
 const CLAR=[
@@ -579,8 +581,8 @@ function start(){track('app_open',SRC);checkPaidReturn();atStart=true;
  <h1 class="t26-head">${uk?'Розберися, де саме провал у твоїх стосунках':'Разберись, где именно провал в твоих отношениях'}</h1>
  <p>${uk?'21 крок. Відповідай, як є зараз. У кінці бал за п’ятьма областями, висновок за твоїми відповідями і наступний крок під твою ситуацію.':'21 шаг. Отвечай, как есть сейчас. В конце балл по пяти областям, вывод по твоим ответам и следующий шаг под твою ситуацию.'}</p>
  <p>${uk?'Тест безкоштовний. Він не обіцяє, що він повернеться чи напише. Він показує факти.':'Тест бесплатный. Он не обещает, что он вернётся или напишет. Он показывает факты.'}</p>
-  ${(()=>{const sv=t26saved();return sv?`<button class="btn main" onclick="t26restore()">${uk?'ПРОДОВЖИТИ З КРОКУ':'ПРОДОЛЖИТЬ С ШАГА'} ${sv.step}</button><button class="btn quiet" onclick="t26restart()">${uk?'Почати спочатку':'Начать сначала'}</button>`:''})()}
-  <button class="btn ${t26saved()?'quiet':'main'}" onclick="t26restart()">${uk?'ПОЧАТИ ТЕСТ':'НАЧАТЬ ТЕСТ'}</button>
+  ${(()=>{const sv=t26saved();return sv?`<button class="btn main" onclick="t26restore()">${uk?'ПРОДОВЖИТИ З КРОКУ':'ПРОДОЛЖИТЬ С ШАГА'} ${sv.step}</button><button class="btn quiet" onclick="t26begin()">${uk?'Почати спочатку':'Начать сначала'}</button>`:''})()}
+  <button class="btn ${t26saved()?'quiet':'main'}" onclick="t26begin()">${uk?'ПОЧАТИ ТЕСТ':'НАЧАТЬ ТЕСТ'}</button>
  ${COUNTRY==='UA'?`<button class="btn quiet" onclick="LANG=LANG==='uk'?'ru':'uk';start()">${uk?'Русская версия':'Українська версія'}</button>`:''}
  <p class="small">Роман Вельд · back4heart. ${uk?'Без зобов’язань.':'Без обязательств.'}</p>`)}
 function t26safety(){atStart=false;track('test26_start');track('diagnostic_start');const uk=LANG==='uk';
@@ -599,7 +601,11 @@ function t26core(i,skipMid){
 let t26busy=false;
 function t26coreAns(i,v,btn){if(t26busy)return;t26busy=true;if(btn)btn.classList.add('sel');
  setTimeout(()=>{t26busy=false;T26.core[i]=v;t26save();track('test26_answer',{question:i+1,area:CORE[i][0],answer:v});t26core(i+1)},260)}
-function t26coreBack(i){if(i===0)return t26safety();if(i===6)return t26trust();if(i===7)return t26core(6,true);t26core(i-1)}
+function t26coreBack(i){/* step map: core0-5=steps2-7, trust=8, core6-11=steps9-14 */
+ if(i===0)return t26safety();
+ if(i===6)return t26trust();
+ if(i===7)return t26core(6,true);
+ return t26core(i-1,i>6)}
 function t26count(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,suf=el.dataset.suffix||'';const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=Math.round(end*e).toLocaleString('ru-RU')+suf;if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
 function t26trust(){track('test26_midway_trust');const uk=LANG==='uk';
  render(t26head(8)+`<div class="t26-trust"><img class="face sm" src="${PHOTO}" alt="Роман Вельд">
