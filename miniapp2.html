@@ -1,0 +1,605 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back4Heart - разбор ситуации</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#2a2016 0%,#171310 55%,#0f0c0a 100%);color:#f2ead9;font-family:-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:26px 18px 90px;animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+h1{font-size:28px;line-height:1.2;color:#e8c87a;margin:14px 0}
+p{line-height:1.6;color:#ddd2bd}
+.btn{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:16px 18px;border:1px solid #6b5836;border-radius:16px;background:linear-gradient(180deg,#241c15,#1b1510);color:#f2ead9;font-size:16px;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;animation:pop .35s ease both}
+.btn:hover{border-color:#c9a24b;box-shadow:0 6px 24px rgba(201,162,75,.18)}
+.btn:active{transform:scale(.98)}
+.btn::after{content:"›";margin-left:auto;color:#c9a24b;font-size:22px;line-height:1}
+.btn.main{background:linear-gradient(110deg,#b98f38,#e8c87a 45%,#b98f38);background-size:200% 100%;color:#171310;font-weight:700;justify-content:center;text-align:center;border:none;box-shadow:0 10px 30px rgba(201,162,75,.35);animation:shine 3.2s linear infinite}
+.btn.main::after{content:"→";color:#171310;margin-left:4px}
+.small{font-size:13px;color:#a99c82}
+.prog{height:8px;background:#332a20;border-radius:99px;margin:16px 0;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#b98f38,#e8c87a);border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.card{background:linear-gradient(180deg,rgba(232,200,122,.08),rgba(232,200,122,.02));border:1px solid #4a3b26;border-radius:18px;padding:16px 18px;margin:14px 0;animation:pop .4s ease both}
+.check{display:flex;gap:12px;align-items:flex-start;margin:10px 0;line-height:1.5}
+.check b{flex:0 0 24px;height:24px;border-radius:50%;background:#c9a24b;color:#171310;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+.step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.step b{flex:0 0 28px;height:28px;border-radius:50%;border:1px solid #c9a24b;color:#e8c87a;display:flex;align-items:center;justify-content:center}
+label{display:flex;gap:10px;align-items:center;margin:16px 0;font-size:16px;background:#1e1915;border:1px solid #6b5836;border-radius:14px;padding:14px 16px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#c9a24b}
+img{box-shadow:0 12px 34px rgba(0,0,0,.5);border:2px solid #c9a24b}
+.badge{display:inline-block;padding:5px 12px;border:1px solid #c9a24b;border-radius:99px;color:#e8c87a;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(600px 300px at 80% -5%,rgba(232,200,122,.22),transparent 60%),radial-gradient(500px 260px at 10% 110%,rgba(201,162,75,.14),transparent 60%);pointer-events:none}
+.btn{backdrop-filter:blur(6px)}
+.btn:nth-child(2){animation-delay:.03s}.btn:nth-child(3){animation-delay:.07s}.btn:nth-child(4){animation-delay:.11s}
+.btn:nth-child(5){animation-delay:.15s}.btn:nth-child(6){animation-delay:.19s}.btn:nth-child(7){animation-delay:.23s}
+.btn:nth-child(8){animation-delay:.27s}.btn:nth-child(9){animation-delay:.31s}.btn:nth-child(10){animation-delay:.35s}
+.btn:nth-child(11){animation-delay:.39s}.btn:nth-child(12){animation-delay:.43s}.btn:nth-child(13){animation-delay:.47s}
+.ico{flex:0 0 42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f4dc9a,#c9a24b);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 6px 18px rgba(201,162,75,.35)}
+.ring{width:92px;height:92px;margin:26px auto;border-radius:50%;border:6px solid #332a20;border-top-color:#e8c87a;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero{font-size:44px;text-align:center;animation:floaty 3s ease-in-out infinite;margin:8px 0}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:#4a3b26;transition:all .3s}
+.dots i.on{background:#e8c87a;transform:scale(1.35)}
+h1{background:linear-gradient(100deg,#f4dc9a,#c9a24b 60%,#f4dc9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.wrap{animation:screenIn .55s cubic-bezier(.22,1,.36,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.btn{transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+.card{animation:cardIn .6s cubic-bezier(.22,1,.36,1) both}
+.card:nth-of-type(2){animation-delay:.12s}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1,p,label{animation:fade .6s ease both}
+.prog i{transition:width .7s cubic-bezier(.22,1,.36,1)}
+.dots i{transition:all .45s cubic-bezier(.22,1,.36,1)}
+#loadstep{transition:opacity .35s ease;text-align:center}
+.ico{transition:transform .25s ease}
+.btn:hover .ico{transform:scale(1.12) rotate(-4deg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.face{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 4px;animation:floaty 4s ease-in-out infinite}
+.face.sm{width:56px;height:56px;margin:0 auto}
+.who{display:flex;gap:14px;align-items:center}
+.who img{width:72px;height:72px;border-radius:50%;object-fit:cover;flex:0 0 72px}
+
+.btn.sel{border-color:#e8c87a;background:linear-gradient(180deg,#3a2d1a,#2a2013);box-shadow:0 0 0 2px rgba(232,200,122,.55),0 8px 26px rgba(201,162,75,.28);transform:scale(.985)}
+.btn.sel::after{content:"✓";color:#e8c87a;font-weight:700}
+.btn:disabled{opacity:.75;pointer-events:none}
+.waitdots{text-align:center;font-size:26px;color:#e8c87a;letter-spacing:8px;animation:blink 1s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+.revs{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+.revs img{flex:0 0 78%;max-width:320px;border-radius:16px;scroll-snap-align:center}
+
+details{background:#1e1915;border:1px solid #4a3b26;border-radius:14px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;color:#e8c87a;font-weight:600}
+
+/* Premium dark warm gold, no violet gradient. Motion language: cubic-bezier(.22,1,.36,1), 150-400ms. */
+:root{--bg:#14100d;--panel:#1e1812;--gold:#c9a24b;--gold2:#e8c87a;--ink:#f2ead9;--muted:#b8a888;--line:#4a3b26}
+body{background:radial-gradient(120% 80% at 50% -10%,#2b2115 0%,#171310 55%,#100d0a 100%);color:var(--ink);font-family:Manrope,-apple-system,Segoe UI,Roboto,sans-serif}
+body::before{background:radial-gradient(560px 280px at 85% -5%,rgba(232,200,122,.16),transparent 60%),radial-gradient(460px 240px at 5% 110%,rgba(201,162,75,.10),transparent 60%)}
+h1{font-family:"Playfair Display",serif;background:linear-gradient(100deg,#f6e3ac,#c9a24b 65%,#f0d48c);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#e6dbc4}.small{color:var(--muted)}
+.wrap{padding-bottom:110px}
+.screen-in{animation:screenIn .38s cubic-bezier(.22,1,.36,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.btn{background:rgba(32,25,18,.88);border:1px solid #5d4a2c;color:var(--ink);backdrop-filter:blur(8px);transition:transform .2s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s}
+.btn:hover{border-color:var(--gold2);box-shadow:0 8px 26px rgba(201,162,75,.18)}
+.btn:active{transform:scale(.97)}
+.btn::after{color:var(--gold2)}
+.btn.main{background:linear-gradient(110deg,#a87f2e,#e8c87a 50%,#b98f38);color:#171310;box-shadow:0 12px 32px rgba(201,162,75,.32)}
+.btn.main::after{color:#171310}
+.btn.quiet{background:transparent;border-color:rgba(201,162,75,.35);font-size:15px;padding:13px 16px}
+.btn.sel{border-color:var(--gold2);background:rgba(201,162,75,.16);box-shadow:0 0 0 2px rgba(232,200,122,.5)}
+.card{background:linear-gradient(180deg,rgba(232,200,122,.07),rgba(232,200,122,.02));border:1px solid var(--line);backdrop-filter:blur(10px)}
+.card.guarantee{border-color:rgba(232,200,122,.55)}
+.prog{background:#2c2317;height:9px}.prog i{background:linear-gradient(90deg,#a87f2e,#e8c87a);transition:width .55s cubic-bezier(.22,1,.36,1)}
+.dots i{background:#4a3b26}.dots i.on{background:var(--gold2)}
+.ico{background:radial-gradient(circle at 35% 30%,#f4dc9a,#c9a24b);box-shadow:0 6px 18px rgba(201,162,75,.3)}
+.face,img{border-color:var(--gold)}
+.badge{border-color:var(--gold);color:var(--gold2)}
+.check b{background:var(--gold);color:#171310}
+.step b{border-color:var(--gold);color:var(--gold2)}
+details{background:rgba(32,25,18,.88);border-color:var(--line)}
+summary{color:var(--gold2)}
+label{background:rgba(32,25,18,.88);border-color:#5d4a2c}
+input[type=checkbox]{accent-color:var(--gold)}
+.ring{border-color:#2c2317;border-top-color:var(--gold2)}
+.waitdots{color:var(--gold2)}
+.stickybar{position:fixed;left:0;right:0;bottom:0;padding:22px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(16,13,10,.94) 38%);z-index:999;pointer-events:none}
+.stickybar .btn{max-width:532px;margin:0 auto;box-shadow:0 14px 36px rgba(201,162,75,.4);pointer-events:auto}
+.tiers{display:grid;gap:8px;margin:10px 0}
+.tier{background:linear-gradient(180deg,rgba(232,200,122,.06),rgba(232,200,122,.015));border:1px solid var(--line);border-radius:16px;padding:10px 14px;animation:cardIn .45s cubic-bezier(.22,1,.36,1) both}
+.tier p{margin:3px 0;line-height:1.35}
+.tier .small{line-height:1.35}
+.tier .badge{padding:3px 10px;font-size:11px}
+.tier .btn{padding:12px 14px;margin:8px 0 2px}
+.tier:nth-child(2){animation-delay:.07s}.tier:nth-child(3){animation-delay:.14s}
+.tier.main-tier,.card.main-tier{border:1.5px solid var(--gold2);background:linear-gradient(180deg,rgba(232,200,122,.14),rgba(232,200,122,.04));box-shadow:0 16px 40px rgba(201,162,75,.18)}
+.tier-price{font-size:22px;font-weight:800;color:var(--gold2);margin:2px 0}
+.face.sm{width:42px;height:42px}
+.revs{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.revs img{flex:0 0 86%;width:86%;max-width:340px;height:auto;object-fit:contain;border-radius:16px;scroll-snap-align:center;background:#fff}
+.modal{position:fixed;inset:0;background:rgba(10,8,6,.78);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+.modal-box{position:relative;width:100%;max-width:540px;max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:20px}
+.modal-box iframe{width:100%;height:58vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.modal-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(232,200,122,.12);color:var(--ink);font-size:16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.result-top{padding-top:2px}
+.result-top h1{font-size:21px;line-height:1.35;margin:10px 0 4px}
+.offer-first{margin:12px 0;padding:16px}
+.offer-first p{margin:7px 0;line-height:1.45}
+.offer-first .tier-price{font-size:28px;margin:8px 0 2px}
+.offer-first .btn.main{padding:14px 12px;font-size:16px;margin:6px 0}
+.result-top h1{font-size:19px;line-height:1.3;margin:6px 0 2px}
+.offer-first{margin:8px 0;padding:12px 14px}
+.offer-first p{margin:5px 0;line-height:1.4}
+.offer-first .tier-price{font-size:24px;margin:4px 0 0}
+.revs.compact{padding:4px 2px 8px}
+.revs.compact img{flex:0 0 62%;width:62%;max-width:240px}
+.stickybar{transition:opacity .25s ease,transform .25s ease}
+.stickybar.hide{opacity:0;transform:translateY(12px)}
+.stickybar.hide .btn{pointer-events:none}
+.who-row{display:flex;gap:12px;align-items:center;margin:0 0 4px}
+.who-row img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px}
+.who-row p{margin:0;line-height:1.3;font-size:14px}
+.who-video{position:relative;flex:0 0 76px;width:76px;height:76px}
+.who-video video{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid #c9a24b;background:#000;display:block;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.who-play{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;border:none;background:rgba(15,12,10,.28);color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.who-video-label{color:#e8c87a;font-size:13px;font-weight:600}
+.who-row.playing{flex-direction:column;align-items:center;text-align:center}
+.who-row.playing .who-video{flex:0 0 min(240px,70vw);width:min(240px,70vw);height:min(240px,70vw)}
+.who-row.playing .who-video video{width:100%;height:100%}
+.intro-video-wrap{text-align:center;margin:2px auto 0}
+.intro-video-wrap .who-video{flex:none;width:118px;height:118px;margin:0 auto}
+.intro-video-wrap .who-video video{width:118px;height:118px}
+.intro-video-wrap.playing .who-video{width:min(260px,76vw);height:min(260px,76vw)}
+.intro-video-wrap.playing .who-video video{width:100%;height:100%}
+.intro-video-cap{color:#e8c87a;font-size:13px;font-weight:600;margin:5px 0 2px}
+.offer-first p{margin:4px 0}
+.offer-points{margin:4px 0}
+.offer-points li{margin:2px 0}
+.offer-points{margin:6px 0;padding-left:18px;line-height:1.4}
+.offer-points li{margin:3px 0}
+.offer-first .btn.quiet{padding:11px 14px;margin:6px 0}
+.sample-preview{margin:10px 0 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.after-pay{border-top:1px solid rgba(201,162,75,.3);padding-top:8px;margin-top:8px;line-height:1.5}
+/* P0 fix: result, price and pay button on the first phone screen */
+.result-top{margin-top:-16px}
+.result-top .badge{font-size:10px;padding:3px 9px}
+.result-top h1{font-size:17px;line-height:1.28;margin:5px 0 3px}
+.result-top .echo{font-size:12px;line-height:1.38;margin:2px 0 0}
+.offer-first{margin:6px 0;padding:10px 14px}
+.offer-first .who-row{gap:10px;margin:0}
+.offer-first .who-video{flex:0 0 54px;width:54px;height:54px}
+.offer-first .who-video video{width:54px;height:54px}
+.offer-first .who-row.playing .who-video{flex:0 0 min(240px,70vw);width:min(240px,70vw);height:min(240px,70vw)}
+.offer-first .who-row.playing .who-video video{width:100%;height:100%}
+.offer-first .who-row p{font-size:13px;line-height:1.3}
+.offer-first .offer-q{font-size:13px;line-height:1.38;margin:6px 0 2px}
+.offer-first .tier-price{font-size:24px;line-height:1.2;margin:4px 0 0}
+.offer-first .btn.main{padding:13px 12px;margin:6px 0}
+
+/* P0+P1 live fix: whole pay button on first screen, RU included */
+.result-top{margin-top:-24px}
+.result-top h1{font-size:16px;line-height:1.22;margin:2px 0}
+.result-top .echo{font-size:11.5px;line-height:1.3;margin:1px 0 0}
+.offer-first{margin:4px 0;padding:8px 12px}
+.offer-first .who-video{flex:0 0 42px;width:42px;height:42px}
+.offer-first .who-video video{width:42px;height:42px}
+.offer-first .who-row p{font-size:12.5px;line-height:1.25}
+.offer-first .tier-price{font-size:22px;margin:2px 0 0}
+.offer-first .btn.main{padding:11px 12px;margin:4px 0}
+.offer-first .offer-q{margin:4px 0 2px}
+.sample-preview img{width:100%;height:320px;object-fit:cover;object-position:top;display:block}
+</style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('js',new Date());gtag('config','G-QCMC7J0KG1');
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','580442482874902');fbq('track','PageView');
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');
+ym(90131660,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});
+function track(name,params){
+ params=Object.assign({},(typeof SRC!=='undefined'?SRC:{}),params||{});
+ params.surface='miniapp';if(!params.context)params.context='miniapp';if(typeof slug!=='undefined'&&slug)params.situation=slug;
+ if(typeof COUNTRY!=='undefined'&&COUNTRY)params.country=COUNTRY;
+ try{gtag('event',name,params)}catch(e){}
+ try{fbq('trackCustom',name,params)}catch(e){}
+ try{ym(90131660,'reachGoal',name,params)}catch(e){}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"></head><body><div class="wrap" id="app"></div>
+<script>
+const DATA={"razvod": {"btn": "Разводиться или сохранять брак", "q": "разводиться тебе или сохранять брак, и права ли ты", "mini": "«РАЗВОДИТЬСЯ ИЛИ СОХРАНЯТЬ»", "result": "Ты ночью решаешь уходить, а утром остаёшься: дети, деньги, жильё, годы, надежда, что он опять станет прежним. Скажу прямо, как мужчина: пока ты угрожаешь разводом и остаёшься, он не верит ни одному твоему слову. Решение надо принимать по фактам и с датой, а не на эмоциях после ссоры.", "questions": [["Как давно ты думаешь о разводе?", ["Недели", "Месяцы", "Годы", "После каждой ссоры"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры и крик", "Всё на мне, тепла нет", "Он холоден и раздражается"]], ["Ты уже говорила про развод?", ["Много раз, оставалась", "Один раз серьёзно", "Боюсь начинать", "Он сам говорит: не нравится, уходи"]], ["Что держит сильнее всего?", ["Дети", "Деньги и жильё", "Надежда, что изменится", "Страх остаться одной"]], ["Чего хочешь?", ["Понять, права ли я", "Один разговор, который что-то решит", "Срок и проверку действиями", "План ухода, если не изменится"]]]}, "deti": {"btn": "Остаюсь ради детей, боюсь не потянуть", "q": "оставаться ради детей или уходить, и как потянуть без него", "mini": "«РАЗВОДИТЬСЯ ИЛИ СОХРАНЯТЬ»", "result": "Ты остаёшься не потому, что дома хорошо. Ты боишься, что без него не потянешь деньги, жильё и детей одна. Скажу прямо: страх понятный, но он не план. Сначала нужен расчёт и первый шаг, а не прыжок в пустоту и не ещё год терпеть так же.", "questions": [["Что держит сильнее всего?", ["Деньги и жильё", "Дети не хотят уходить от папы", "Страх, что одна не потяну", "Надежда, что он изменится"]], ["Если уйдёшь, где жить и на что?", ["Своё жильё и доход есть", "Жильё есть, денег впритык", "Некуда идти", "Я ещё не считала"]], ["Как дети сейчас?", ["Видят ссоры и холод дома", "Тянутся к папе", "Спрашивают, почему мама плачет", "Пока ничего не замечают"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры, иногда при детях", "Всё на мне, тепла нет", "Он обещает измениться"]], ["Чего хочешь?", ["План, как потянуть без него", "Понять, уходить или оставаться", "Понять, как сказать детям", "Срок и проверку его действиями"]]]}, "molchit": {"btn": "Он молчит или исчез", "q": "стоит ли тебе первой написать", "mini": "«ОН МОЛЧИТ. Что делать, чтобы он сам написал, и не унизиться»", "result": "Ты проверяешь, был ли он онлайн, перечитываешь переписку и ночью придумываешь сообщение, которое утром стыдно отправлять. Скажу прямо, как мужчина: пока ты ждёшь без срока, ему удобно. Он знает, что ты никуда не денешься.", "questions": [["Сколько он уже молчит?", ["Пару дней", "Неделю и больше", "Месяц и больше", "То молчит, то появляется"]], ["Что было перед молчанием?", ["Ссора", "Всё было хорошо, потом тишина", "Я написала что-то не то, наверное", "Он уже отдалялся"]], ["Ты уже писала первой?", ["Нет, держусь", "Один раз", "Несколько раз", "Пишу и удаляю"]], ["Что он делает в соцсетях?", ["Онлайн, но мне не пишет", "Смотрит мои сториз", "Его нет нигде", "Не знаю, стараюсь не проверять"]], ["Чего хочешь на самом деле?", ["Чтобы он сам написал", "Понять, это конец или нет", "Написать так, чтобы не унизиться", "Перестать ждать"]]]}, "zabyt": {"btn": "Не могу его забыть", "q": "как перестать ждать и думать о нём каждый день", "mini": "«НЕ МОГУ ЕГО ЗАБЫТЬ»", "result": "Расстались давно, а ты всё ещё живёшь этим. Проверяешь страницу, сравниваешь, ждёшь знака. Дело не в том, что ты слабая. Дело в том, что у этой истории не было точки, и мозг держит дверь открытой.", "questions": [["Как давно расстались?", ["Недели", "Месяцы", "Больше года", "Мы то сходимся, то расходимся"]], ["Вы общаетесь сейчас?", ["Нет совсем", "Иногда пишет он", "Пишу я", "Видимся по делам или детям"]], ["Что держит сильнее всего?", ["Надежда, что вернётся", "Не было объяснений и точки", "Воспоминания, как было хорошо", "Страх, что лучше не будет"]], ["Что ты делаешь чаще всего?", ["Проверяю его страницу", "Перечитываю переписку", "Сравниваю всех с ним", "Жду, что напишет"]], ["Чего хочешь?", ["Забыть и жить дальше", "Понять, вернётся ли он", "Поставить точку самой", "Чтобы перестало болеть"]]]}, "drugaya": {"btn": "Он уже с другой", "q": "почему он с другой, а ты всё ещё ждёшь", "mini": "«ОН УЖЕ С ДРУГОЙ»", "result": "Ты смотришь её страницу и сравниваешь свои годы с её первыми месяцами. Это самая больная ловушка: ты видишь витрину, а не их жизнь. И пока ты следишь, ты не живёшь свою.", "questions": [["Как давно он с другой?", ["Сразу после нас", "Несколько месяцев", "Давно", "Точно не знаю"]], ["Он пишет тебе?", ["Нет", "Иногда, как ни в чём не бывало", "Ночью или когда выпьет", "Жалуется на неё"]], ["Что болит сильнее?", ["Она лучше меня, наверное", "Он с ней счастлив, а со мной не был", "Я отдала ему годы", "Он вернётся к ней, а не ко мне"]], ["Ты проверяешь их страницы?", ["Каждый день", "Когда накрывает", "Стараюсь не смотреть", "Уже не смотрю"]], ["Чего хочешь?", ["Перестать следить и сравнивать", "Понять, вернётся ли он", "Что ответить, если напишет", "Жить дальше"]]]}, "kachali": {"btn": "Он то появляется, то исчезает", "q": "есть ли смысл продолжать, если он то появляется, то исчезает", "mini": "«ОН ВОЗВРАЩАЕТСЯ, НО НЕ ВЫБИРАЕТ»", "result": "Он появляется, когда ему удобно, даёт надежду и снова пропадает. Ты живёшь от его сообщения до его молчания. Мужчина, который выбрал, так не делает. Мужчина, который держит запасной вариант, делает именно так.", "questions": [["Как долго эти качели?", ["Недели", "Месяцы", "Год и больше", "Много лет"]], ["Когда он появляется?", ["Когда я отдаляюсь", "Ночью", "Когда у него проблемы", "Без причины, с «скучал»"]], ["Он женат или есть другая?", ["Да", "Подозреваю", "Нет", "Не знаю"]], ["Что он обещает?", ["Что всё изменится", "Что уйдёт от неё", "Ничего, просто появляется", "Что я особенная"]], ["Чего хочешь?", ["Чтобы он выбрал меня", "Понять, я запасная или нет", "Закончить качели", "Что сказать при следующем появлении"]]]}, "ryadom": {"btn": "Он рядом, но холоден", "q": "что делать, когда мужчина рядом, а тепла нет", "mini": "«ОН РЯДОМ, НО ЕГО НЕТ»", "result": "Ты лежишь рядом с мужчиной и чувствуешь себя одной. Пытаешься разговорить, объяснить, достучаться, а он молчит днями, и ты угадываешь, что сделала не так. Он привык, что ты всё выдержишь. Поэтому ничего не меняется.", "questions": [["Как давно он холоден?", ["Недели", "Месяцы", "Годы", "Всегда так было"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры и бойкот", "Всё на мне, он как мебель", "Нет близости"]], ["Ты уже пыталась говорить?", ["Много раз, плакала", "Он уходит от разговора", "Боюсь начинать", "Говорили, хватило на пару дней"]], ["Что держит тебя?", ["Дети", "Деньги и жильё", "Надежда, что вернётся прежний", "Страх остаться одной"]], ["Чего хочешь?", ["Чтобы рядом снова стал тёплым", "Понять, уходить или оставаться", "Один разговор, который что-то решит", "Перестать бегать за ним дома"]]]}, "obeschaet": {"btn": "Он обещает и не меняется", "q": "изменится ли он или это снова обещания", "mini": "«ОН ОБЕЩАЕТ И НЕ МЕНЯЕТСЯ»", "result": "Он обещает, хватает на несколько дней, потом всё как было. Ты веришь словам, а смотреть надо на повторения. Один раз случайность. Десять раз это уже его выбор.", "questions": [["Что он обещает?", ["Больше внимания", "Не пить / не гулять", "Помогать и вкладываться", "Что всё будет как раньше"]], ["На сколько хватает изменений?", ["На день", "На неделю", "До следующей ссоры", "Не меняется вообще"]], ["Сколько раз это уже было?", ["Пару раз", "Много раз", "Годами", "Сбилась со счёта"]], ["Что ты делаешь после обещаний?", ["Верю и жду", "Контролирую и напоминаю", "Плачу и терплю", "Уже не верю, но остаюсь"]], ["Чего хочешь?", ["Понять, изменится ли он", "Срок и проверку действиями", "План ухода, если не изменится", "Перестать верить словам"]]]}, "gody": {"btn": "Потратила годы, боюсь, что поздно", "q": "куда идти теперь и на что жить, если годы отданы ему", "mini": "«СКОЛЬКО ЕЩЁ ЛЕТ ТЫ ГОТОВА ЖДАТЬ»", "result": "Ты терпела, надеялась и ждала, что он изменится или выберет тебя. Годы ушли, а ты всё ещё ждёшь. Поздно будет, если отдать ему ещё год так же, как прошлые. Не поздно сейчас.", "questions": [["Сколько лет вы вместе?", ["3-5 лет", "5-10 лет", "Больше 10 лет", "Полжизни"]], ["Что сейчас между вами?", ["Брак без любви", "Он живёт на две семьи", "Мы как соседи", "Он не выбирает меня"]], ["Что пугает больше?", ["Возраст", "Деньги и жильё", "Дети", "Остаться одной"]], ["Ты уже думала уходить?", ["Много раз", "Уходила и возвращалась", "Боюсь даже думать", "Жду, что сам всё решит"]], ["Чего хочешь?", ["Расчёт: деньги, дети, жильё", "Дату решения", "Понять, есть ли смысл оставаться", "План на 30 дней"]]]}, "izmena": {"btn": "Подозреваю измену", "q": "обманывает ли он тебя", "mini": "«Я ПОДОЗРЕВАЮ ИЗМЕНУ»", "result": "Телефон экраном вниз, задержки, холод, чужие запахи или просто чувство, что что-то не так. Ты сходишь с ума между «мне кажется» и «я всё знаю». Разбирать надо факты с датами, а не страхи ночью.", "questions": [["Что именно настораживает?", ["Телефон и переписки", "Задержки и отлучки", "Стал холодным", "Нашла доказательства"]], ["Как давно подозреваешь?", ["Недели", "Месяцы", "Годы", "Было уже раньше"]], ["Ты спрашивала его прямо?", ["Да, всё отрицает", "Боюсь спрашивать", "Он злится и переводит на меня", "Признался частично"]], ["Что ты делаешь?", ["Проверяю телефон и геолокацию", "Слежу и сравниваю", "Терплю и молчу", "Готовлюсь уходить"]], ["Чего хочешь?", ["Понять по фактам, измена или нет", "Один честный разговор по сценарию", "Решить, оставаться ли без доверия", "План, если подтвердится"]]]}, "nevybiraet": {"btn": "Он не определяет отношения", "q": "выберет ли он тебя или так и будет без обязательств", "mini": "«ОН НЕ ВЫБИРАЕТ МЕНЯ»", "result": "«Давай без ярлыков», «мне сейчас не до отношений», а сам пишет, приезжает и держит рядом. Ты ждёшь, что он дозреет и выберет. Мужчина, который хочет, не боится назвать тебя своей.", "questions": [["Сколько вы так общаетесь?", ["Недели", "Месяцы", "Год и больше", "То сходимся, то расходимся"]], ["Что он говорит про статус?", ["Без обязательств", "Сейчас не готов", "Мы же и так вместе", "Уходит от разговора"]], ["Как он себя ведёт?", ["Пишет и приезжает, когда удобно ему", "Ревнует, но не выбирает", "Тепло, потом пропадает", "Знакомит с друзьями, но без статуса"]], ["Что ты делаешь?", ["Жду и надеюсь", "Боюсь спугнуть вопросом", "Уже спрашивала, ответа нет", "Думаю уйти"]], ["Чего хочешь?", ["Прямой ответ о статусе", "Срок, после которого ухожу", "Что сказать, чтобы не унизиться", "Понять, выберет ли он"]]]}, "ostyl": {"btn": "Он остыл, пишет редко", "q": "почему он остыл и как ответить на его сообщение", "mini": "«ОН ОСТЫЛ»", "result": "Писал каждый день, теперь редко и холодно. Ты перечитываешь переписку и ищешь, где ошиблась. Чаще всего дело не в одном твоём сообщении. Дело в том, что он получил тебя слишком легко и перестал стараться.", "questions": [["Как давно вы общаетесь?", ["Недели", "Месяцы", "Полгода и больше", "Были отношения, теперь остыл"]], ["Как изменилась переписка?", ["Был каждый день, теперь раз в несколько дней", "Отвечает одним словом", "Отменяет встречи", "Пишет только ночью"]], ["Ты писала первой?", ["Да, несколько раз", "Один раз", "Нет, жду", "Пишу и удаляю"]], ["Что было перед холодом?", ["Близость", "Я показала чувства", "Ссора", "Ничего, просто остыл"]], ["Чего хочешь?", ["Чтобы он снова писал сам", "Что ответить на его сообщение", "Понять, это конец или нет", "Не унижаться и не бегать"]]]}, "onaostyla": {"btn": "Я мужчина, она остыла", "q": "почему она остыла и что делать дальше", "mini": "«ОНА ОСТЫЛА»", "result": "Она рядом, но холодная. Отвечает «всё нормально», а ты чувствуешь стену. Женщина остывает не за один день. Она долго говорила, её не слышали, и она замолчала. Ещё можно успеть, если перестать давить и начать слышать.", "questions": [["Как давно она холодная?", ["Недели", "Месяцы", "Годы", "После ссоры или события"]], ["Что дома сейчас?", ["Молчим как соседи", "Она всё время уставшая", "Нет близости", "Говорит, что хочет уйти"]], ["Ты пытался говорить?", ["Она уходит от разговора", "Ссоримся", "Боюсь начинать", "Говорили, стало хуже"]], ["Есть ли подозрение другого?", ["Нет", "Подозреваю", "Есть признаки", "Точно знаю"]], ["Чего хочешь?", ["Вернуть тепло", "Понять, это конец или нет", "Один разговор без ссоры", "Не потерять её окончательно"]]]}, "onaushla": {"btn": "Я мужчина, она ушла", "q": "есть ли шанс вернуть её и как не сделать хуже", "mini": "«ОНА УШЛА»", "result": "Она ушла или подала на развод, а ты хочешь вернуть. Сейчас главное не сделать хуже: не писать простыни, не умолять, не караулить. Женщина возвращается не к тому, кто бегает, а к тому, кто изменился и спокоен.", "questions": [["Как давно она ушла?", ["Дни", "Недели", "Месяцы", "Подала на развод"]], ["Вы общаетесь?", ["Нет, молчит", "Только по детям и делам", "Иногда тепло", "Она заблокировала"]], ["Что ты уже делал?", ["Писал и умолял", "Обещал измениться", "Молчал и ждал", "Пытался через друзей или родных"]], ["Есть ли у неё другой?", ["Нет", "Подозреваю", "Да", "Не знаю"]], ["Чего хочешь?", ["Вернуть её", "Понять, есть ли шанс", "Что написать и когда", "Пережить и жить дальше"]]]}};
+let COUNTRY=((QS0=>QS0.get('country')||'')(new URLSearchParams(location.search))).toUpperCase();
+let COUNTRY_FAILED=false;
+/* Country by IP with sequential fallbacks, ~1.6s total budget. Until the
+   country is known no price is shown (placeholder), so a Russian visitor
+   never sees euros/Stripe by mistake. ?country= override is instant. */
+function detectCountry(){
+ const sources=[['https://api.country.is/',d=>d.country,600],
+  ['https://get.geojs.io/v1/ip/country.json',d=>d.country,500],
+  ['https://ipwho.is/',d=>d.success===false?'':d.country_code,500]];
+ let i=0;
+ const next=()=>{
+  if(i>=sources.length){COUNTRY_FAILED=true;refreshPrices();return}
+  const [url,pick,ms]=sources[i++];
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),ms):null;
+  fetch(url,ctl?{signal:ctl.signal}:undefined).then(r=>r.json()).then(d=>{
+   if(timer)clearTimeout(timer);
+   const c=String(pick(d)||'').toUpperCase();
+   if(/^[A-Z]{2}$/.test(c)){COUNTRY=c;refreshPrices()}else next();
+  }).catch(()=>{if(timer)clearTimeout(timer);next()});
+ };
+ next();
+}
+if(!COUNTRY)detectCountry();
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},note:'Сейчас откроется WayForPay: «Личный разбор», 799 ₴. Оплата картой, сумма в гривнах.'},
+KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},note:'Сейчас откроется WayForPay: «Личный разбор», 9 200 ₸. Оплата картой, сумма в тенге. Материал отдельно и созвон оплачиваются через Stripe в тенге.'},
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Сейчас откроется Tribute: «Личный разбор», 1 900 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.'},
+BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Сейчас откроется Stripe: «Личный разбор», 64 BYN. Оплата картой, сумма в белорусских рублях. Материал отдельно (32 BYN) и созвон (160 BYN) тоже оплачиваются через Stripe в белорусских рублях.'}};
+const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
+/* UA/KZ ladder prices are shown in her currency. UA pays WayForPay in UAH
+   (material/call links created 2027-01-02); UA never falls back to Stripe.
+   KZ material/call pay by Stripe in KZT (links above). */
+function tierAvailable(tier){return true}
+function payInfo(tier){
+ if(!COUNTRY)return null;
+ const l=LOCAL[COUNTRY]&&LOCAL[COUNTRY][tier];
+ if(l)return {label:l.label,value:l.value,currency:l.currency,provider:l.provider,url:l.url,country:COUNTRY};
+ const e=EUR_PRICE[tier];if(!e)return null;
+ return {label:e.label,value:e.value,currency:'EUR',provider:'stripe',url:PAY[tier]||PAY.razbor,country:COUNTRY||''};
+}
+function priceLabel(tier){
+ if(!COUNTRY)return '…';
+ if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA')return '400 ₴';if(COUNTRY==='KZ')return '4 600 ₸';if(COUNTRY==='BY')return '32 BYN';return '€10.00'}
+ const info=payInfo(tier);if(!info)return '';
+ return info.label;
+}
+function payNote(){
+ if(!COUNTRY)return COUNTRY_FAILED?'Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.':'Определяем вашу страну для цены…';
+ const l=LOCAL[COUNTRY];if(l)return l.note;
+ return 'Сейчас откроется Stripe: «Личный разбор», €19.99. Оплата картой, сумма в евро.';
+}
+function genericPayNote(){
+ if(!COUNTRY)return payNote();
+ if(COUNTRY==='RU')return 'Оплата в рублях через Tribute: карты МИР, Visa и Mastercard, T-Pay, SberPay.';
+ if(COUNTRY==='UA')return 'Оплата в гривнах через WayForPay.';
+ if(COUNTRY==='KZ')return 'Личный разбор - WayForPay в тенге. Материал отдельно и созвон - Stripe в тенге.';
+ if(COUNTRY==='BY')return 'Оплата в белорусских рублях через Stripe: разбор 64 BYN, материал отдельно 32 BYN, созвон 160 BYN.';
+ return 'Оплата в евро через Stripe.'}
+function refreshPrices(){
+ document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});
+ document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=e.dataset.paynote==='generic'?genericPayNote():payNote()});
+ document.querySelectorAll('[data-start-price]').forEach(e=>{e.textContent=COUNTRY?priceLabel('razbor'):'в вашей валюте'});
+ document.querySelectorAll('[data-tier]').forEach(e=>{e.style.display=tierAvailable(e.dataset.tier)?'':'none'});
+ document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display='none'});
+ if(typeof maybeTrackPrice==='function')maybeTrackPrice();
+}
+const EUROZONE=['AT','BE','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT','LU','MT','NL','PT','SK','SI','ES'];
+const THERAPY={
+ UA:{cur:'₴',single:['2 200 ₴','https://secure.wayforpay.com/button/b263a56dacb40'],packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94','1 975 ₴ за сессию'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d','≈1 749 ₴ за сессию'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5','≈1 533 ₴ за сессию']]},
+ KZ:{cur:'₸',single:['23 000 ₸','https://buy.stripe.com/28E6oJ56yh0l8VA1Oo3ZK26'],packs:[['4 сессии','82 800 ₸','https://secure.wayforpay.com/button/bb25dc8e1af9f','20 700 ₸ за сессию'],['8 сессий','147 200 ₸','https://secure.wayforpay.com/button/bc9b7f34998e3','18 400 ₸ за сессию'],['12 сессий','193 200 ₸','https://secure.wayforpay.com/button/b22d8cd484dec','16 100 ₸ за сессию']]},
+ BY:{cur:'BYN',single:['160 BYN','https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'],packs:[['4 сессии','580 BYN','https://buy.stripe.com/fZu4gBdD425r0p48cM3ZK1x','145 BYN за сессию'],['8 сессий','1 030 BYN','https://buy.stripe.com/28EcN7dD4aBXefU64E3ZK1y','≈129 BYN за сессию'],['12 сессий','1 350 BYN','https://buy.stripe.com/bJe4gBgPg7pLefUakU3ZK1z','≈113 BYN за сессию']]},
+ RU:{cur:'₽',single:['4 700 ₽','https://web.tribute.tg/p/IUs'],packs:[['4 сессии','16 900 ₽','','4 225 ₽ за сессию'],['8 сессий','29 900 ₽','','≈3 738 ₽ за сессию'],['12 сессий','39 400 ₽','','≈3 283 ₽ за сессию']]},
+ EUR:{cur:'€',single:['€49.99','https://buy.stripe.com/28EfZj42ufWhgo264E3ZK1m'],packs:[['4 сессии','€179.99','https://buy.stripe.com/7sYaEZgPgbG1fjYakU3ZK1o','≈€45 за сессию'],['8 сессий','€319.99','https://buy.stripe.com/bJefZjdD4cK5fjY8cM3ZK1q','≈€40 за сессию'],['12 сессий','€419.99','https://buy.stripe.com/6oUfZjcz08tPefU78I3ZK1s','≈€35 за сессию']]},
+ USD:{cur:'$',single:['$50','https://buy.stripe.com/7sYdRb7eGfWh4Fk78I3ZK23'],packs:[['4 сессии','$180','https://buy.stripe.com/28EaEZbuWdO91t88cM3ZK1p','$45 за сессию'],['8 сессий','$320','https://buy.stripe.com/5kQeVffLc25rdbQ3Ww3ZK1r','$40 за сессию'],['12 сессий','$420','https://buy.stripe.com/cNi8wR7eGfWhdbQfFe3ZK1t','$35 за сессию']]}};
+function therapyHTML(){return `<div class="card"><p><b>Если одной сессии мало - личная терапия со мной</b></p>
+ <p>Созвон выше - это разбор плюс одна встреча 60 минут по вашей ситуации. Терапия - другое: работа по шагам раз в неделю, сессия 60 минут, аудио без камеры. Консультация с материалом на сайте - отдельный формат, здесь я предлагаю именно терапию.</p>
+ <p>Если вы возвращаетесь в одну и ту же точку снова и снова, одного разбора мало. Начать можно с одной сессии, дальше пакеты - 4, 8 или 12 сессий. Если в течение 7 дней после первой сессии возьмёте пакет, её цена засчитается.</p>
+ <button class="btn quiet" onclick="showTherapy(this)">Показать пакеты терапии</button>
+ <div id="therapyPacks"></div></div>`}
+function showTherapy(btn){
+ track('therapy_view',{country:COUNTRY||''});
+ const box=document.getElementById('therapyPacks');if(!box)return;
+ if(!COUNTRY){box.innerHTML='<p class="small">Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_unknown_country\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
+ const t=THERAPY[COUNTRY]||(EUROZONE.includes(COUNTRY)?THERAPY.EUR:THERAPY.USD);
+ const dmBtn=(label,ctx)=>`<a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'${ctx}'})">${label} - написать мне</a>`;
+ const single=t.single[1]
+  ?`<a class="btn" href="${t.single[1]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'1 сессия',country:'${COUNTRY||''}'})">Первая сессия терапии, 60 минут · ${t.single[0]}</a>`
+  :dmBtn('Первая сессия терапии, 60 минут · '+t.single[0],'therapy_single_dm');
+ box.innerHTML=single+t.packs.map((x,i)=>{
+   const main=i===1?' · основной':'';
+   return x[2]
+    ?`<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]}${main} · ${x[1]}<br><span class="small">${x[3]}</span></a>`
+    :dmBtn('Терапия, '+x[0]+main+' · '+x[1]+' ('+x[3]+')','therapy_pack_dm');
+  }).join('')
+  +'<p class="small">После оплаты напишите мне в Telegram - согласуем время первой сессии. Пакеты 8 и 12 можно двумя платежами. Перенос сессии не позже чем за 24 часа.</p>'
+  +(COUNTRY==='RU'?'<p class="small">Пакеты в рублях пока оформляю лично в Telegram: напишите мне, пришлю ссылку на оплату. Одна сессия оплачивается сразу по кнопке выше.</p>':'');
+ if(btn)btn.style.display='none';
+}
+function animatePrices(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('.price-num').forEach(el=>{const t=parseFloat(el.dataset.val||'0');if(!t)return;const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/650),e=1-Math.pow(1-k,3);el.textContent=(t*e).toFixed(2).replace('.',',');if(k<1)requestAnimationFrame(step);else el.textContent=t.toFixed(2).replace('.',',')};requestAnimationFrame(step)})}
+const PAY={razbor:"https://buy.stripe.com/9B6bJ3cz0bG17Rw9gQ3ZK1l",call:"https://buy.stripe.com/28EfZj42ufWhgo264E3ZK1m",mini:"https://buy.stripe.com/dRm6oJ9mO9xTfjY9gQ3ZK1n"};
+let slug=null,idx=-1,answers=[],midwayShown=false,freeTexts={};
+const ICONS={"deti": "🧒", "razvod": "⚖️", "molchit": "🔇", "zabyt": "💭", "drugaya": "💔", "kachali": "🎢", "ryadom": "🧊", "obeschaet": "🗣", "gody": "⏳", "izmena": "🔍", "nevybiraet": "🚪", "ostyl": "📉", "onaostyla": "🧊", "onaushla": "🚶"};
+const PHOTO='img/d76e0731547b.jpg';
+const app=document.getElementById('app');
+function render(html){document.querySelectorAll('body>.stickybar').forEach(el=>el.remove());app.innerHTML=html;const sb=app.querySelector('.stickybar');if(sb)document.body.appendChild(sb);window.scrollTo(0,0);app.classList.remove('screen-in');void app.offsetWidth;app.classList.add('screen-in');refreshPrices();animatePrices()}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+const QS=new URLSearchParams(location.search);
+const SRC={source:QS.get('source')||QS.get('utm_source')||'direct',campaign:QS.get('campaign')||QS.get('utm_campaign')||'',content_id:QS.get('content_id')||'',entry:QS.get('entry')||QS.get('pain')||'',
+ utm_source:QS.get('utm_source')||'',utm_medium:QS.get('utm_medium')||'',utm_campaign:QS.get('utm_campaign')||'',pain:QS.get('pain')||QS.get('entry')||''};
+function saveProgress(){try{localStorage.setItem('b4h_progress',JSON.stringify({schema_version:1,slug,idx,answers,midwayShown,freeTexts,updated_at:Date.now()}))}catch(e){}}
+function restoreProgress(){try{const d=JSON.parse(localStorage.getItem('b4h_progress')||'null');
+ if(d&&d.slug&&DATA[d.slug]&&Array.isArray(d.answers)){slug=d.slug;idx=d.idx;answers=d.answers;midwayShown=!!d.midwayShown;freeTexts=d.freeTexts||{};return true}}catch(e){}return false}
+function resetDiagnostic(){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];midwayShown=false;freeTexts={};}
+function checkPaidReturn(){
+ const paid=QS.get('paid');if(!paid)return;
+ let value=parseFloat(QS.get('value')||''),currency=QS.get('currency')||'';
+ if(!(value>0)&&payInfo(paid)){value=payInfo(paid).value;currency=payInfo(paid).currency}
+ const key='b4h_purchase_'+paid+'_'+(value||'')+'_'+currency;
+ try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
+ const params={product:paid};if(value>0){params.value=value;params.currency=currency}
+ track('purchase',params);track('purchase_return',params);
+ try{fbq('track','Purchase',value>0?{value,currency}:{})}catch(e){}
+}
+function start(){track('app_open',SRC);checkPaidReturn();
+ try{const done=JSON.parse(localStorage.getItem('b4h_done')||'null');
+ if(done&&done.slug&&DATA[done.slug]){slug=done.slug;answers=done.answers||[];freeTexts=done.freeTexts||{};
+  render(`<h1>Ваш результат диагностики</h1><p>Можно вернуться к предложению или пройти диагностику заново.</p>
+  <button class="btn main" onclick="result4()">Вернуться к моему результату</button>
+  <button class="btn" onclick="localStorage.removeItem('b4h_done');localStorage.removeItem('b4h_progress');slug=null;answers=[];freeTexts={};situations()">Начать заново</button>`);return}}catch(e){}
+ if(SRC.entry&&DATA[SRC.entry]){pick(SRC.entry);return}
+ if(restoreProgress()){track('diagnostic_resumed');
+  render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><h1>Продолжить предварительную диагностику?</h1>
+  <p>Ваши ответы сохранены. Можно продолжить с того места, где вы остановились, или начать заново.</p>
+  <button class="btn main" onclick="question()">Продолжить</button>
+  <button class="btn" onclick="if(confirm('Начать заново? Сохранённые ответы будут очищены.')){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];freeTexts={};situations()}">Начать заново</button>`);return}render(`<div class="intro-video-wrap"><div class="who-video"><video src="img/roman-intro.mp4" data-fallback="img/1798899095476.mp4" data-track="intro_video_play" poster="img/roman-intro.jpg" preload="none" playsinline title="Роман Вельд о диагностике"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="Посмотреть видео Романа, 34 секунды, со звуком">▶</button></div><p class="intro-video-cap">▶ Роман Вельд, 34 секунды, со звуком</p></div><div style="text-align:center"><span class="badge">BACK4HEART · ПРЕДВАРИТЕЛЬНАЯ ДИАГНОСТИКА</span></div><h1>Он молчит, возвращается, но не выбирает?</h1>
+<p>Бесплатная диагностика для женщин после расставания, развода или в отношениях, где тепла нет. Выберите свою ситуацию и ответьте на 6 вопросов - это около 2 минут.</p>
+<p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-start-price>в вашей валюте</span>.</p>
+<button class="btn main" onclick="situations()">ПРОЙТИ БЕСПЛАТНУЮ ДИАГНОСТИКУ</button>
+<p class="small">Роман Вельд · back4heart. Бесплатно и без обязательств.</p>`)}
+let showAll=false;
+function situations(){track('diagnostic_start');
+ const pop=['razvod','deti','molchit','zabyt','kachali','ryadom'];
+ const entries=Object.entries(DATA).filter(([k])=>showAll||pop.includes(k));
+ render('<img class="face sm" src="'+PHOTO+'" alt="Роман Вельд"><h1>Что у вас сейчас?</h1>'+entries.map(([k,v])=>`<button class="btn" onclick="pick('${k}')"><span class="ico">${ICONS[k]||'💬'}</span>${esc(v.btn)}</button>`).join('')+(showAll?'':'<button class="btn" onclick="showAll=true;situations()">Другая ситуация</button>'))}
+function pick(k){slug=k;track('situation_pick',Object.assign({situation:k},SRC));idx=-1;answers=[];midwayShown=false;saveProgress();question()}
+function question(){
+ const total=DATA[slug].questions.length+1;
+ let q,opts;
+ if(idx==-1){q='Есть ли угрозы, преследование, контроль денег или страх рядом с ним?';opts=['Нет, такого нет','Контролирует и давит, но без угроз','Есть угрозы, преследование или насилие, мне страшно','Боюсь его реакции, если скажу честно']}
+ else{q=DATA[slug].questions[idx][0];opts=DATA[slug].questions[idx][1]}
+ render(`<div class="prog"><i style="width:${(idx+2)/total*100}%"></i></div>
+ <div class="dots">${Array.from({length:total},(_,i)=>`<i class="${i<idx+2?'on':''}"></i>`).join('')}</div><p class="small" style="text-align:center">${idx+2} из ${total}</p><h1 style="font-size:22px">${esc(q)}</h1>`+
+ [...opts,'Ни один вариант не подходит - опишу своими словами'].map((o,i)=>`<button class="btn${answers[idx+1]===i?' sel':''}" onclick="answer(${i},this)">${esc(o)}</button>`).join('')+`<div id="freebox" style="display:${answers[idx+1]===opts.length?'block':'none'}">
+ <p class="small">Опишите своими словами, что происходит. Можно коротко, так, как вы сами это понимаете.</p>
+ <textarea id="freetext" maxlength="1500" rows="4" style="width:100%;border-radius:14px;padding:14px;background:rgba(36,28,21,.85);color:#f2ead9;border:1px solid #6b5836" oninput="freeTexts[idx]=this.value;saveProgress();document.getElementById('fcnt').textContent=this.value.length+' / 1500'">${esc(freeTexts[idx]||'')}</textarea>
+ <p class="small" id="fcnt">${(freeTexts[idx]||'').length} / 1500</p>
+ <button class="btn main" onclick="answerNow(${opts.length})">Продолжить</button></div>
+ <button class="btn" onclick="back()">← Назад</button>`) }
+function back(){track('back_navigation');if(idx==-1){situations();return}idx--;saveProgress();question()}
+let busy=false;
+function answer(i,btn){
+ if(busy)return;busy=true;
+ if(btn){btn.classList.add('sel');document.querySelectorAll('.btn').forEach(b=>b.disabled=true)}
+ setTimeout(()=>{busy=false;
+  const totalOpts=(idx==-1?4:DATA[slug].questions[idx][1].length);
+  if(i===totalOpts){answers[idx+1]=i;saveProgress();const fb=document.getElementById('freebox');if(fb){fb.style.display='block';document.querySelectorAll('.btn').forEach(b=>b.disabled=false);return}}
+  answerNow(i)},420)}
+function answerNow(i){track('question_answer',{question:idx+1,answer:i});
+ // Свободный ответ на вопросе безопасности - это не подтверждение угрозы.
+ // Сохраняем описание и продолжаем; варианты с прямым указанием риска останавливают обычную воронку.
+ if(idx==-1&&i===4){answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx,answer_type:'free_text'});question();return}
+ if(idx==-1&&(i===2||i===3)){track('safety_stop',{answer:i});resetDiagnostic();render(`<h1>Стоп. Сначала безопасность</h1>
+ <p>Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.</p>
+ <p>PDF-разбор проблему безопасности не решит. Мы не будем предлагать обычный разбор, пока вопрос безопасности не прояснён.</p><button class="btn" onclick="start()">В начало</button>`);return}
+ answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx});
+ const half=Math.floor(DATA[slug].questions.length/2);
+ if(idx===half&&!midwayShown){midwayShown=true;
+  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд"><div class="waitdots">•••</div><p style="text-align:center">Фиксирую первые ответы…</p>`);
+  setTimeout(midway,900);return}
+ if(idx<DATA[slug].questions.length)question();else{track('diagnostic_complete',SRC);try{localStorage.removeItem('b4h_progress')}catch(e){}loading()}}
+function midway(){track('midway_view');const left=DATA[slug].questions.length-idx;
+ render(`<p class="small">Промежуточный экран</p>
+ <h1>Вы уже на полпути</h1>
+ <p>Вы уже указали: ${esc(DATA[slug].questions.slice(0,idx).map((qq,i)=>answers[i+1]!==undefined?((qq[1][answers[i+1]]||'ничего из предложенного')||'ничего из предложенного не подходит'):null).filter(Boolean).join('; ').toLowerCase())}. Это только часть исходной информации, а не вывод о вашей ситуации.</p>
+ <p>Отвечайте так, как бывает чаще всего, а не так, как хотелось бы. Осталось ещё ${left} вопроса.</p>
+ <button class="btn main" onclick="question()">Продолжить</button>
+ <button class="btn" onclick="back()">← Назад</button>`)} 
+function loading(){
+ const steps=['Собираем выбранные вами ответы','Формируем краткое предварительное резюме','Отмечаем, какой информации пока не хватает','Готовим результат диагностики'];
+ let i=0;
+ render(`<div class="ring"></div><h1 style="font-size:22px;text-align:center">Готовим предварительный результат…</h1>
+ <div class="prog"><i id="loadbar" style="width:5%"></i></div>
+ <p id="loadstep">${steps[0]}</p><p class="small">Не закрывайте экран, это займёт несколько секунд.</p>`);
+ const timer=setInterval(()=>{i++;
+  if(i<steps.length){document.getElementById('loadstep').textContent=steps[i];
+   document.getElementById('loadbar').style.width=((i+1)/steps.length*100)+'%'}
+  else{clearInterval(timer);result()}},1100)}
+function refCode(){return slug+'_'+answers.join('')}
+
+const FOCUS={"deti": "Здесь сначала нужен не прыжок в пустоту, а расчёт: деньги, жильё, помощь с детьми и срок. И отдельно честный взгляд, что дети уже видят дома сейчас.", "razvod": "Здесь решение надо принимать по фактам и с датой, а не на эмоциях после ссоры: что повторяется, что обещано и что сделано действиями.", "molchit": "В этой ситуации важно оценивать не его предполагаемые чувства, а отсутствие взаимной инициативы и то, как долго вы готовы оставаться в неопределённости.", "zabyt": "Здесь главный вопрос не он, а что именно держит вас: сам человек, незакрытый разговор или надежда, что всё можно вернуть. От этого зависит, что делать дальше.", "drugaya": "Здесь важно смотреть не на то, счастлив ли он с другой, а на то, что его появление в вашей жизни даёт ему и что забирает у вас.", "kachali": "Здесь картина строится на цикле: появление, тепло, исчезновение. Важно оценить не отдельные сообщения, а весь цикл и вашу роль в нём.", "ryadom": "Здесь важно отделить совместный быт от близости: человек рядом физически ещё не значит, что вы не одна в этих отношениях.", "obeschaet": "Здесь оценивать нужно не обещания, а разрыв между словами и повторяющимися действиями за срок, который вы уже дали.", "gody": "Здесь главный счёт не его поведение, а ваши годы: сколько уже вложено и сколько вы готовы вложить ещё без изменений.", "izmena": "Здесь важно отделить факты от подозрений: что вы видели сами, что додумывает тревога и какой проверки вам не хватает для решения.", "nevybiraet": "Здесь важно смотреть на выбор действиями: кого он выбирает, когда нужно что-то решить, а не что говорит, когда удобно.", "ostyl": "Здесь важно понять, это усталость и быт, которые можно оживить, или он уже вышел из отношений и просто не сказал.", "onaostyla": "Здесь важно отделить её усталость от потери интереса и смотреть на её действия, а не на ваши попытки вернуть прежнее тепло давлением.", "onaushla": "Здесь важно понять, что именно она закрыла: отношения, надежду на изменения или способ общения, и есть ли дверь, которую не стоит ломать."};
+const WHY=["Это задаёт срок и цену ожидания: чем дольше неопределённость, тем дороже она обходится вам, а не ему.", "Это показывает, с чего всё началось и была ли причина в конфликте или в его выборе дистанцироваться.", "Это ваша часть картины: ваши действия влияют на то, нужно ли ему вообще что-то решать.", "Это его наблюдаемое поведение. По нему, а не по догадкам о чувствах, можно судить о выборе.", "Это то, что вы хотите получить на выходе. От этого зависит, какой план вообще имеет смысл."];
+const MISSING={"deti": "Не хватает: точного расчёта денег и жилья, кто может помочь с детьми, как дети реагируют дома и что будет для вас точкой решения.", "razvod": "Не хватает: хронологии ссор и обещаний, что уже пробовали менять и чем это заканчивалось, и расчёта денег и жилья при уходе.", "molchit": "Не хватает: точной хронологии последних сообщений, кто писал последним и что именно, как он обычно ведёт себя после ссор, были ли раньше подобные периоды молчания и чем они заканчивались.", "zabyt": "Не хватает: как закончились отношения, был ли закрывающий разговор, есть ли контакт сейчас и что вы проверяете в его соцсетях.", "drugaya": "Не хватает: когда он появляется, что пишет, знает ли другая женщина о вас и что вы отвечаете.", "kachali": "Не хватает: длины цикла, кто первым возвращается после исчезновения и что происходит в тёплой фазе.", "ryadom": "Не хватает: как выглядит обычный день рядом, есть ли разговоры не о быте и попытки с вашей стороны и его реакция.", "obeschaet": "Не хватает: конкретных обещаний с датами, что было сделано и что нет, и срока, который вы уже давали.", "gody": "Не хватает: сколько лет в таком режиме, что менялось за это время и что будет для вас точкой решения.", "izmena": "Не хватает: фактов, которые вы видели сами, отдельно от подозрений, и его объяснений по каждому факту.", "nevybiraet": "Не хватает: ситуаций выбора с датами, кого он выбрал действиями и что говорил при этом.", "ostyl": "Не хватает: когда началось охлаждение, что было до него и как он реагирует на близость и разговоры.", "onaostyla": "Не хватает: когда началось охлаждение, её реакции на ваши попытки и есть ли у неё силы и желание что-то менять.", "onaushla": "Не хватает: её последних слов дословно, причин ухода с её стороны и был ли контакт после."};
+const CONCL={"deti": "По вашим ответам решение упирается в детей, деньги и страх не потянуть одной. Что из этого главное и что реально потянуть, проверим по фактам и расчёту, а не по догадкам.", "razvod": "По вашим ответам вопрос развода уже стоит, но пока нет даты и проверки действиями. Без этого угрозы разводом перестают работать.", "molchit": "По вашим ответам видно, что инициатива сейчас распределена неравномерно, а причина молчания пока не установлена.", "zabyt": "По вашим ответам видно, что связь закончилась, а внутренняя привязанность ещё нет. Это разные вещи, и работать нужно со второй.", "drugaya": "По вашим ответам видно, что он уже в других отношениях, а контакт с вами сохраняет. Что это значит для вас, важнее, чем его мотивы.", "kachali": "По вашим ответам виден повторяющийся цикл появления и исчезновения. Оценивать нужно цикл целиком, а не тёплую фазу.", "ryadom": "По вашим ответам видно, что физическая близость есть, а эмоциональной не хватает. Это не обязательно конец, но это уже не норма.", "obeschaet": "По вашим ответам виден разрыв между обещаниями и повторяющимися действиями. Срок, который вы уже дали, часть картины.", "gody": "По вашим ответам главный счёт это ваши годы в неопределённости. Вопрос не только в нём, а в цене ещё одного года.", "izmena": "По вашим ответам пока есть подозрения и часть фактов, но не доказанная измена. Смешивать их опасно для решения.", "nevybiraet": "По вашим ответам видно, что определённости в выборе нет. Слова и действия здесь нужно проверять отдельно.", "ostyl": "По вашим ответам видно охлаждение, но пока нельзя утверждать, усталость это или выход из отношений.", "onaostyla": "По вашим ответам видно её охлаждение, но причина пока не установлена. Давление здесь обычно усиливает дистанцию.", "onaushla": "По вашим ответам видно, что она закрыла отношения или способ общения. Пока нельзя утверждать, есть ли дверь обратно."};
+function dynamicConclusion(d){
+ const a=answers.slice(1);
+ const txt=i=>(a[i]!==undefined&&d.questions[i])?(d.questions[i][1][a[i]]||''):'';
+ const dur=txt(0),ctx=txt(1),mine=txt(2),his=txt(3),goal=txt(4);
+ const low=x=>x.charAt(0).toLowerCase()+x.slice(1);
+ let parts=[];
+ if(dur)parts.push('По сроку картина такая: '+low(dur)+'. Чем дольше длится неопределённость, тем дороже она обходится вам, а не ему.');
+ if(mine)parts.push('С вашей стороны сейчас: '+low(mine)+'. Это влияет на то, нужно ли ему вообще что-то решать: пока вы ждёте без срока, у него нет причины менять поведение.');
+ if(his)parts.push('С его стороны вы отметили: '+low(his)+'. Судить стоит по этому наблюдаемому поведению, а не по догадкам о его чувствах.');
+ if(ctx)parts.push('Контекст, в котором всё происходит: '+low(ctx)+'.');
+ const all=(dur+' '+ctx+' '+mine+' '+his).toLowerCase();
+ if(/год|лет|давно|много раз|сбилась|годами/.test(all))parts.push('Это уже не короткий эпизод, а повторяющийся сценарий. Здесь нужен срок и проверка действиями, а не ещё одно ожидание.');
+ else if(/недел|дн|пару|месяц/.test(all))parts.push('Срок пока короткий, и именно сейчас важно не закрепить ожидание без срока как норму.');
+ if(/писала|пишу|удаляю|плакала|контролирую|проверяю|слежу/.test(all))parts.push('Видно, что основная работа сейчас на вас: вы проверяете, пишете, ждёте. Это не ваша вина, но это та часть, которую можно изменить первой.');
+ if(/молчит|тишина|исчез|пропадает|холод|онлайн/.test(all))parts.push('Его молчание или холод - это тоже ответ действиями, даже если словами он ничего не сказал. Что за ним стоит, по диагностике утверждать нельзя: это одна из гипотез для разбора.');
+ if(/обеща|изменится|уйдёт от неё|особенная/.test(all))parts.push('Обещания здесь нужно отделить от действий с датами: что было обещано, что сделано и что повторилось.');
+ if(goal)parts.push('Ваша цель: '+low(goal)+'. План имеет смысл только под эту цель, а не общий совет из интернета.');
+ parts.push('Это предварительный вывод только по этим ответам. Почему он так себя ведёт, по диагностике утверждать нельзя - это гипотезы. В личном разборе я проверю их по вашей полной истории: хронологии, его словам и действиям с датами.');
+ return parts.join(' ');
+}
+function variantText(d){
+ const a=answers.slice(1);
+ const mine=d.questions.map((qq,i)=>a[i]!==undefined?(qq[1][a[i]]||'ничего из предложенного не подходит'):null).filter(Boolean);
+ const facts=mine.slice(0,3).map(x=>x.charAt(0).toLowerCase()+x.slice(1));
+ const head='Предварительная диагностика: ваша картина по ответам';
+ const body='Вы указали: '+facts.join('; ')+'. '+(FOCUS[slug]||'');
+ const factors=mine.slice(0,4).map((x,i)=>({fact:x,why:'Это ответ на вопрос «'+d.questions[i][0]+'». Он важен, потому что задаёт фактическую рамку ситуации, а не догадки о мотивах.'}));
+ return {head,body,mine,factors,missing:MISSING[slug]||''};
+}
+function goalStep(goal){
+ const g=(goal||'').toLowerCase();
+ if(g.includes('перестать')||g.includes('отпустить')||g.includes('забыть')||g.includes('уйти'))
+  return 'Ваша цель выйти из ожидания. Тогда следующий шаг не сообщение ему, а срок и план для себя: что вы делаете в ближайшие 7 дней без проверки его онлайна и что будет точкой решения. В разборе я составлю такой план под вашу историю.';
+ if(g.includes('написать')||g.includes('ответить')||g.includes('вернуть')||g.includes('шанс'))
+  return 'Ваша цель понять, стоит ли писать первой и как. Тогда важно не сообщение само по себе, а его цена: что вы напишете, какой срок даёте на ответ действиями и что делаете, если ответа нет. В разборе я дам точную формулировку и срок под вашу ситуацию.';
+ if(g.includes('понять')||g.includes('конец')||g.includes('стоит ли')||g.includes('смысл'))
+  return 'Ваша цель - понять, завершились ли отношения. Это нельзя установить по одному сообщению или знаку: важны хронология, инициатива и последующие действия. В разборе я сопоставлю эти факты и обозначу, что можно заключить, а что пока остаётся неизвестным.';
+ return 'Следующий шаг зависит от вашей цели. В персональном разборе я учту её вместе с хронологией и конкретными действиями, а не буду подменять вашу ситуацию общим советом.';
+}
+
+let offerSeen=false,priceSeen=false,videoPlayTracked=false;
+function playRomanVideo(btn){const row=btn.closest('.who-row,.intro-video-wrap');const v=row?row.querySelector('video'):null;if(!v)return;
+ track(v.dataset.track||'video_play')
+ row.classList.add('playing');btn.style.display='none';v.controls=true;
+ /* Compressed video/roman-video.mp4 is the primary source; until that
+    binary is uploaded to the repo, fall back to the original already
+    in images/ so the tap always plays. */
+ const tryFallback=()=>{const fb=v.dataset&&v.dataset.fallback;
+  if(fb&&!v.dataset.tried){v.dataset.tried='1';v.src=fb;v.load();
+   const p=v.play();if(p&&p.catch)p.catch(()=>{btn.style.display='flex'});return true}return false};
+ v.onerror=()=>{tryFallback()};
+ const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{if(!tryFallback())btn.style.display='flex'})}
+function trackOfferOnce(){if(offerSeen)return;offerSeen=true;track('offer_view')}
+function maybeTrackPrice(force){if(priceSeen)return;const label=priceLabel('razbor');if(!/\d/.test(label))return;
+ const pr=document.getElementById('offerPrice');
+ if(pr){const q=pr.getBoundingClientRect();if(!(q.top<innerHeight&&q.bottom>0))return}else if(!force)return;
+ priceSeen=true;const info=payInfo('razbor');track('price_view',info?{value:info.value,currency:info.currency}:{})}
+function trackPriceOnce(force){maybeTrackPrice(force)}
+function dmLineHTML(){return `<p class="small" style="text-align:center">Вопрос по оплате или доступу? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'payment_help'})" style="color:#e8c87a">Напишите мне в Telegram</a> - помогу с оплатой и доступом.</p>`}
+function afterPayHTML(){return `<p class="small after-pay"><b>Что будет после оплаты:</b> я пришлю анкету в Telegram и на почту. Отвечать можно письменно или голосовыми, имена можно менять - вашу историю читаю только я. Аудио моим голосом 7-12 минут и PDF пришлю в течение 24 часов после ваших ответов. Если что-то не открылось, напишите мне в личку и пришлите подтверждение оплаты - разберёмся вручную. Возврат в течение 7 дней: просто напишите мне в личку.</p>`}
+const RAZBOR_AUDIO_SAMPLE='';
+function samplePreviewHTML(){return `<p style="margin:12px 0 2px"><b>Вот так выглядит мой личный разбор</b><br><span class="small">Первая страница учебного обезличенного примера, имена изменены. Это не шаблон для всех: ваш разбор я соберу по вашей анкете.</span></p><div class="sample-preview"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAWgBaAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAKbAT8DASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKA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AFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAf/Z" alt="Первая страница учебного обезличенного примера личного разбора"></div>${RAZBOR_AUDIO_SAMPLE?`<p class="small">Фрагмент аудио из обезличенного разбора:</p><audio controls preload="none" src="${RAZBOR_AUDIO_SAMPLE}" style="width:100%"></audio>`:''}<button class="btn quiet" onclick="openSample()">Посмотреть пример разбора полностью</button>`}
+function offerBlockHTML(d){
+ const last=d.questions.length-1;
+ const goal=(d.questions[last][1][answers[last+1]]||freeTexts[last]||'').trim();
+ return `<div class="card main-tier offer-first" id="offerBlock">
+ <div class="who-row"><div class="who-video"><video src="video/roman-video.mp4" data-fallback="images/1798387372260.mp4" poster="${PHOTO}" preload="none" playsinline title="Видеообращение Романа"></video><button type="button" class="who-play" onclick="playRomanVideo(this)" aria-label="Посмотреть видео Романа">▶</button></div><p><b>Роман Вельд, коуч по отношениям, разбор делаю сам</b><br><span class="who-video-label">▶ Посмотреть видео Романа, со звуком</span></p></div>
+ <p class="tier-price" id="offerPrice"><span data-price="razbor">…</span></p>
+ <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button>
+ <p class="offer-q">Ваш вопрос: ${esc(d.q)}.${goal?' Вы хотите: '+esc(goal.charAt(0).toLowerCase()+goal.slice(1))+'.':''}</p>
+ <ul class="offer-points">
+ <li>После оплаты придёт анкета - отвечаете письменно или голосовым, как удобно.</li>
+ <li>Я сам изучу вашу историю: хронологию, его слова против действий.</li>
+ <li>Пришлю аудио моим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён.</li>
+ <li>Срок честно: готово в течение 24 часов после ваших ответов. От оплаты это 24 часа плюс время, пока вы отвечаете на анкету. Быстрее не обещаю.</li>
+ </ul>
+ <p class="small" data-paynote>Определяем вашу страну для цены…</p>
+ ${afterPayHTML()}
+ ${samplePreviewHTML()}
+ <button class="btn quiet" onclick="saveToBot()">Прислать вывод и пример в Telegram</button>
+ <p class="small" style="text-align:center;margin:2px 0">Придёт вывод по вашим ответам и пример разбора. Без обязательств.</p>
+</div>
+ <button class="btn quiet" onclick="result4()">Другие форматы тише: только материал, разбор с созвоном, терапия</button>
+ ${dmLineHTML()}`}
+function reviewsHTML(compact){return `<p style="margin:10px 0 2px"><b>Отзывы моих клиенток</b> <span class="small">анонимно, листайте вбок</span></p><div class="revs${compact?' compact':''}">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>`}
+function watchOffer(){const el=document.getElementById('offerBlock');const pr=document.getElementById('offerPrice');if(!el)return;
+ const check=()=>{const r=el.getBoundingClientRect();const offerVisible=r.top<innerHeight&&r.bottom>0;if(offerVisible)trackOfferOnce();
+  const sb=document.querySelector('body>.stickybar');if(sb)sb.classList.toggle('hide',offerVisible);
+  if(pr){const q=pr.getBoundingClientRect();if(q.top<innerHeight&&q.bottom>0)maybeTrackPrice()}};
+ check();requestAnimationFrame(check);setTimeout(check,350);
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(e.target===el)trackOfferOnce();if(e.target===pr)maybeTrackPrice()}})},{threshold:[0,0.1,0.5]});
+  io.observe(el);if(pr)io.observe(pr);addEventListener('scroll',check,{passive:true})}}
+function result(){const d=DATA[slug];track('result_view');
+  const v=variantText(d);
+  const selected=v.mine.slice(0,5);
+  render(`<div class="result-top" style="text-align:center">
+  <h1>${esc(CONCL[slug]||dynamicConclusion(d))}</h1>
+  <p class="small echo">Ваша ситуация: ${esc(d.btn.toLowerCase())}. Вы ответили: ${esc(selected.slice(0,2).join('; ').toLowerCase())}.</p></div>
+  ${offerBlockHTML(d)}
+  ${reviewsHTML(true)}
+  <div class="card">
+   <p><b>Что видно по вашим ответам</b></p>
+   <p>${esc(dynamicConclusion(d))}</p>
+   <p>Вы обратились с вопросом: ${esc(d.q)}.</p>
+   <p>${esc(FOCUS[slug]||'')}</p>
+   <p><b>Что важно с учётом вашей цели</b></p>
+   <p>${esc(goalStep((d.questions[d.questions.length-1][1][answers[d.questions.length]]||'') + ' ' + (freeTexts[d.questions.length-1]||'')))}</p>
+   <p class="small">Вы указали: ${esc(selected.join('; ').toLowerCase())}. Это предварительное наблюдение по вашим ответам, а не вывод о мыслях или намерениях другого человека.</p>
+   ${Object.values(freeTexts).filter(Boolean).length?`<p><b>Ваше описание ситуации</b></p>${Object.entries(freeTexts).filter(([k,v])=>v).map(([k,v])=>`<p>«${esc(v)}»</p>`).join('')}`:''}
+  </div>
+  <div class="card">
+   <p><b>Чего пока не хватает для точного вывода</b></p>
+   <p>${esc(v.missing)}</p>
+   <p class="small">Диагностика основана только на ответах, которые вы дали сейчас. Она не устанавливает, что партнёр чувствует, не подтверждает измену и не предсказывает, вернётся ли человек. Полноценная работа с хронологией и перепиской - это личный разбор после анкеты.</p>
+  </div>
+  <button class="btn quiet" onclick="back()">← Назад к вопросам</button>
+  <div class="stickybar"><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button></div>`);watchOffer()}
+function result2(){result4()}
+function result3(){result4()}
+function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];trackOfferOnce();trackPriceOnce(true);
+ render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
+ <h1 style="font-size:22px;text-align:center">Выберите формат</h1>
+ <div class="tiers">
+  <div class="tier main-tier" data-tier="razbor"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">…</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} включён. Готово в течение 24 часов после ваших ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button><p class="small" data-paynote>Определяем вашу страну для цены…</p>${afterPayHTML()}</div>
+  <div class="tier" data-tier="mini"><p class="tier-price"><span data-price="mini">…</span></p><p><b>Только материал</b></p><p class="small">Тематический PDF ${esc(d.mini)} по вашей ситуации, без личного разбора, анкеты и аудио.</p>
+   <label class="addon"><input type="checkbox" id="addonRazbor" onchange="toggleAddon(this.checked)"><span><b>Добавить личный разбор - плюс <span data-price="addon">…</span></b><br>Подробная анкета, аудио 7-12 минут, PDF с планом и готовыми сообщениями. Материал уже входит в разбор, второй раз за него платить не нужно.</span></label>
+   <p class="small" id="miniTotal">Итого: <span data-price="mini">…</span></p>
+   <button class="btn" id="miniBtn" onclick="payMini()">Купить только материал · <span data-price="mini">…</span></button></div>
+  <div class="tier" data-tier="call"><p class="tier-price"><span data-price="call">…</span></p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна. Время согласуем после анкеты.</p><button class="btn" onclick="pay('call')">Хочу разбор с созвоном · <span data-price="call">…</span></button></div>
+ </div>
+ ${reviewsHTML(true)}
+ <div class="card" data-unavailable-note style="display:none"><p class="small">Цены выше - в вашей валюте. Материал отдельно и созвон пока оформляю лично: нажмите кнопку формата или напишите мне в Telegram, пришлю ссылку на оплату в вашей валюте. Личный разбор оплачивается сразу.</p><a class="btn quiet" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'tier_unavailable'})">Написать Роману</a></div>
+ <p class="small" data-paynote="generic">Определяем вашу страну для цены…</p>
+ <p class="small">Платёж разовый, подписки нет. Данные карты мне не передаются.</p>
+ ${dmLineHTML()}
+ <button class="btn" onclick="openSample()">👁 Посмотреть образец PDF-разбора</button>
+ <details><summary>Кто проводит разбор и как проходит работа</summary>
+ <p>Роман Вельд, коуч по отношениям. Разбор делаю лично я: изучаю вашу анкету и хронологию, отделяю факты от предположений, сопоставляю слова и поступки, даю варианты действий с рисками, план на 7 дней и готовые формулировки. Аудио моим голосом 7-12 минут и PDF в течение 24 часов после ваших ответов.</p>
+ <p>Я не врач и не психотерапевт, диагнозы не ставлю и не обещаю, что он вернётся, напишет или изменится. Если есть угрозы или насилие, это вопрос безопасности и местных служб помощи, а не разбора.</p></details>
+ <details><summary>Частые вопросы</summary>
+ <p><b>Это не шаблон?</b> Нет. Разбор готовится по вашей подробной анкете, с учётом хронологии, слов и действий партнёра и вашей цели.</p>
+ <p><b>Нужно ли разговаривать?</b> Нет, если не хотите: анкета письменно или голосовым, ответ аудио и PDF. Созвон - отдельный формат выше.</p>
+ <p><b>Кто увидит мою историю?</b> Анкету обрабатываю я лично, ответы проходят через Telegram и бот. Можно без настоящего имени и без скриншотов.</p>
+ <p><b>Когда будет готово?</b> Материал - в течение 24 часов после оплаты. Личный разбор - в течение 24 часов после ваших ответов на анкету.</p>
+ <p><b>Если передумаю?</b> Возврат в течение 7 дней без лишних вопросов.</p></details>
+ ${therapyHTML()}
+ <button class="btn quiet" onclick="result()">← Назад к результату</button>`)}
+function pay(tier){
+ const info=payInfo(tier);
+ if(!info||!info.url){track('checkout_blocked',{tier,country:COUNTRY||''});track('dm_click',{context:'tier_dm_fallback',tier});location.href='https://t.me/back4heart';return}
+ const product=tier==='call'?'razbor_call':(tier==='mini'?'mini':'razbor');
+ track('checkout_start',{product,tier,value:info.value,currency:info.currency,country:info.country,payment_system:info.provider});
+ try{fbq('track','InitiateCheckout',{content_name:product,value:info.value,currency:info.currency})}catch(e){}
+ if(info.provider==='stripe'){location.href=info.url+'?client_reference_id='+encodeURIComponent(refCode());return}
+ location.href=info.url;
+}
+let addonRazbor=false;
+function toggleAddon(on){addonRazbor=on;const delta=payInfo('razbor')&&payInfo('mini')?Math.round((payInfo('razbor').value-payInfo('mini').value)*100)/100:10;
+ track(on?'addon_add':'addon_remove',{product:'mini_addon_razbor',value:on?delta:0,currency:payInfo('mini')?payInfo('mini').currency:'EUR',country:COUNTRY||''});
+ const total=document.getElementById('miniTotal');if(total)total.innerHTML=on?('Итого: '+priceLabel('razbor')+' (материал '+priceLabel('mini')+' + личный разбор '+priceLabel('addon')+'), одной оплатой'):('Итого: '+priceLabel('mini'));
+ const b=document.getElementById('miniBtn');if(b){b.textContent=on?('Купить материал и личный разбор · '+priceLabel('razbor')):('Купить только материал · '+priceLabel('mini'));b.className=on?'btn main':'btn'}}
+function payMini(){pay(addonRazbor?'razbor':'mini')}
+function openSample(){track('sample_view');let m=document.getElementById('sampleModal');if(!m){m=document.createElement('div');m.id='sampleModal';m.className='modal';m.innerHTML='<div class="modal-box"><button class="modal-x" onclick="closeSample()" aria-label="Закрыть">✕</button><h2>Образец разбора</h2><p class="small">Учебный обезличенный пример: структура, объём и тон. Не реальный клиентский кейс.</p><iframe src="primer.html" title="Образец разбора"></iframe><button class="btn main" onclick="closeSample()">Закрыть и вернуться</button></div>';document.body.appendChild(m)}m.style.display='flex';document.body.style.overflow='hidden'}
+function closeSample(){const m=document.getElementById('sampleModal');if(m)m.style.display='none';document.body.style.overflow=''}
+function copyText(t,btn){try{navigator.clipboard.writeText(t);if(btn)btn.textContent='Скопировано ✓'}catch(e){}}
+function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}
+ const clean=v=>String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+ /* Old payload prefix is unchanged (situation+answers in refCode, s=source
+    or utm_source, c=campaign or utm_campaign, e=entry). Appended only when
+    present and within Telegram's 64-char start limit: ct=country,
+    med=utm_medium, src/cmp=utm_source/utm_campaign when they differ from
+    s/c. Old payloads without these segments keep working in the bot. */
+ let payload='res_'+refCode()+'__s-'+clean(SRC.source)+'_c-'+clean(SRC.campaign)+'_e-'+clean(SRC.entry||slug);
+ const extra=[];
+ if(COUNTRY)extra.push('_ct-'+clean(COUNTRY));
+ if(SRC.utm_medium)extra.push('_med-'+clean(SRC.utm_medium));
+ if(SRC.utm_source&&SRC.utm_source!==SRC.source)extra.push('_src-'+clean(SRC.utm_source));
+ if(SRC.utm_campaign&&SRC.utm_campaign!==SRC.campaign)extra.push('_cmp-'+clean(SRC.utm_campaign));
+ extra.forEach(seg=>{if(payload.length+seg.length<=64)payload+=seg});
+ location.href='https://t.me/kurs20262_bot?start='+payload}
+start();
+</script></body></html>
