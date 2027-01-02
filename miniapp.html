@@ -135,7 +135,16 @@ input[type=checkbox]{accent-color:var(--gold)}
 .offer-first{margin:12px 0;padding:16px}
 .offer-first p{margin:7px 0;line-height:1.45}
 .offer-first .tier-price{font-size:28px;margin:8px 0 2px}
-.offer-first .btn.main{padding:17px 14px;font-size:17px}
+.offer-first .btn.main{padding:14px 12px;font-size:16px;margin:6px 0}
+.result-top h1{font-size:19px;line-height:1.3;margin:6px 0 2px}
+.offer-first{margin:8px 0;padding:12px 14px}
+.offer-first p{margin:5px 0;line-height:1.4}
+.offer-first .tier-price{font-size:24px;margin:4px 0 0}
+.revs.compact{padding:4px 2px 8px}
+.revs.compact img{flex:0 0 62%;width:62%;max-width:240px}
+.stickybar{transition:opacity .25s ease,transform .25s ease}
+.stickybar.hide{opacity:0;transform:translateY(12px)}
+.stickybar.hide .btn{pointer-events:none}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -157,16 +166,40 @@ function track(name,params){
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"></head><body><div class="wrap" id="app"></div>
 <script>
 const DATA={"razvod": {"btn": "Разводиться или сохранять брак", "q": "разводиться тебе или сохранять брак, и права ли ты", "mini": "«РАЗВОДИТЬСЯ ИЛИ СОХРАНЯТЬ»", "result": "Ты ночью решаешь уходить, а утром остаёшься: дети, деньги, жильё, годы, надежда, что он опять станет прежним. Скажу прямо, как мужчина: пока ты угрожаешь разводом и остаёшься, он не верит ни одному твоему слову. Решение надо принимать по фактам и с датой, а не на эмоциях после ссоры.", "questions": [["Как давно ты думаешь о разводе?", ["Недели", "Месяцы", "Годы", "После каждой ссоры"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры и крик", "Всё на мне, тепла нет", "Он холоден и раздражается"]], ["Ты уже говорила про развод?", ["Много раз, оставалась", "Один раз серьёзно", "Боюсь начинать", "Он сам говорит: не нравится, уходи"]], ["Что держит сильнее всего?", ["Дети", "Деньги и жильё", "Надежда, что изменится", "Страх остаться одной"]], ["Чего хочешь?", ["Понять, права ли я", "Один разговор, который что-то решит", "Срок и проверку действиями", "План ухода, если не изменится"]]]}, "deti": {"btn": "Остаюсь ради детей, боюсь не потянуть", "q": "оставаться ради детей или уходить, и как потянуть без него", "mini": "«РАЗВОДИТЬСЯ ИЛИ СОХРАНЯТЬ»", "result": "Ты остаёшься не потому, что дома хорошо. Ты боишься, что без него не потянешь деньги, жильё и детей одна. Скажу прямо: страх понятный, но он не план. Сначала нужен расчёт и первый шаг, а не прыжок в пустоту и не ещё год терпеть так же.", "questions": [["Что держит сильнее всего?", ["Деньги и жильё", "Дети не хотят уходить от папы", "Страх, что одна не потяну", "Надежда, что он изменится"]], ["Если уйдёшь, где жить и на что?", ["Своё жильё и доход есть", "Жильё есть, денег впритык", "Некуда идти", "Я ещё не считала"]], ["Как дети сейчас?", ["Видят ссоры и холод дома", "Тянутся к папе", "Спрашивают, почему мама плачет", "Пока ничего не замечают"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры, иногда при детях", "Всё на мне, тепла нет", "Он обещает измениться"]], ["Чего хочешь?", ["План, как потянуть без него", "Понять, уходить или оставаться", "Понять, как сказать детям", "Срок и проверку его действиями"]]]}, "molchit": {"btn": "Он молчит или исчез", "q": "стоит ли тебе первой написать", "mini": "«ОН МОЛЧИТ. Что делать, чтобы он сам написал, и не унизиться»", "result": "Ты проверяешь, был ли он онлайн, перечитываешь переписку и ночью придумываешь сообщение, которое утром стыдно отправлять. Скажу прямо, как мужчина: пока ты ждёшь без срока, ему удобно. Он знает, что ты никуда не денешься.", "questions": [["Сколько он уже молчит?", ["Пару дней", "Неделю и больше", "Месяц и больше", "То молчит, то появляется"]], ["Что было перед молчанием?", ["Ссора", "Всё было хорошо, потом тишина", "Я написала что-то не то, наверное", "Он уже отдалялся"]], ["Ты уже писала первой?", ["Нет, держусь", "Один раз", "Несколько раз", "Пишу и удаляю"]], ["Что он делает в соцсетях?", ["Онлайн, но мне не пишет", "Смотрит мои сториз", "Его нет нигде", "Не знаю, стараюсь не проверять"]], ["Чего хочешь на самом деле?", ["Чтобы он сам написал", "Понять, это конец или нет", "Написать так, чтобы не унизиться", "Перестать ждать"]]]}, "zabyt": {"btn": "Не могу его забыть", "q": "как перестать ждать и думать о нём каждый день", "mini": "«НЕ МОГУ ЕГО ЗАБЫТЬ»", "result": "Расстались давно, а ты всё ещё живёшь этим. Проверяешь страницу, сравниваешь, ждёшь знака. Дело не в том, что ты слабая. Дело в том, что у этой истории не было точки, и мозг держит дверь открытой.", "questions": [["Как давно расстались?", ["Недели", "Месяцы", "Больше года", "Мы то сходимся, то расходимся"]], ["Вы общаетесь сейчас?", ["Нет совсем", "Иногда пишет он", "Пишу я", "Видимся по делам или детям"]], ["Что держит сильнее всего?", ["Надежда, что вернётся", "Не было объяснений и точки", "Воспоминания, как было хорошо", "Страх, что лучше не будет"]], ["Что ты делаешь чаще всего?", ["Проверяю его страницу", "Перечитываю переписку", "Сравниваю всех с ним", "Жду, что напишет"]], ["Чего хочешь?", ["Забыть и жить дальше", "Понять, вернётся ли он", "Поставить точку самой", "Чтобы перестало болеть"]]]}, "drugaya": {"btn": "Он уже с другой", "q": "почему он с другой, а ты всё ещё ждёшь", "mini": "«ОН УЖЕ С ДРУГОЙ»", "result": "Ты смотришь её страницу и сравниваешь свои годы с её первыми месяцами. Это самая больная ловушка: ты видишь витрину, а не их жизнь. И пока ты следишь, ты не живёшь свою.", "questions": [["Как давно он с другой?", ["Сразу после нас", "Несколько месяцев", "Давно", "Точно не знаю"]], ["Он пишет тебе?", ["Нет", "Иногда, как ни в чём не бывало", "Ночью или когда выпьет", "Жалуется на неё"]], ["Что болит сильнее?", ["Она лучше меня, наверное", "Он с ней счастлив, а со мной не был", "Я отдала ему годы", "Он вернётся к ней, а не ко мне"]], ["Ты проверяешь их страницы?", ["Каждый день", "Когда накрывает", "Стараюсь не смотреть", "Уже не смотрю"]], ["Чего хочешь?", ["Перестать следить и сравнивать", "Понять, вернётся ли он", "Что ответить, если напишет", "Жить дальше"]]]}, "kachali": {"btn": "Он то появляется, то исчезает", "q": "есть ли смысл продолжать, если он то появляется, то исчезает", "mini": "«ОН ВОЗВРАЩАЕТСЯ, НО НЕ ВЫБИРАЕТ»", "result": "Он появляется, когда ему удобно, даёт надежду и снова пропадает. Ты живёшь от его сообщения до его молчания. Мужчина, который выбрал, так не делает. Мужчина, который держит запасной вариант, делает именно так.", "questions": [["Как долго эти качели?", ["Недели", "Месяцы", "Год и больше", "Много лет"]], ["Когда он появляется?", ["Когда я отдаляюсь", "Ночью", "Когда у него проблемы", "Без причины, с «скучал»"]], ["Он женат или есть другая?", ["Да", "Подозреваю", "Нет", "Не знаю"]], ["Что он обещает?", ["Что всё изменится", "Что уйдёт от неё", "Ничего, просто появляется", "Что я особенная"]], ["Чего хочешь?", ["Чтобы он выбрал меня", "Понять, я запасная или нет", "Закончить качели", "Что сказать при следующем появлении"]]]}, "ryadom": {"btn": "Он рядом, но холоден", "q": "что делать, когда мужчина рядом, а тепла нет", "mini": "«ОН РЯДОМ, НО ЕГО НЕТ»", "result": "Ты лежишь рядом с мужчиной и чувствуешь себя одной. Пытаешься разговорить, объяснить, достучаться, а он молчит днями, и ты угадываешь, что сделала не так. Он привык, что ты всё выдержишь. Поэтому ничего не меняется.", "questions": [["Как давно он холоден?", ["Недели", "Месяцы", "Годы", "Всегда так было"]], ["Что дома сейчас?", ["Молчим как соседи", "Ссоры и бойкот", "Всё на мне, он как мебель", "Нет близости"]], ["Ты уже пыталась говорить?", ["Много раз, плакала", "Он уходит от разговора", "Боюсь начинать", "Говорили, хватило на пару дней"]], ["Что держит тебя?", ["Дети", "Деньги и жильё", "Надежда, что вернётся прежний", "Страх остаться одной"]], ["Чего хочешь?", ["Чтобы рядом снова стал тёплым", "Понять, уходить или оставаться", "Один разговор, который что-то решит", "Перестать бегать за ним дома"]]]}, "obeschaet": {"btn": "Он обещает и не меняется", "q": "изменится ли он или это снова обещания", "mini": "«ОН ОБЕЩАЕТ И НЕ МЕНЯЕТСЯ»", "result": "Он обещает, хватает на несколько дней, потом всё как было. Ты веришь словам, а смотреть надо на повторения. Один раз случайность. Десять раз это уже его выбор.", "questions": [["Что он обещает?", ["Больше внимания", "Не пить / не гулять", "Помогать и вкладываться", "Что всё будет как раньше"]], ["На сколько хватает изменений?", ["На день", "На неделю", "До следующей ссоры", "Не меняется вообще"]], ["Сколько раз это уже было?", ["Пару раз", "Много раз", "Годами", "Сбилась со счёта"]], ["Что ты делаешь после обещаний?", ["Верю и жду", "Контролирую и напоминаю", "Плачу и терплю", "Уже не верю, но остаюсь"]], ["Чего хочешь?", ["Понять, изменится ли он", "Срок и проверку действиями", "План ухода, если не изменится", "Перестать верить словам"]]]}, "gody": {"btn": "Потратила годы, боюсь, что поздно", "q": "куда идти теперь и на что жить, если годы отданы ему", "mini": "«СКОЛЬКО ЕЩЁ ЛЕТ ТЫ ГОТОВА ЖДАТЬ»", "result": "Ты терпела, надеялась и ждала, что он изменится или выберет тебя. Годы ушли, а ты всё ещё ждёшь. Поздно будет, если отдать ему ещё год так же, как прошлые. Не поздно сейчас.", "questions": [["Сколько лет вы вместе?", ["3-5 лет", "5-10 лет", "Больше 10 лет", "Полжизни"]], ["Что сейчас между вами?", ["Брак без любви", "Он живёт на две семьи", "Мы как соседи", "Он не выбирает меня"]], ["Что пугает больше?", ["Возраст", "Деньги и жильё", "Дети", "Остаться одной"]], ["Ты уже думала уходить?", ["Много раз", "Уходила и возвращалась", "Боюсь даже думать", "Жду, что сам всё решит"]], ["Чего хочешь?", ["Расчёт: деньги, дети, жильё", "Дату решения", "Понять, есть ли смысл оставаться", "План на 30 дней"]]]}, "izmena": {"btn": "Подозреваю измену", "q": "обманывает ли он тебя", "mini": "«Я ПОДОЗРЕВАЮ ИЗМЕНУ»", "result": "Телефон экраном вниз, задержки, холод, чужие запахи или просто чувство, что что-то не так. Ты сходишь с ума между «мне кажется» и «я всё знаю». Разбирать надо факты с датами, а не страхи ночью.", "questions": [["Что именно настораживает?", ["Телефон и переписки", "Задержки и отлучки", "Стал холодным", "Нашла доказательства"]], ["Как давно подозреваешь?", ["Недели", "Месяцы", "Годы", "Было уже раньше"]], ["Ты спрашивала его прямо?", ["Да, всё отрицает", "Боюсь спрашивать", "Он злится и переводит на меня", "Признался частично"]], ["Что ты делаешь?", ["Проверяю телефон и геолокацию", "Слежу и сравниваю", "Терплю и молчу", "Готовлюсь уходить"]], ["Чего хочешь?", ["Понять по фактам, измена или нет", "Один честный разговор по сценарию", "Решить, оставаться ли без доверия", "План, если подтвердится"]]]}, "nevybiraet": {"btn": "Он не определяет отношения", "q": "выберет ли он тебя или так и будет без обязательств", "mini": "«ОН НЕ ВЫБИРАЕТ МЕНЯ»", "result": "«Давай без ярлыков», «мне сейчас не до отношений», а сам пишет, приезжает и держит рядом. Ты ждёшь, что он дозреет и выберет. Мужчина, который хочет, не боится назвать тебя своей.", "questions": [["Сколько вы так общаетесь?", ["Недели", "Месяцы", "Год и больше", "То сходимся, то расходимся"]], ["Что он говорит про статус?", ["Без обязательств", "Сейчас не готов", "Мы же и так вместе", "Уходит от разговора"]], ["Как он себя ведёт?", ["Пишет и приезжает, когда удобно ему", "Ревнует, но не выбирает", "Тепло, потом пропадает", "Знакомит с друзьями, но без статуса"]], ["Что ты делаешь?", ["Жду и надеюсь", "Боюсь спугнуть вопросом", "Уже спрашивала, ответа нет", "Думаю уйти"]], ["Чего хочешь?", ["Прямой ответ о статусе", "Срок, после которого ухожу", "Что сказать, чтобы не унизиться", "Понять, выберет ли он"]]]}, "ostyl": {"btn": "Он остыл, пишет редко", "q": "почему он остыл и как ответить на его сообщение", "mini": "«ОН ОСТЫЛ»", "result": "Писал каждый день, теперь редко и холодно. Ты перечитываешь переписку и ищешь, где ошиблась. Чаще всего дело не в одном твоём сообщении. Дело в том, что он получил тебя слишком легко и перестал стараться.", "questions": [["Как давно вы общаетесь?", ["Недели", "Месяцы", "Полгода и больше", "Были отношения, теперь остыл"]], ["Как изменилась переписка?", ["Был каждый день, теперь раз в несколько дней", "Отвечает одним словом", "Отменяет встречи", "Пишет только ночью"]], ["Ты писала первой?", ["Да, несколько раз", "Один раз", "Нет, жду", "Пишу и удаляю"]], ["Что было перед холодом?", ["Близость", "Я показала чувства", "Ссора", "Ничего, просто остыл"]], ["Чего хочешь?", ["Чтобы он снова писал сам", "Что ответить на его сообщение", "Понять, это конец или нет", "Не унижаться и не бегать"]]]}, "onaostyla": {"btn": "Я мужчина, она остыла", "q": "почему она остыла и что делать дальше", "mini": "«ОНА ОСТЫЛА»", "result": "Она рядом, но холодная. Отвечает «всё нормально», а ты чувствуешь стену. Женщина остывает не за один день. Она долго говорила, её не слышали, и она замолчала. Ещё можно успеть, если перестать давить и начать слышать.", "questions": [["Как давно она холодная?", ["Недели", "Месяцы", "Годы", "После ссоры или события"]], ["Что дома сейчас?", ["Молчим как соседи", "Она всё время уставшая", "Нет близости", "Говорит, что хочет уйти"]], ["Ты пытался говорить?", ["Она уходит от разговора", "Ссоримся", "Боюсь начинать", "Говорили, стало хуже"]], ["Есть ли подозрение другого?", ["Нет", "Подозреваю", "Есть признаки", "Точно знаю"]], ["Чего хочешь?", ["Вернуть тепло", "Понять, это конец или нет", "Один разговор без ссоры", "Не потерять её окончательно"]]]}, "onaushla": {"btn": "Я мужчина, она ушла", "q": "есть ли шанс вернуть её и как не сделать хуже", "mini": "«ОНА УШЛА»", "result": "Она ушла или подала на развод, а ты хочешь вернуть. Сейчас главное не сделать хуже: не писать простыни, не умолять, не караулить. Женщина возвращается не к тому, кто бегает, а к тому, кто изменился и спокоен.", "questions": [["Как давно она ушла?", ["Дни", "Недели", "Месяцы", "Подала на развод"]], ["Вы общаетесь?", ["Нет, молчит", "Только по детям и делам", "Иногда тепло", "Она заблокировала"]], ["Что ты уже делал?", ["Писал и умолял", "Обещал измениться", "Молчал и ждал", "Пытался через друзей или родных"]], ["Есть ли у неё другой?", ["Нет", "Подозреваю", "Да", "Не знаю"]], ["Чего хочешь?", ["Вернуть её", "Понять, есть ли шанс", "Что написать и когда", "Пережить и жить дальше"]]]}};
-let COUNTRY=(QS0=>QS0.get('country')||'')(new URLSearchParams(location.search));
-if(!COUNTRY){fetch('https://api.country.is/').then(r=>r.json()).then(d=>{COUNTRY=d.country||'';refreshPrices()}).catch(()=>{})}
+let COUNTRY=((QS0=>QS0.get('country')||'')(new URLSearchParams(location.search))).toUpperCase();
+let COUNTRY_FAILED=false;
+/* Country by IP with sequential fallbacks, ~1.6s total budget. Until the
+   country is known no price is shown (placeholder), so a Russian visitor
+   never sees euros/Stripe by mistake. ?country= override is instant. */
+function detectCountry(){
+ const sources=[['https://api.country.is/',d=>d.country,600],
+  ['https://get.geojs.io/v1/ip/country.json',d=>d.country,500],
+  ['https://ipwho.is/',d=>d.success===false?'':d.country_code,500]];
+ let i=0;
+ const next=()=>{
+  if(i>=sources.length){COUNTRY_FAILED=true;refreshPrices();return}
+  const [url,pick,ms]=sources[i++];
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const timer=ctl?setTimeout(()=>ctl.abort(),ms):null;
+  fetch(url,ctl?{signal:ctl.signal}:undefined).then(r=>r.json()).then(d=>{
+   if(timer)clearTimeout(timer);
+   const c=String(pick(d)||'').toUpperCase();
+   if(/^[A-Z]{2}$/.test(c)){COUNTRY=c;refreshPrices()}else next();
+  }).catch(()=>{if(timer)clearTimeout(timer);next()});
+ };
+ next();
+}
+if(!COUNTRY)detectCountry();
 const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
 KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},note:'Оплата картой на защищённой странице оплаты, сумма в тенге.'},
-RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата в рублях на защищённой странице оплаты.'}};
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
 /* UA and KZ: only the razbor has a verified local-currency link. Material and
    call are hidden there instead of falling back to Stripe in euros. */
 function tierAvailable(tier){if(COUNTRY==='UA'||COUNTRY==='KZ')return tier==='razbor';return true}
+const BYN_APPROX={razbor:64,mini:32,call:160,addon:32};
 function payInfo(tier){
+ if(!COUNTRY)return null;
  const l=LOCAL[COUNTRY]&&LOCAL[COUNTRY][tier];
  if(l)return {label:l.label,value:l.value,currency:l.currency,provider:l.provider,url:l.url,country:COUNTRY};
  if(COUNTRY==='UA'||COUNTRY==='KZ')return null;
@@ -174,10 +207,18 @@ function payInfo(tier){
  return {label:e.label,value:e.value,currency:'EUR',provider:'stripe',url:PAY[tier]||PAY.razbor,country:COUNTRY||''};
 }
 function priceLabel(tier){
- if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA'||COUNTRY==='KZ')return '';return '€10.00'}
- const info=payInfo(tier);return info?info.label:'';
+ if(!COUNTRY)return '…';
+ if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA'||COUNTRY==='KZ')return '';if(COUNTRY==='BY')return '€10.00 (≈32 BYN)';return '€10.00'}
+ const info=payInfo(tier);if(!info)return '';
+ if(COUNTRY==='BY'&&BYN_APPROX[tier])return info.label+' (≈'+BYN_APPROX[tier]+' BYN)';
+ return info.label;
 }
-function payNote(){const l=LOCAL[COUNTRY];return l?l.note:'Оплата картой и другими способами на защищённой странице оплаты, сумма в валюте вашей страны покажется там.'}
+function payNote(){
+ if(!COUNTRY)return COUNTRY_FAILED?'Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.':'Определяем вашу страну для цены…';
+ const l=LOCAL[COUNTRY];if(l)return l.note;
+ if(COUNTRY==='BY')return 'Оплата картой на защищённой странице Stripe. Сумма спишется в евро, банк покажет эквивалент в белорусских рублях по своему курсу - примерно 64 BYN за разбор.';
+ return 'Оплата картой на защищённой странице Stripe, сумма в евро.';
+}
 function refreshPrices(){
  document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});
  document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=payNote()});
@@ -198,8 +239,9 @@ function showTherapy(btn){
  track('therapy_view',{country:COUNTRY||''});
  const box=document.getElementById('therapyPacks');if(!box)return;
  if(COUNTRY==='RU'){box.innerHTML='<p class="small">Оплата терапии в рублях - напишите мне в Telegram, пришлю ссылку и предложу время первой сессии.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_ru\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
- const t=THERAPY[COUNTRY]||(EUROZONE.includes(COUNTRY)?THERAPY.EUR:THERAPY.USD);
- box.innerHTML=t.packs.map(x=>`<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]} · ${x[1]}</a>`).join('')
+ if(!COUNTRY){box.innerHTML='<p class="small">Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_unknown_country\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
+ const t=THERAPY[COUNTRY]||((EUROZONE.includes(COUNTRY)||COUNTRY==='BY')?THERAPY.EUR:THERAPY.USD);
+ box.innerHTML=t.packs.map(x=>{const lbl=(COUNTRY==='BY'&&x[1].startsWith('€'))?x[1]+' (≈'+Math.round(parseFloat(x[1].slice(1))*3.21)+' BYN)':x[1];return `<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]} · ${lbl}</a>`}).join('')
   +'<p class="small">После оплаты напишите мне в Telegram - согласуем время первой сессии. Перенос сессии не позже чем за 24 часа.</p>';
  if(btn)btn.style.display='none';
 }
@@ -230,7 +272,7 @@ function start(){track('app_open',SRC);
   <button class="btn main" onclick="question()">Продолжить</button>
   <button class="btn" onclick="if(confirm('Начать заново? Сохранённые ответы будут очищены.')){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];freeTexts={};situations()}">Начать заново</button>`);return}render(`<img class="face" src="${PHOTO}" alt="Роман Вельд"><div style="text-align:center"><span class="badge">BACK4HEART · ПРЕДВАРИТЕЛЬНАЯ ДИАГНОСТИКА</span></div><h1>Он молчит, возвращается, но не выбирает?</h1>
 <p>Бесплатная диагностика для женщин после расставания, развода или в отношениях, где тепла нет. Выберите свою ситуацию и ответьте на 6 вопросов - это около 2 минут.</p>
-<p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-price="razbor">€19.99</span>.</p>
+<p>В конце вы получите краткий вывод по вашим ответам и следующий шаг. Если захотите глубже, там же будет личный разбор вашей истории: аудио моим голосом 7-12 минут и PDF с планом на 7 дней, готово в течение 24 часов после ваших ответов, <span data-price="razbor">…</span>.</p>
 <button class="btn main" onclick="situations()">ПРОЙТИ БЕСПЛАТНУЮ ДИАГНОСТИКУ</button>
 <p class="small">Роман Вельд · back4heart. Бесплатно и без обязательств.</p>`)}
 let showAll=false;
@@ -340,30 +382,34 @@ let offerSeen=false,priceSeen=false;
 function trackOfferOnce(){if(offerSeen)return;offerSeen=true;track('offer_view')}
 function trackPriceOnce(){if(priceSeen)return;priceSeen=true;track('price_view')}
 function dmLineHTML(){return `<p class="small" style="text-align:center">Вопрос по оплате или доступу? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'payment_help'})" style="color:#e8c87a">Напишите мне в Telegram</a> - помогу с оплатой и доступом.</p>`}
-function afterPayHTML(){return `<p class="small"><b>Что будет после оплаты:</b> вы вернётесь в Telegram-бот, где я пришлю анкету для разбора или материал. Если бот не открылся или анкета не пришла в течение 24 часов, напишите мне в Telegram и пришлите подтверждение оплаты - отправлю вручную.</p>`}
+function afterPayHTML(){return `<p class="small"><b>Что будет после оплаты:</b> вы вернётесь в Telegram-бот, где придёт анкета для разбора или материал. Если бот не открылся или анкета не пришла, напишите мне в Telegram и пришлите подтверждение оплаты - отправлю вручную.</p>`}
 function offerBlockHTML(d){return `<div class="card main-tier offer-first" id="offerBlock">
  <p><b>Личный разбор вашей ситуации</b></p>
- <p>После оплаты вы заполните подробную анкету или надиктуете голосовое. Я лично изучу вашу историю: хронологию, его слова против действий. Пришлю аудио своим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён. Готово в течение 24 часов после ваших ответов.</p>
- <p class="tier-price" id="offerPrice"><span data-price="razbor">€19.99</span></p>
- <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">€19.99</span></button>
+ <p>Анкета после оплаты - письменно или голосовым. Я лично изучу вашу историю: хронологию, его слова против действий. Пришлю аудио своим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён. Готово в течение 24 часов после ваших ответов.</p>
+ <p class="tier-price" id="offerPrice"><span data-price="razbor">…</span></p>
+ <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button>
+ <p class="small" data-paynote>Определяем вашу страну для цены…</p>
+ <button class="btn" onclick="track('sample_view');openSample()">👁 Посмотреть образец PDF-разбора</button>
  ${afterPayHTML()}
  <p class="small">Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени. Данные карты мне не передаются.</p>
- <button class="btn" onclick="track('sample_view');openSample()">👁 Посмотреть образец PDF-разбора</button>
  <button class="btn quiet" onclick="result4()">Все форматы: материал, разбор, созвон</button>
  ${dmLineHTML()}
 </div>`}
+function reviewsHTML(compact){return `<p style="margin:10px 0 2px"><b>Отзывы моих клиенток</b> <span class="small">анонимно, листайте вбок</span></p><div class="revs${compact?' compact':''}">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>`}
 function watchOffer(){const el=document.getElementById('offerBlock');const pr=document.getElementById('offerPrice');if(!el)return;
- const check=()=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)trackOfferOnce();
+ const check=()=>{const r=el.getBoundingClientRect();const offerVisible=r.top<innerHeight&&r.bottom>0;if(offerVisible)trackOfferOnce();
+  const sb=document.querySelector('body>.stickybar');if(sb)sb.classList.toggle('hide',offerVisible);
   if(pr){const q=pr.getBoundingClientRect();if(q.top<innerHeight&&q.bottom>0)trackPriceOnce()}};
  check();requestAnimationFrame(check);setTimeout(check,350);
  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(e.target===el)trackOfferOnce();if(e.target===pr)trackPriceOnce()}})},{threshold:[0,0.1,0.5]});
-  io.observe(el);if(pr)io.observe(pr)}}
+  io.observe(el);if(pr)io.observe(pr);addEventListener('scroll',check,{passive:true})}}
 function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('result_view');
   const v=variantText(d);
   const selected=v.mine.slice(0,5);
   render(`<div class="result-top" style="text-align:center"><span class="badge">Предварительная диагностика завершена</span>
   <h1>${esc(dynamicConclusion(d))}</h1></div>
   ${offerBlockHTML(d)}
+  ${reviewsHTML(true)}
   <div class="card">
    <p><b>Что видно по вашим ответам</b></p>
    <p>Вы обратились с вопросом: ${esc(d.q)}.</p>
@@ -381,22 +427,23 @@ function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('resu
   <button class="btn quiet" onclick="saveToBot()">Продолжить в Telegram-боте</button>
   <p class="small" style="text-align:center">Бот получит код вашей ситуации и ответов, чтобы вы могли вернуться к предложению. Текст, который вы писали своими словами, в бот не передаётся.</p>
   <button class="btn quiet" onclick="back()">← Назад к вопросам</button>
-  <div class="stickybar"><button class="btn main" onclick="document.getElementById('offerBlock').scrollIntoView({behavior:'smooth',block:'start'})">Личный разбор - <span data-price="razbor">€19.99</span></button></div>`);watchOffer()}
+  <div class="stickybar"><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button></div>`);watchOffer()}
 function result2(){result4()}
 function result3(){result4()}
 function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];trackOfferOnce();trackPriceOnce();
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1 style="font-size:22px;text-align:center">Выберите формат</h1>
  <div class="tiers">
-  <div class="tier main-tier" data-tier="razbor"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">€19.99</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} включён. Готово в течение 24 часов после ваших ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">€19.99</span></button></div>
-  <div class="tier" data-tier="mini"><p class="tier-price"><span data-price="mini">€9.99</span></p><p><b>Только материал</b></p><p class="small">Тематический PDF ${esc(d.mini)} по вашей ситуации, без личного разбора, анкеты и аудио.</p>
-   <label class="addon"><input type="checkbox" id="addonRazbor" onchange="toggleAddon(this.checked)"><span><b>Добавить личный разбор - плюс <span data-price="addon">€10.00</span></b><br>Подробная анкета, аудио 7-12 минут, PDF с планом и готовыми сообщениями. Материал уже входит в разбор, второй раз за него платить не нужно.</span></label>
-   <p class="small" id="miniTotal">Итого: <span data-price="mini">€9.99</span></p>
-   <button class="btn" id="miniBtn" onclick="payMini()">Купить только материал · <span data-price="mini">€9.99</span></button></div>
-  <div class="tier" data-tier="call"><p class="tier-price"><span data-price="call">€49.99</span></p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна. Время согласуем после анкеты.</p><button class="btn" onclick="pay('call')">Хочу разбор с созвоном · <span data-price="call">€49.99</span></button></div>
+  <div class="tier main-tier" data-tier="razbor"><p class="badge">Основной формат</p><p class="tier-price"><span data-price="razbor">…</span></p><p><b>Личный разбор</b></p><p class="small">Анкета после оплаты, аудио 7-12 минут + PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} включён. Готово в течение 24 часов после ваших ответов.</p><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button></div>
+  <div class="tier" data-tier="mini"><p class="tier-price"><span data-price="mini">…</span></p><p><b>Только материал</b></p><p class="small">Тематический PDF ${esc(d.mini)} по вашей ситуации, без личного разбора, анкеты и аудио.</p>
+   <label class="addon"><input type="checkbox" id="addonRazbor" onchange="toggleAddon(this.checked)"><span><b>Добавить личный разбор - плюс <span data-price="addon">…</span></b><br>Подробная анкета, аудио 7-12 минут, PDF с планом и готовыми сообщениями. Материал уже входит в разбор, второй раз за него платить не нужно.</span></label>
+   <p class="small" id="miniTotal">Итого: <span data-price="mini">…</span></p>
+   <button class="btn" id="miniBtn" onclick="payMini()">Купить только материал · <span data-price="mini">…</span></button></div>
+  <div class="tier" data-tier="call"><p class="tier-price"><span data-price="call">…</span></p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна. Время согласуем после анкеты.</p><button class="btn" onclick="pay('call')">Хочу разбор с созвоном · <span data-price="call">…</span></button></div>
  </div>
+ ${reviewsHTML(true)}
  <div class="card" data-unavailable-note style="display:none"><p class="small">Материал отдельно и разбор с созвоном в вашей валюте пока оформляются через меня лично: напишите мне в Telegram, пришлю ссылку на оплату в вашей валюте. Личный разбор выше оплачивается сразу.</p><a class="btn quiet" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'tier_unavailable'})">Написать Роману</a></div>
- <p class="small" data-paynote>Оплата картой и другими способами на защищённой странице оплаты, сумма в валюте вашей страны покажется там.</p>
+ <p class="small" data-paynote>Определяем вашу страну для цены…</p>
  ${afterPayHTML()}
  <p class="small">Платёж разовый, подписки нет. Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени, данные карты мне не передаются.</p>
  ${dmLineHTML()}
@@ -410,8 +457,6 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
  <p><b>Кто увидит мою историю?</b> Анкету обрабатываю я лично, ответы проходят через Telegram и бот. Можно без настоящего имени и без скриншотов.</p>
  <p><b>Когда будет готово?</b> Материал - в течение 24 часов после оплаты. Личный разбор - в течение 24 часов после ваших ответов на анкету.</p>
  <p><b>Если передумаю?</b> Возврат в течение 7 дней без лишних вопросов.</p></details>
- <p><b>Отзывы моих клиенток</b> <span class="small">анонимно, листайте вбок</span></p>
- <div class="revs">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>
  ${therapyHTML()}
  <button class="btn quiet" onclick="saveToBot()">Продолжить в Telegram-боте</button>
  <button class="btn quiet" onclick="result()">← Назад к результату</button>`)}
@@ -425,7 +470,7 @@ function pay(tier){
  location.href=info.url;
 }
 let addonRazbor=false;
-function toggleAddon(on){addonRazbor=on;const delta=payInfo('razbor')&&payInfo('mini')?payInfo('razbor').value-payInfo('mini').value:10;
+function toggleAddon(on){addonRazbor=on;const delta=payInfo('razbor')&&payInfo('mini')?Math.round((payInfo('razbor').value-payInfo('mini').value)*100)/100:10;
  track(on?'addon_add':'addon_remove',{product:'mini_addon_razbor',value:on?delta:0,currency:payInfo('mini')?payInfo('mini').currency:'EUR',country:COUNTRY||''});
  const total=document.getElementById('miniTotal');if(total)total.innerHTML=on?('Итого: '+priceLabel('razbor')+' (материал '+priceLabel('mini')+' + личный разбор '+priceLabel('addon')+'), одной оплатой'):('Итого: '+priceLabel('mini'));
  const b=document.getElementById('miniBtn');if(b){b.textContent=on?('Купить материал и личный разбор · '+priceLabel('razbor')):('Купить только материал · '+priceLabel('mini'));b.className=on?'btn main':'btn'}}
