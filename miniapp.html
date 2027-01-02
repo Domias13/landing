@@ -407,11 +407,12 @@ function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('resu
   const v=variantText(d);
   const selected=v.mine.slice(0,5);
   render(`<div class="result-top" style="text-align:center"><span class="badge">Предварительная диагностика завершена</span>
-  <h1>${esc(dynamicConclusion(d))}</h1></div>
+  <h1>${esc(CONCL[slug]||dynamicConclusion(d))}</h1></div>
   ${offerBlockHTML(d)}
   ${reviewsHTML(true)}
   <div class="card">
    <p><b>Что видно по вашим ответам</b></p>
+   <p>${esc(dynamicConclusion(d))}</p>
    <p>Вы обратились с вопросом: ${esc(d.q)}.</p>
    <p>${esc(FOCUS[slug]||'')}</p>
    <p><b>Что важно с учётом вашей цели</b></p>
