@@ -490,8 +490,8 @@ function offerBlockHTML(d){
  <p class="small" data-paynote>Определяем вашу страну для цены…</p>
  ${afterPayHTML()}
  ${samplePreviewHTML()}
- <button class="btn quiet" onclick="saveToBot()">Сохранить результат и вернуться позже в боте</button>
- <p class="small" style="text-align:center;margin:2px 0">Бот получит код вашей ситуации и ответов. Текст своими словами в бот не передаётся.</p>
+ <button class="btn quiet" onclick="saveToBot()">Прислать вывод и пример в Telegram</button>
+ <p class="small" style="text-align:center;margin:2px 0">Придёт вывод по вашим ответам и пример разбора. Без обязательств.</p>
 </div>
  <button class="btn quiet" onclick="result4()">Другие форматы тише: только материал, разбор с созвоном, терапия</button>
  ${dmLineHTML()}`}
@@ -578,7 +578,18 @@ function closeSample(){const m=document.getElementById('sampleModal');if(m)m.sty
 function copyText(t,btn){try{navigator.clipboard.writeText(t);if(btn)btn.textContent='Скопировано ✓'}catch(e){}}
 function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}
  const clean=v=>String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
- const payload='res_'+refCode()+'__s-'+clean(SRC.source)+'_c-'+clean(SRC.campaign)+'_e-'+clean(SRC.entry||slug);
+ /* Old payload prefix is unchanged (situation+answers in refCode, s=source
+    or utm_source, c=campaign or utm_campaign, e=entry). Appended only when
+    present and within Telegram's 64-char start limit: ct=country,
+    med=utm_medium, src/cmp=utm_source/utm_campaign when they differ from
+    s/c. Old payloads without these segments keep working in the bot. */
+ let payload='res_'+refCode()+'__s-'+clean(SRC.source)+'_c-'+clean(SRC.campaign)+'_e-'+clean(SRC.entry||slug);
+ const extra=[];
+ if(COUNTRY)extra.push('_ct-'+clean(COUNTRY));
+ if(SRC.utm_medium)extra.push('_med-'+clean(SRC.utm_medium));
+ if(SRC.utm_source&&SRC.utm_source!==SRC.source)extra.push('_src-'+clean(SRC.utm_source));
+ if(SRC.utm_campaign&&SRC.utm_campaign!==SRC.campaign)extra.push('_cmp-'+clean(SRC.utm_campaign));
+ extra.forEach(seg=>{if(payload.length+seg.length<=64)payload+=seg});
  location.href='https://t.me/kurs20262_bot?start='+payload}
 start();
 </script></body></html>
