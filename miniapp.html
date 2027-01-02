@@ -206,15 +206,14 @@ function detectCountry(){
  next();
 }
 if(!COUNTRY)detectCountry();
-const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'dm',url:''},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'dm',url:''},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах. Материал отдельно и созвон пока оформляю лично в Telegram - напишите мне, пришлю ссылку в гривнах.'},
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
 KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},note:'Личный разбор - оплата картой на защищённой странице оплаты в тенге. Материал отдельно и созвон - оплата картой на защищённой странице Stripe, сумма в тенге.'},
 RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'},
 BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Оплата картой на защищённой странице Stripe, сумма в белорусских рублях.'}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
-/* UA/KZ ladder prices are shown in her currency. UA material-only/call have
-   no verified WayForPay link yet, so those buttons route to DM instead of a
-   wrong-product checkout; UA never falls back to Stripe. KZ material/call
-   pay by Stripe in KZT (links above). */
+/* UA/KZ ladder prices are shown in her currency. UA pays WayForPay in UAH
+   (material/call links created 2027-01-02); UA never falls back to Stripe.
+   KZ material/call pay by Stripe in KZT (links above). */
 function tierAvailable(tier){return true}
 function payInfo(tier){
  if(!COUNTRY)return null;
@@ -238,12 +237,12 @@ function refreshPrices(){
  document.querySelectorAll('[data-price]').forEach(e=>{e.textContent=priceLabel(e.dataset.price)});
  document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=payNote()});
  document.querySelectorAll('[data-tier]').forEach(e=>{e.style.display=tierAvailable(e.dataset.tier)?'':'none'});
- document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display=(COUNTRY==='UA')?'':'none'});
+ document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display='none'});
  if(typeof maybeTrackPrice==='function')maybeTrackPrice();
 }
 const EUROZONE=['AT','BE','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT','LU','MT','NL','PT','SK','SI','ES'];
 const THERAPY={
- UA:{cur:'₴',single:['2 200 ₴',''],packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94','1 975 ₴ за сессию'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d','≈1 749 ₴ за сессию'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5','≈1 533 ₴ за сессию']]},
+ UA:{cur:'₴',single:['2 200 ₴','https://secure.wayforpay.com/button/b263a56dacb40'],packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94','1 975 ₴ за сессию'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d','≈1 749 ₴ за сессию'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5','≈1 533 ₴ за сессию']]},
  KZ:{cur:'₸',single:['23 000 ₸','https://buy.stripe.com/28E6oJ56yh0l8VA1Oo3ZK26'],packs:[['4 сессии','82 800 ₸','https://secure.wayforpay.com/button/bb25dc8e1af9f','20 700 ₸ за сессию'],['8 сессий','147 200 ₸','https://secure.wayforpay.com/button/bc9b7f34998e3','18 400 ₸ за сессию'],['12 сессий','193 200 ₸','https://secure.wayforpay.com/button/b22d8cd484dec','16 100 ₸ за сессию']]},
  BY:{cur:'BYN',single:['160 BYN','https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'],packs:[['4 сессии','580 BYN','https://buy.stripe.com/fZu4gBdD425r0p48cM3ZK1x','145 BYN за сессию'],['8 сессий','1 030 BYN','https://buy.stripe.com/28EcN7dD4aBXefU64E3ZK1y','≈129 BYN за сессию'],['12 сессий','1 350 BYN','https://buy.stripe.com/bJe4gBgPg7pLefUakU3ZK1z','≈113 BYN за сессию']]},
  RU:{cur:'₽',single:['4 700 ₽','https://web.tribute.tg/p/IUs'],packs:[['4 сессии','16 900 ₽','','4 225 ₽ за сессию'],['8 сессий','29 900 ₽','','≈3 738 ₽ за сессию'],['12 сессий','39 400 ₽','','≈3 283 ₽ за сессию']]},
