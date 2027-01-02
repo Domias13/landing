@@ -210,6 +210,7 @@ input[type=checkbox]{accent-color:var(--gold)}
 .offer-first .btn{font-size:17px;padding:15px 12px}
 .t26-score{font-size:16px}
 .t26-addon{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.35);border-radius:14px;padding:12px;margin:10px 0;font-size:16px;line-height:1.4;cursor:pointer}
+.t26-faq{margin:14px 0}.t26-faq h2{font-size:20px;margin:0 0 8px}.t26-faq details{margin:8px 0}.t26-faq summary{font-size:16px}.t26-faq p{font-size:15px;line-height:1.5;margin:8px 0 2px}
 .t26-addon input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#d8b26a}
 .t26-addon .addon-price{font-weight:800;color:var(--gold2)}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
@@ -436,10 +437,10 @@ function detectCountry(){
  next();
 }
 if(!COUNTRY)detectCountry();
-const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},intensive:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bd79c278fab86'},note:'Сейчас откроется WayForPay: «Личный разбор», 799 ₴. Оплата картой, сумма в гривнах.'},
-KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},intensive:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bdb15b1bc9a4f'},note:'Сейчас откроется WayForPay: «Личный разбор», 9 200 ₸. Оплата картой, сумма в тенге. Тетрадь отдельно и созвон оплачиваются через Stripe в тенге.'},
-RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},intensive:{label:'1 699 ₽',value:1699,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/zK6'},note:'Сейчас откроется Tribute: «Личный разбор», 1 900 ₽. Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay.'},
-BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},intensive:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMcN7eH8dO9b3IboY3ZK1C'},note:'Сейчас откроется Stripe: «Личный разбор», 64 BYN. Оплата картой, сумма в белорусских рублях. Тетрадь отдельно (32 BYN) и созвон (160 BYN) тоже оплачиваются через Stripe в белорусских рублях.'}};
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bfc72da831b73'},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b65451c0dc2e4'},intensive:{label:'399 ₴',value:399,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bd79c278fab86'}},
+KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/5kQ5kFcz08tPfjY64E3ZK24'},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'stripe',url:'https://buy.stripe.com/7sYcN756y5hDgo20Kk3ZK25'},intensive:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/bdb15b1bc9a4f'}},
+RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},intensive:{label:'1 699 ₽',value:1699,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/zK6'}},
+BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},intensive:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMcN7eH8dO9b3IboY3ZK1C'}}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10},intensive:{label:'$9.99',value:9.99,currency:'USD'}};
 /* UA/KZ ladder prices are shown in her currency. UA pays WayForPay in UAH
    (material/call links created 2027-01-02); UA never falls back to Stripe.
@@ -468,7 +469,7 @@ function tierPayNote(tier){
  const names=uk?{razbor:'Особистий розбір',call:'Розбір + созвон, 60 хвилин',mini:'Робочий зошит '+miniName,intensive:'Інтенсив, 7 уроків'}
                :{razbor:'Личный разбор',call:'Разбор + созвон, 60 минут',mini:'Рабочая тетрадь '+miniName,intensive:'Интенсив, 7 уроков'};
  const cur={UAH:uk?'сума в гривнях':'сумма в гривнах',KZT:uk?'сума в тенге':'сумма в тенге',BYN:uk?'сума в білоруських рублях':'сумма в белорусских рублях',EUR:uk?'сума в євро':'сумма в евро',USD:uk?'сума в доларах США':'сумма в долларах США',RUB:uk?'сума в рублях':'сумма в рублях'}[info.currency]||'';
- return (uk?'Зараз відкриється ':'Сейчас откроется ')+prov+': «'+(names[tier]||names.razbor)+'», '+info.label+'. '+(cur?cur.charAt(0).toUpperCase()+cur.slice(1)+'.':'')}
+ return prov+' · '+info.label}
 function payNote(){return tierPayNote('razbor')}
 function intensivePayNote(){return tierPayNote('intensive')}
 function genericPayNote(){
@@ -540,7 +541,7 @@ function showTherapy(btn,quiet){
  const dmBtn=(label,ctx)=>`<a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'${ctx}'})">${label} - ${uk?'написати мені':'написать мне'}</a>`;
  const provName=u=>u.includes('wayforpay')?'WayForPay':(u.includes('tribute')?'Tribute':'Stripe');
  const tIcons=u=>'<div class="pay-icons">'+payIconsHTML(provName(u).toLowerCase())+'</div>';
- const tNote=(u,name,price)=>tIcons(u)+`<p class="small">${uk?'Зараз відкриється':'Сейчас откроется'} ${provName(u)}: «${name}», ${price}.</p>`;
+ const tNote=(u,name,price)=>tIcons(u)+`<p class="small">${provName(u)} · ${price}</p>`;
  const single=t.single[1]
   ?`<a class="btn" href="${t.single[1]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'1 сессия',country:'${COUNTRY||''}'})">${uk?'Перша сесія терапії, 60 хвилин':'Первая сессия терапии, 60 минут'}&nbsp;·&nbsp;<span class="price-nowrap">${t.single[0]}</span></a>`+tNote(t.single[1],uk?'Перша сесія терапії, 60 хвилин':'Первая сессия терапии, 60 минут',t.single[0])
   :dmBtn((uk?'Перша сесія терапії, 60 хвилин':'Первая сессия терапии, 60 минут')+' · '+t.single[0],'therapy_single_dm');
@@ -819,7 +820,7 @@ function t26whatif(){derivePain();track('test26_info_view',{screen:'whatif',pain
   <div><b>${uk?'Ще місяць так само':'Ещё месяц так же'}</b>${tl?esc(tl[1]):(high?(uk?'Те саме, без змін.':'То же самое, без изменений.'):(uk?'Ті самі ночі, перевірки й очікування.':'Те же ночи, проверки и ожидание.'))}</div>
   <div><b>${uk?'Далі':'Дальше'}</b>${tl?esc(tl[2]):(high?(uk?'Хороше зберігається, якщо його берегти.':'Хорошее сохраняется, якщо його берегти.'):(uk?'Це стане нормою, а не тимчасовим періодом.':'Это станет нормой, а не временным периодом.'))}</div>
  </div>
- <p class="small">${uk?'Ціна очікування - не гроші. Це місяці твого життя в тому самому місці. Далі два короткі питання і висновок саме про твою ситуацію.':'Цена ожидания - не деньги. Это месяцы твоей жизни в том же месте. Дальше два коротких вопроса и вывод именно про твою ситуацию.'}</p>
+ <p class="small">${uk?'Ціна очікування - не гроші. Це місяці твого життя в тому самому місці.':'Цена ожидания - не деньги. Это месяцы твоей жизни в том же месте.'}</p>
  </div>
  <div class="t26-sticky"><button class="btn main" onclick="t26info()">${TT[LANG].cont}</button>
  <button class="btn quiet" onclick="t26core(11)">${TT[LANG].back}</button></div></div>`);
@@ -835,7 +836,6 @@ function t26info(){track('test26_midway_info');track('test26_info_view',{screen:
  ${reviewsHTML(true,T26.pain)}
  <p style="font-size:19px;font-weight:800">${uk?'Мене читають':'Меня читают'}:</p>
   <div class="t26-shots">${shots.map(sh=>`<figure class="t26-shot"><img src="${sh[0]}" alt="${sh[1]}" loading="lazy" style="object-position:50% 50%"><figcaption><b>${sh[1]}</b> · ${sh[2]} ${uk?'підписників':'подписчиков'}</figcaption></figure>`).join('')}</div>
- <p class="small">${uk?'Далі два короткі питання, щоб висновок був саме про твою ситуацію.':'Дальше два коротких вопроса, чтобы вывод был именно про твою ситуацию.'}</p>
  </div>
  <div class="t26-sticky"><button class="btn main" onclick="t26clar(0)">${TT[LANG].cont}</button>
  <button class="btn quiet" onclick="t26whatif()">${TT[LANG].back}</button></div></div>`);t26count();t26animateBars();t26animateRings()}
@@ -960,8 +960,8 @@ function prodName(key,uk){
   return (uk?'Набір: ':'Набор: ')+main+' + '+wb}
  const pr=PROD[key];return pr?(uk?pr.uk:pr.ru):key}
 function prodDesc(key,uk){
- if(key==='workbook')return uk?'Робочий зошит із завданнями саме про твою ситуацію. Після оплати надішлю його вручну в Telegram.':'Рабочая тетрадь с заданиями именно про твою ситуацию. После оплаты пришлю её вручную в Telegram.';
- if(key==='bundle')return uk?'Два продукти однією оплатою, дешевше, ніж окремо. Зошит після оплати надішлю вручну в Telegram.':'Два продукта одной оплатой, дешевле, чем по отдельности. Тетрадь после оплаты пришлю вручную в Telegram.';
+ if(key==='workbook')return uk?'Завдання за твоєю ситуацією.':'Задания по твоей ситуации.';
+ if(key==='bundle')return uk?'Два продукти зі знижкою.':'Два продукта со скидкою.';
  const pr=PROD[key];return pr?pr.desc[uk?1:0]:''}
 function prodPayNote(key){
  const uk=typeof LANG!=='undefined'&&LANG==='uk';
@@ -969,7 +969,7 @@ function prodPayNote(key){
  const info=prodInfo(key);if(!info)return '';
  const prov={tribute:'Tribute',wayforpay:'WayForPay',stripe:'Stripe'}[info.provider]||info.provider;
  const cur={UAH:uk?'сума в гривнях':'сумма в гривнах',KZT:uk?'сума в тенге':'сумма в тенге',BYN:uk?'сума в білоруських рублях':'сумма в белорусских рублях',EUR:uk?'сума в євро':'сумма в евро',USD:uk?'сума в доларах США':'сумма в долларах США',RUB:uk?'сума в рублях':'сумма в рублях'}[info.currency]||'';
- return (uk?'Зараз відкриється ':'Сейчас откроется ')+prov+': '+prodName(key,uk)+', '+info.label+'. '+(cur?cur.charAt(0).toUpperCase()+cur.slice(1)+'.':'')}
+ return prov+' · '+info.label}
 function payProd(key){
  const info=prodInfo(key);
  if(!info||!info.url){track('checkout_blocked',{tier:key,country:COUNTRY||''});location.href='https://t.me/back4heart';return}
@@ -1076,29 +1076,10 @@ function updateCheckout(){
  if(icons)icons.innerHTML=payIconsHTML(c.link.provider);
  document.querySelectorAll('[data-addon-disc]').forEach(e=>{const i=checkoutAddonInfo(e.dataset.addonDisc);
   if(i)e.textContent=fmtMoney(discPrice(i.value,cur),cur)});
- const sum=document.getElementById('checkoutSummary');
- if(sum){
-  if(!c.addons.length){sum.innerHTML='<p class="small">'+(uk?'Головний продукт':'Главный продукт')+': <b>'+esc(checkoutName(CHECKOUT.mainKey,uk))+'</b> · '+fmtMoney(c.main.value,cur)+'. '+(uk?'Познач галочкою додатковий продукт - додам його до головного зі знижкою 10%, одна кнопка оплати вище.':'Отметь галочкой дополнительный продукт - добавлю его к главному со скидкой 10%, одна кнопка оплаты выше.')+'</p>'}
-  else{
-   const lines=c.addons.map(a=>'<br>+ '+esc(checkoutName(a.key,uk))+' · <s>'+fmtMoney(a.info.value,cur)+'</s> <b>'+fmtMoney(discPrice(a.info.value,cur),cur)+'</b> (-10%)').join('');
-   sum.innerHTML='<p class="small">'+(uk?'Головний продукт':'Главный продукт')+': <b>'+esc(checkoutName(CHECKOUT.mainKey,uk))+'</b> · '+fmtMoney(c.main.value,cur)+lines
-    +'<br><b>'+(uk?'Разом':'Итого')+': '+fmtMoney(c.total,cur)+'</b> ('+(uk?'економія':'экономия')+' '+fmtMoney(c.saving,cur)+'). '+(uk?'Одна кнопка оплати набору вище.':'Одна кнопка оплаты набора выше.')+'</p>';
-  }
- }
+ const sum=document.getElementById('checkoutSummary');if(sum)sum.innerHTML='';
  const note=document.getElementById('checkoutNote');
- if(note){
-  const prov={tribute:'Tribute',wayforpay:'WayForPay',stripe:'Stripe'}[c.link.provider]||c.link.provider;
-  if(!c.addons.length){
-   note.textContent=(CHECKOUT.mainKey==='razbor'||CHECKOUT.mainKey==='call')?tierPayNote(CHECKOUT.mainKey):prodPayNote(CHECKOUT.mainKey);
-  }else if(c.link.bundle){
-   note.textContent=(uk?'Зараз відкриється ':'Сейчас откроется ')+prov+': '+(uk?'набір':'набор')+' '+fmtMoney(c.total,cur)+'. '+(uk?'Одна оплата за весь набір, зошит після оплати надішлю вручну в Telegram.':'Одна оплата за весь набор, тетрадь после оплаты пришлю вручную в Telegram.');
-  }else{
-   note.textContent=(uk?'Зараз відкриється ':'Сейчас откроется ')+prov+': '+checkoutName(CHECKOUT.mainKey,uk)+', '+fmtMoney(c.main.value,cur)+'. '
-    +(uk?'Додані продукти зі знижкою 10% - ':'Добавленные продукты со скидкой 10% - ')+fmtMoney(c.discSum,cur)
-    +(uk?': після оплати головного напиши мені в Telegram, надішлю посилання на доплату ':': после оплаты главного напиши мне в Telegram, пришлю ссылку на доплату ')+fmtMoney(c.discSum,cur)
-    +(uk?' і надішлю продукти вручну. Разом набір ':' и пришлю продукты вручную. Итого набор ')+fmtMoney(c.total,cur)+'.';
-  }
- }
+ if(note){const prov={tribute:'Tribute',wayforpay:'WayForPay',stripe:'Stripe'}[c.link.provider]||c.link.provider;
+  note.textContent=prov+' · '+fmtMoney(c.link.amount,cur)}
 }
 function payCheckout(){
  const c=checkoutCalc();
@@ -1113,7 +1094,8 @@ function addonsHTML(uk,mainKey){
  if(mainKey==='therapy')return '';
  CHECKOUT.mainKey=mainKey;CHECKOUT.addons=new Set();
  const m=PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit;
- let keys=[m[1],'razbor','workbook','intensive','perevod','flags','lovushka','novystart'];
+ const ADDONMAP={molchit:['workbook','intensive','razbor'],zabyt:['intensive','workbook','razbor'],kachali:['workbook','flags','razbor'],nevybiraet:['workbook','flags','razbor'],drugaya:['intensive','novystart','workbook','razbor'],ryadom:['perevod','workbook','razbor'],ostyl:['perevod','workbook','razbor'],obeschaet:['flags','workbook','razbor'],izmena:['flags','workbook','razbor'],razvod:['workbook','novystart','razbor'],deti:['workbook','novystart','razbor'],gody:['workbook','novystart','razbor'],zavisimost:['lovushka','workbook','intensive','razbor']};
+ let keys=(ADDONMAP[T26.pain]||ADDONMAP[slug]||[m[1],'razbor']).slice();
  const included=(mainKey==='razbor'||mainKey==='call')?['workbook','razbor']:[];
  keys=[...new Set(keys)].filter(k=>k&&k!==mainKey&&!included.includes(k));
  if(keys.includes('novystart')&&COUNTRY==='RU')keys=keys.filter(k=>k!=='novystart');
@@ -1125,12 +1107,34 @@ function addonsHTML(uk,mainKey){
   const info=checkoutAddonInfo(k);
   const full=info?fmtMoney(info.value,cur):'';
   const disc=info?fmtMoney(discPrice(info.value,cur),cur):'';
-  return `<label class="t26-addon"><input type="checkbox" onchange="toggleAddonProd(this,'${k}')">${COVERS[k]?coverHTML(k,uk,'addon-cover'):''}<span class="addon-main"><b>${esc(name)}</b>&nbsp;·&nbsp;<s>${full}</s>&nbsp;<span class="addon-price" data-addon-disc="${k}">${disc}</span> <span class="small">(-10%)</span><br><span class="small">${uk?'Додається до головного продукту зі знижкою.':'Добавляется к главному продукту со скидкой.'}</span>${fragBtnHTML(k,uk)}</span></label>`}).join('');
- return `<div class="card"><p style="font-size:18px"><b>${uk?'Додати до головного зі знижкою 10%':'Добавить к главному со скидкой 10%'}</b></p><p class="small">${uk?'Головний продукт один, вище. Познач галочкою, що додати до нього. Одна кнопка оплати набору - у головному продукті вище.':'Главный продукт один, выше. Отметь галочкой, что добавить к нему. Одна кнопка оплаты набора - в главном продукте выше.'}</p>${items}<div id="checkoutSummary"></div></div>`}
+  return `<label class="t26-addon"><input type="checkbox" onchange="toggleAddonProd(this,'${k}')">${COVERS[k]?coverHTML(k,uk,'addon-cover'):''}<span class="addon-main"><b>${esc(name)}</b>&nbsp;·&nbsp;<s>${full}</s>&nbsp;<span class="addon-price" data-addon-disc="${k}">${disc}</span> <span class="small">(-10%)</span><br><span class="small">${uk?'Додати зі знижкою':'Добавить со скидкой'}</span>${fragBtnHTML(k,uk)}</span></label>`}).join('');
+ return `<div class="card"><p style="font-size:18px"><b>${uk?'Додати зі знижкою':'Добавить со скидкой'}</b></p>${items}</div>`}
 function toggleAddonProd(el,key){
  if(el.checked)CHECKOUT.addons.add(key);else CHECKOUT.addons.delete(key);
  track(el.checked?'addon_add':'addon_remove',{product:key,pain:T26.pain||slug||''});
  updateCheckout()}
+
+function resultFaqHTML(uk,mainKey){
+ const main=esc(checkoutName(mainKey,uk));
+ const got=(mainKey==='razbor'||mainKey==='call')
+  ?(uk?'Анкету після оплати, аудіо моїм голосом 7-12 хвилин і PDF: план на 7 днів і готові повідомлення. Робочий зошит уже включений.':'Анкету после оплаты, аудио моим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Рабочая тетрадь уже включена.')
+  :(mainKey==='therapy'?(uk?'Особисті сесії зі мною, 60 хвилин аудіо, без камери.':'Личные сессии со мной, 60 минут аудио, без камеры.')
+  :(uk?'«'+main+'» - матеріал за твоєю ситуацією, у своєму темпі.':'«'+main+'» - материал по твоей ситуации, в своём темпе.'));
+ const items=uk?[
+  ['Що я отримаю?',got],
+  ['Як прийде після оплати?','Напишу в Telegram і на пошту. Робочий зошит надішлю вручну в Telegram.'],
+  ['А додані продукти зі знижкою?','Якщо на сторінці оплати сума тільки головного продукту, напиши мені в Telegram після оплати - надішлю посилання на доплату зі знижкою і продукти.'],
+  ['Можна самій, без його згоди?','Так. Його участь і згода не потрібні.'],
+  ['Коли буде готово?','Особистий розбір - протягом 2-3 годин після твоїх відповідей на анкету. Матеріали - після оплати в Telegram.'],
+  ['Якщо передумаю?','Повернення протягом 7 днів без зайвих питань, просто напиши мені в особисті.']]
+ :[
+  ['Что я получу?',got],
+  ['Как придёт после оплаты?','Напишу в Telegram и на почту. Рабочую тетрадь пришлю вручную в Telegram.'],
+  ['А добавленные продукты со скидкой?','Если на странице оплаты сумма только главного продукта, напиши мне в Telegram после оплаты - пришлю ссылку на доплату со скидкой и продукты.'],
+  ['Можно одной, без его согласия?','Да. Его участие и согласие не нужны.'],
+  ['Когда будет готово?','Личный разбор - в течение 2-3 часов после твоих ответов на анкету. Материалы - после оплаты в Telegram.'],
+  ['Если передумаю?','Возврат в течение 7 дней без лишних вопросов, просто напиши мне в личку.']];
+ return `<div class="card t26-faq"><h2>${uk?'Часті питання':'Частые вопросы'}</h2>`+items.map(x=>`<details><summary>${esc(x[0])}</summary><p>${x[1]}</p></details>`).join('')+'</div>'}
 function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();freeTexts={};
  track('test26_complete',{pain:T26.pain,severity:T26.sev,format:T26.format,country:COUNTRY,safety:T26.safety});
  track('diagnostic_complete',SRC);track('result_view');
@@ -1142,7 +1146,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  const high=!danger&&Math.min(...Object.values(sc))>=83;
  let offer='';
  if(high){
-  offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-prod="workbook">…</span></p><p><b>${uk?'М\'який формат':'Мягкий формат'}: ${esc(prodName('workbook',uk))}</b></p><p class="small">${uk?'За твоїми відповідями гострої проблеми немає, терміновий розбір не потрібен. Якщо хочеш посилити те, що вже працює, почни з робочого зошита у своєму темпі. Після оплати надішлю його вручну в Telegram. Розбір залишиться опцією нижче, а не необхідністю.':'По твоим ответам острой проблемы нет, срочный разбор не нужен. Если хочешь усилить то, что уже работает, начни с рабочей тетради в своём темпе. После оплаты пришлю её вручную в Telegram. Разбор останется опцией ниже, а не необходимостью.'}</p>${coverHTML('workbook',uk)}<button class="btn main" data-checkout-btn onclick="payCheckout()">${uk?'Оплатити':'Оплатить'}</button><div class="pay-icons" data-checkout-icons></div><p class="small" id="checkoutNote"></p></div>`;
+  offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-prod="workbook">…</span></p><p><b>${uk?'М\'який формат':'Мягкий формат'}: ${esc(prodName('workbook',uk))}</b></p><p class="small">${uk?'За твоїми відповідями гострої проблеми немає, терміновий розбір не потрібен. Почни з робочого зошита у своєму темпі.':'По твоим ответам острой проблемы нет, срочный разбор не нужен. Начни с рабочей тетради в своём темпе.'}</p>${coverHTML('workbook',uk)}<button class="btn main" data-checkout-btn onclick="payCheckout()">${uk?'Оплатити':'Оплатить'}</button><div class="pay-icons" data-checkout-icons></div><p class="small" id="checkoutNote"></p></div>`;
  }else
   if(T26.format==='intensive'){
    offer=samaOfferHTML(uk);
@@ -1157,6 +1161,7 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
  <p class="small">${high?(uk?'За твоїми відповідями гострої проблеми зараз немає.':'По твоим ответам острой проблемы сейчас нет.'):(uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас')+': <b>'+esc(painLabel(T26.pain))+'</b>'}</p>
  ${offer}
   ${addonsHTML(uk,high?'workbook':(T26.format==='intensive'?((PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit)[0]):(T26.format==='call'?'call':(T26.format==='therapy'?'therapy':'razbor'))))}
+  ${resultFaqHTML(uk,high?'workbook':(T26.format==='intensive'?((PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit)[0]):(T26.format==='call'?'call':(T26.format==='therapy'?'therapy':'razbor'))))}
  <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">${v} ${uk?'зі 100':'из 100'}</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
  <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):(sw.flat?(uk?'Усі області зараз низькі. Головний провал за твоєю ситуацією':'Все области сейчас низкие. Главный провал по твоей ситуации'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал')))+': <b>'+esc(AREAS[weak[0]][uk?1:0])+'</b>.'}</p>
  ${clarEcho.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(clarEcho.join(' · '))}</p>`:''}
@@ -1259,7 +1264,6 @@ function offerBlockHTML(d){
  <li>${uk?'Від оплати це час на твої відповіді плюс 2-3 години моєї роботи.':'От оплаты это время на твои ответы плюс 2-3 часа моей работы.'}</li>
  </ul>
  <p class="small" id="checkoutNote">${uk?'Визначаємо твою країну для ціни…':'Определяем твою страну для цены…'}</p>
- ${afterPayHTML()}
  ${samplePreviewHTML()}
  <button class="btn quiet" onclick="saveToBot()">${uk?'Надіслати висновок і приклад у Telegram':'Прислать вывод и пример в Telegram'}</button>
  <p class="small" style="text-align:center;margin:2px 0">${uk?'Прийде висновок за твоїми відповідями і приклад розбору. Без зобов’язань.':'Придёт вывод по твоим ответам и пример разбора. Без обязательств.'}</p>
