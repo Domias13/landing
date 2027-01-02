@@ -197,6 +197,20 @@ input[type=checkbox]{accent-color:var(--gold)}
 .offer-first .btn.main{padding:11px 12px;margin:4px 0}
 .offer-first .offer-q{margin:4px 0 2px}
 .sample-preview img{width:100%;height:320px;object-fit:cover;object-position:top;display:block}
+
+.t26-shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.t26-shot{margin:0;background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.35);border-radius:14px;overflow:hidden}
+.t26-shot img{width:100%;height:150px;object-fit:cover;display:block}
+.t26-shot figcaption{font-size:15px;padding:8px 10px;color:#e6dbc4}
+.offer-first{font-size:17px}
+.offer-first p{font-size:17px;line-height:1.5}
+.offer-first .small{font-size:15px;line-height:1.45}
+.offer-first .tier-price{font-size:36px}
+.offer-first .btn{font-size:17px;padding:15px 12px}
+.t26-score{font-size:16px}
+.t26-addon{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(216,178,106,.35);border-radius:14px;padding:12px;margin:10px 0;font-size:16px;line-height:1.4;cursor:pointer}
+.t26-addon input{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#d8b26a}
+.t26-addon .addon-price{font-weight:800;color:var(--gold2)}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -522,22 +536,22 @@ const PAINS=[
 const PRIO={razvod:1,drugaya:2,izmena:2,molchit:3,zabyt:4,kachali:5,ryadom:6,obeschaet:7,ostyl:8,zavisimost:9};
 /* [area, ru, uk, pain weights when answer is low] answers 3=often..0=never */
 const CORE=[
- ['warm','Он сам спрашивает, как у тебя дела, без твоего напоминания.','Він сам питає, як у тебе справи, без твого нагадування.',{ostyl:2,ryadom:2,molchit:1}],
- ['warm','Ты можешь рассказать ему что-то важное, и он правда слушает.','Ти можеш розповісти йому щось важливе, і він справді слухає.',{ryadom:2,ostyl:1}],
- ['trust','Его слова совпадают с тем, что он делает в обычные дни.','Його слова збігаються з тим, що він робить у звичайні дні.',{obeschaet:2,kachali:1}],
- ['trust','Ты не проверяешь его телефон, соцсети и время в сети.','Ти не перевіряєш його телефон, соцмережі і час у мережі.',{izmena:2,zavisimost:1,molchit:1}],
- ['conflict','Ты с ним можешь обсудить проблему и прийти к решению.','Ти з ним можеш обговорити проблему і дійти рішення.',{razvod:2,ryadom:1}],
- ['conflict','После извинений что-то правда меняется.','Після вибачень щось справді змінюється.',{obeschaet:2,razvod:1}],
- ['alone','Рядом с ним ты не чувствуешь себя одной.','Поруч із ним ти не почуваєшся самотньою.',{ryadom:2,ostyl:1,razvod:1}],
- ['alone','Ты не тянешь отношения одна: напоминания, примирения, планы.','Ти не тягнеш стосунки сама: нагадування, примирення, плани.',{kachali:1,obeschaet:1,molchit:1}],
- ['hope','Твоё настроение не зависит от того, написал он или нет.','Твій настрій не залежить від того, написав він чи ні.',{molchit:2,zabyt:1,zavisimost:1}],
- ['hope','Ты остаёшься, потому что хочешь, а не потому что страшно уйти.','Ти залишаєшся, тому що хочеш, а не тому що страшно піти.',{zavisimost:2,razvod:1}],
- ['trust','Ты уверена, что ты у него одна.','Ти впевнена, що ти у нього одна.',{izmena:2,drugaya:1,kachali:1}],
- ['warm','Он сам тянется к тебе: пишет, зовёт, ищет близости.','Він сам тягнеться до тебе: пише, кличе, шукає близькості.',{ostyl:2,molchit:1,ryadom:1}]];
+ ['warm','Он сам спрашивает, как у тебя дела, по своей инициативе.','Він сам питає, як у тебе справи, за власною ініціативою.',{ostyl:2,ryadom:2,molchit:1},'freq'],
+ ['warm','Ты рассказываешь ему важное, и он правда слушает.','Ти розповідаєш йому важливе, і він справді слухає.',{ryadom:2,ostyl:1},'freq'],
+ ['trust','Его слова совпадают с тем, что он делает в обычные дни.','Його слова збігаються з тим, що він робить у звичайні дні.',{obeschaet:2,kachali:1},'agree'],
+ ['trust','Ты спокойно оставляешь его телефон и соцсети без проверки.','Ти спокійно залишаєш його телефон і соцмережі без перевірки.',{izmena:2,zavisimost:1,molchit:1},'agree'],
+ ['conflict','Вы вместе обсуждаете проблему и приходите к решению.','Ви разом обговорюєте проблему і доходите рішення.',{razvod:2,ryadom:1},'freq'],
+ ['conflict','После извинений его поведение правда меняется.','Після вибачень його поведінка справді змінюється.',{obeschaet:2,razvod:1},'freq'],
+ ['alone','Рядом с ним ты чувствуешь себя нужной и спокойной.','Поруч із ним ти почуваєшся потрібною і спокійною.',{ryadom:2,ostyl:1,razvod:1},'agree'],
+ ['alone','Он берёт на себя часть напоминаний, примирений и планов.','Він бере на себе частину нагадувань, примирення і планів.',{kachali:1,obeschaet:1,molchit:1},'freq'],
+ ['hope','Твоё настроение остаётся ровным, когда он долго молчит.','Твій настрій залишається рівним, коли він довго мовчить.',{molchit:2,zabyt:1,zavisimost:1},'agree'],
+ ['hope','Ты остаёшься с ним из желания быть рядом.','Ти залишаєшся з ним із бажання бути поруч.',{zavisimost:2,razvod:1},'agree'],
+ ['trust','Ты уверена, что ты у него одна.','Ти впевнена, що ти у нього одна.',{izmena:2,drugaya:1,kachali:1},'conf'],
+ ['warm','Он сам тянется к тебе: пишет, зовёт, ищет близости.','Він сам тягнеться до тебе: пише, кличе, шукає близькості.',{ostyl:2,molchit:1,ryadom:1},'freq']];
 const AREAS={warm:['Тепло','Тепло'],trust:['Доверие','Довіра'],conflict:['Конфликты','Конфлікти'],alone:['Одиночество рядом','Самотність поруч'],hope:['Надежда и зависимость','Надія і залежність']};
 const TT={
- ru:{step:'шаг',of:'из',back:'← Назад',cont:'Продолжить',ans:['Да, часто','Иногда','Редко','Нет']},
- uk:{step:'крок',of:'з',back:'← Назад',cont:'Продовжити',ans:['Так, часто','Іноді','Рідко','Ні']}};
+ ru:{step:'шаг',of:'из',back:'← Назад',cont:'Продолжить',ans:{freq:['Часто','Иногда','Редко','Никогда'],conf:['Уверена','Скорее уверена','Сомневаюсь','Совсем сомневаюсь'],agree:['Да','Скорее да','Скорее нет','Нет']}},
+ uk:{step:'крок',of:'з',back:'← Назад',cont:'Продовжити',ans:{freq:['Часто','Іноді','Рідко','Ніколи'],conf:['Впевнена','Скоріше впевнена','Сумніваюся','Зовсім сумніваюся'],agree:['Так','Скоріше так','Скоріше ні','Ні']}}};
 const TOTAL=21;
 let T26={pain:'',safety:-1,core:[],clar:[],sev:-1,format:'',step:0,country:''};
 function t26save(){try{T26.country=COUNTRY||T26.country||'';localStorage.setItem('b4h_test21',JSON.stringify(T26))}catch(e){}}
@@ -606,7 +620,7 @@ function t26core(i,skipMid){
  if(i>=CORE.length)return t26info();
  const q=CORE[i];const step=2+i+(i>=6?1:0);
  render(t26head(step)+`<p class="small">${esc(AREAS[q[0]][LANG==='uk'?1:0])}</p><h1 style="font-size:23px">${esc(LANG==='uk'?q[2]:q[1])}</h1>`+
- TT[LANG].ans.map((o,k)=>{const v=3-k;return `<button class="btn t26-opt${T26.core[i]===v?' sel':''}" onclick="t26coreAns(${i},${v},this)">${o}</button>`}).join('')+
+ TT[LANG].ans[q[4]||'freq'].map((o,k)=>{const v=3-k;return `<button class="btn t26-opt${T26.core[i]===v?' sel':''}" onclick="t26coreAns(${i},${v},this)">${o}</button>`}).join('')+
  `<button class="btn quiet" onclick="t26coreBack(${i})">${TT[LANG].back}</button>`)}
 let t26busy=false;
 function t26coreAns(i,v,btn){if(t26busy)return;t26busy=true;if(btn)btn.classList.add('sel');
@@ -625,14 +639,13 @@ function t26trust(){track('test26_midway_trust');const uk=LANG==='uk';
  <div class="t26-sticky"><button class="btn main" onclick="t26core(6,true)">${TT[LANG].cont}</button>
  <button class="btn quiet" onclick="t26core(5)">${TT[LANG].back}</button></div>`);t26count()}
 function t26info(){track('test26_midway_info');const uk=LANG==='uk';
+ const shots=[['img/social1.jpg','Instagram','107 '+(uk?'тис.':'тыс.'),'12%'],['img/social2.jpg','TikTok','29,2 '+(uk?'тис.':'тыс.'),'10%'],['img/social3.jpg','Threads','11,7 '+(uk?'тис.':'тыс.'),'18%'],['img/social4.jpg','Facebook','31 '+(uk?'тис.':'тыс.'),'38%']];
  render(t26head(15)+`<div class="t26-trust"><h1>${uk?'Ти не одна з цим':'Ты не одна с этим'}</h1>
  <div class="t26-glass">
- <div class="t26-stats"><div class="t26-stat"><b data-count="7">7</b><span>${uk?'років роботи з жінками':'лет работы с женщинами'}</span></div><div class="t26-stat"><b data-count="2000" data-suffix="+">2 000+</b><span>${uk?'жінок пройшли мої програми і консультації':'женщин прошли мои программы и консультации'}</span></div></div><div class="t26-status"><b data-count="200" data-suffix="+">200+</b><span>${uk?'більше 200 жінок пишуть мені в особисті повідомлення щомісяця':'больше 200 женщин пишут мне в личку каждый месяц'}</span></div><p>${uk?'Моя аудиторія на 27.12.2026':'Моя аудитория на 27.12.2026'}:</p>
- <div class="t26-status"><b>IG</b><span>Instagram ${uk?'близько':'около'} 107 ${uk?'тис.':'тыс.'}</span></div>
- <div class="t26-status"><b>TT</b><span>TikTok 29,2 ${uk?'тис.':'тыс.'}</span></div>
- <div class="t26-status"><b>FB</b><span>Facebook 31 ${uk?'тис.':'тыс.'}</span></div>
- <div class="t26-status"><b>TH</b><span>Threads ${uk?'близько':'около'} 11,7 ${uk?'тис.':'тыс.'}</span></div>
- <p class="small">${uk?'Це розмір аудиторії, а не гарантія результату. Далі два короткі питання, щоб висновок був саме про твою ситуацію.':'Это размер аудитории, а не гарантия результата. Дальше два коротких вопроса, чтобы вывод был именно про твою ситуацию.'}</p>
+ <div class="t26-stats"><div class="t26-stat"><b data-count="7">7</b><span>${uk?'років роботи з жінками':'лет работы с женщинами'}</span></div><div class="t26-stat"><b data-count="2000" data-suffix="+">2 000+</b><span>${uk?'жінок пройшли мої програми і консультації':'женщин прошли мои программы и консультации'}</span></div></div><div class="t26-status"><b data-count="200" data-suffix="+">200+</b><span>${uk?'більше 200 жінок пишуть мені в особисті повідомлення щомісяця':'больше 200 женщин пишут мне в личку каждый месяц'}</span></div>
+ <p style="font-size:19px;font-weight:800">${uk?'Мене читають':'Меня читают'}:</p>
+ <div class="t26-shots">${shots.map(sh=>`<figure class="t26-shot"><img src="${sh[0]}" alt="${sh[1]}" loading="lazy" style="object-position:50% ${sh[3]}"><figcaption><b>${sh[1]}</b> · ${sh[2]} ${uk?'підписників':'подписчиков'}</figcaption></figure>`).join('')}</div>
+ <p class="small">${uk?'Далі два короткі питання, щоб висновок був саме про твою ситуацію.':'Дальше два коротких вопроса, чтобы вывод был именно про твою ситуацию.'}</p>
  </div>
  <div class="t26-sticky"><button class="btn main" onclick="t26clar(0)">${TT[LANG].cont}</button>
  <button class="btn quiet" onclick="t26core(11)">${TT[LANG].back}</button></div></div>`);t26count()}
@@ -655,8 +668,8 @@ function t26format(){const uk=LANG==='uk';
  const opts=[
   ['intensive',uk?'Сама за кроками, у своєму темпі':'Сама по шагам, в своём темпе'],
   ['razbor',uk?'Щоб Ви розібрали мою ситуацію і дали план':'Чтобы Вы разобрали мою ситуацию и дали план'],
-  ['call',uk?'Поговорити з Вами особисто':'Поговорить с Вами лично'],
-  ['therapy',uk?'Працювати довго і глибоко, а не один раз':'Работать долго и глубоко, а не один раз']];
+  ['call',uk?'Записатися на особисту консультацію':'Записаться на личную консультацию'],
+  ['therapy',uk?'Пакети: особисте ведення / терапія':'Пакеты: личное ведение / терапия']];
  render(t26head(20)+`<h1>${uk?'Як тобі зручніше?':'Как тебе удобнее?'}</h1>`+
  opts.map(o=>`<button class="btn t26-opt${T26.format===o[0]?' sel':''}" onclick="T26.format='${o[0]}';t26save();track('test26_format',{format:'${o[0]}'});t26result()">${esc(o[1])}</button>`).join('')+
  `<button class="btn quiet" onclick="t26country()">${TT[LANG].back}</button>`)}
@@ -778,18 +791,28 @@ function prodBlock(key,uk,main){
  +`<p class="small" data-prodnote="${key}"></p>`}
 function samaOfferHTML(uk){
  const m=PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit;
- let second=m[1];
- /* Novy start has no RU Tribute link: RU drugaya gets energy workbook,
-    RU razvod gets no second variant instead of a dead button. */
- if(second==='novystart'&&COUNTRY==='RU')second=(T26.pain==='drugaya')?'workbook':null;
  let h=`<div class="card main-tier offer-first"><p class="tier-price"><span data-prod="${m[0]}">…</span></p>`
   +prodBlock(m[0],uk,true);
- if(second)h+=prodBlock(second,uk,false);
- h+=`<div data-bundle-wrap style="display:none">${prodBlock('bundle',uk,false)}</div>`;
  if(T26.pain==='razvod'||T26.pain==='deti'||slug==='razvod'||slug==='deti')
-  h+=`<p class="small">${uk?'Чесно: у ситуації «розлучатися чи зберігати» зошит дає структуру, але рішення краще перевірити особистим розбором або созвоном зі мною - вони в інших форматах нижче.':'Честно: в ситуации «разводиться или сохранять» тетрадь даёт структуру, но решение лучше проверить личным разбором или созвоном со мной - они в других форматах ниже.'}</p>`;
+  h+=`<p class="small">${uk?'Чесно: у ситуації «розлучатися чи зберігати» зошит дає структуру, але рішення краще перевірити особистою консультацією або розбором.':'Честно: в ситуации «разводиться или сохранять» тетрадь даёт структуру, но решение лучше проверить личной консультацией или разбором.'}</p>`;
  return h+'</div>'}
-
+function addonsHTML(uk,mainKey){
+ const m=PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit;
+ let keys=[m[1],'workbook','intensive','perevod','flags','lovushka','novystart','bundle','razbor'];
+ keys=[...new Set(keys)].filter(k=>k&&k!==mainKey);
+ if(keys.includes('novystart')&&COUNTRY==='RU')keys=keys.filter(k=>k!=='novystart');
+ keys=keys.filter(k=>k==='razbor'?!!payInfo('razbor'):!!prodInfo(k)).slice(0,4);
+ if(!keys.length)return '';
+ const items=keys.map(k=>{
+  const name=k==='razbor'?(uk?'Особистий розбір моєї ситуації':'Личный разбор моей ситуации'):prodName(k,uk);
+  const price=k==='razbor'?priceLabel('razbor'):(prodInfo(k)?prodInfo(k).label:'');
+  const note=k==='bundle'?(uk?'Одна оплата за набір.':'Одна оплата за набор.'):(uk?'Окрема оплата цього продукту.':'Отдельная оплата этого продукта.');
+  const btn=k==='razbor'?`<button class="btn" onclick="pay('razbor')">${uk?'Хочу розбір':'Хочу разбор'} · ${price}</button><p class="small">${esc(tierPayNote('razbor'))}</p>`
+   :`<button class="btn" onclick="payProd('${k}')">${uk?'Хочу':'Хочу'} · ${price}</button><p class="small" data-prodnote="${k}"></p>`;
+  return `<label class="t26-addon"><input type="checkbox" onchange="toggleAddonProd(this,'${k}')"><span><b>${esc(name)}</b> · <span class="addon-price">${price}</span><br><span class="small">${note}</span><span id="addon-${k}" style="display:none">${btn}</span></span></label>`}).join('');
+ return `<div class="card"><p style="font-size:18px"><b>${uk?'Додати до головного продукту':'Добавить к главному продукту'}</b></p><p class="small">${uk?'Познач галочкою те, що хочеш додати. Головний продукт вище лишається головним.':'Отметь галочкой то, что хочешь добавить. Главный продукт выше остаётся главным.'}</p>${items}</div>`}
+function toggleAddonProd(el,key){const box=document.getElementById('addon-'+key);if(box)box.style.display=el.checked?'block':'none';
+ track(el.checked?'addon_add':'addon_remove',{product:key,pain:T26.pain||slug||''})}
 function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();freeTexts={};
  track('test26_complete',{pain:T26.pain,severity:T26.sev,format:T26.format,country:COUNTRY,safety:T26.safety});
  track('diagnostic_complete',SRC);track('result_view');
@@ -806,15 +829,16 @@ function t26result(){derivePain();slug=routeSlug();answers=T26.core.slice();free
   if(T26.format==='intensive'){
    offer=samaOfferHTML(uk);
  }else if(T26.format==='call'){
-  offer=`<div class="card main-tier"><p class="tier-price"><span data-price="call">…</span></p><p><b>${uk?'Розбір + созвон зі мною, 60 хвилин':'Разбор + созвон со мной, 60 минут'}</b></p><p class="small">${uk?'Анкета після оплати, я вивчу твою історію до зустрічі. Твоє питання:':'Анкета после оплаты, я изучу твою историю до встречи. Твой вопрос:'} ${esc(d.q)}. ${uk?'Камера не обов’язкова.':'Камера не обязательна.'}</p><button class="btn main" onclick="pay('call')">${uk?'Хочу розбір із созвоном':'Хочу разбор с созвоном'} · <span data-price="call">…</span></button><p class="small" data-paynote="call"></p>${afterPayHTML()}</div>`;
+  offer=`<div class="card main-tier offer-first"><p class="tier-price"><span data-price="call">…</span></p><p><b>${uk?'Розбір + созвон зі мною, 60 хвилин':'Разбор + созвон со мной, 60 минут'}</b></p><p class="small">${uk?'Анкета після оплати, я вивчу твою історію до зустрічі. Твоє питання:':'Анкета после оплаты, я изучу твою историю до встречи. Твой вопрос:'} ${esc(d.q)}. ${uk?'Камера не обов’язкова.':'Камера не обязательна.'}</p><button class="btn main" onclick="pay('call')">${uk?'Хочу розбір із созвоном':'Хочу разбор с созвоном'} · <span data-price="call">…</span></button><p class="small" data-paynote="call"></p>${afterPayHTML()}</div>`;
  }else if(T26.format==='therapy'){
-  offer=`<div class="card main-tier"><p><b>${uk?'Терапія зі мною по твоїй ситуації':'Терапия со мной по твоей ситуации'}: ${esc(painLabel(T26.pain).toLowerCase())}</b></p></div>`+therapyHTML();
+  offer=`<div class="card main-tier offer-first"><p><b>${uk?'Терапія зі мною по твоїй ситуації':'Терапия со мной по твоей ситуации'}: ${esc(painLabel(T26.pain).toLowerCase())}</b></p></div>`+therapyHTML();
  }else{
   offer=offerBlockHTML(d);
  }
  render(t26head(21)+`<h1>${uk?'Твій результат':'Твой результат'}</h1>
  <p class="small">${high?(uk?'За твоїми відповідями гострої проблеми зараз немає.':'По твоим ответам острой проблемы сейчас нет.'):(uk?'За твоїми відповідями головне зараз':'По твоим ответам главное сейчас')+': <b>'+esc(painLabel(T26.pain))+'</b>'}</p>
  ${offer}
+  ${addonsHTML(uk,high?'workbook':(T26.format==='intensive'?((PAINMAP[T26.pain]||PAINMAP[slug]||PAINMAP.molchit)[0]):(T26.format==='call'?'call':(T26.format==='therapy'?'therapy':'razbor'))))}
  <div class="card">${sorted.map(([a,v])=>`<div class="t26-score"><span>${esc(AREAS[a][uk?1:0])}</span><span class="t26-num" data-score="${v}">0</span><span class="t26-bar"><i data-w="${v}"></i></span></div>`).join('')}
  <p>${high?(uk?'Усі області за відповідями сильні. Провалу тут немає, і вигадувати його я не буду.':'Все области по ответам сильные. Провала здесь нет, и выдумывать его я не буду.'):sw.flat?(uk?'Усі області зараз низькі. Головний провал за твоєю ситуацією':'Все области сейчас низкие. Главный провал по твоей ситуации'):((uk?'Сильніше за інші зараз':'Сильнее остальных сейчас')+': <b>'+esc(AREAS[strong[0]][uk?1:0])+'</b>. '+(uk?'Провал':'Провал'))}: <b>${esc(AREAS[weak[0]][uk?1:0])}</b>.</p>
  ${clarEcho.length?`<p class="small">${uk?'За твоїми відповідями':'По твоим ответам'}: ${esc(clarEcho.join(' · '))}</p>`:''}
