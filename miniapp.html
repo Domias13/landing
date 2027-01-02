@@ -145,6 +145,12 @@ input[type=checkbox]{accent-color:var(--gold)}
 .stickybar{transition:opacity .25s ease,transform .25s ease}
 .stickybar.hide{opacity:0;transform:translateY(12px)}
 .stickybar.hide .btn{pointer-events:none}
+.who-row{display:flex;gap:10px;align-items:center;margin:2px 0 6px}
+.who-row img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 42px}
+.who-row p{margin:0;line-height:1.3;font-size:14px}
+.offer-points{margin:6px 0;padding-left:18px;line-height:1.4}
+.offer-points li{margin:3px 0}
+.offer-first .btn.quiet{padding:11px 14px;margin:6px 0}
 </style><!-- Analytics: GA4, Meta Pixel, Yandex Metrica (same as back4heart.site) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QCMC7J0KG1"></script>
 <script>
@@ -156,7 +162,7 @@ fbq('init','580442482874902');fbq('track','PageView');
 ym(90131660,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});
 function track(name,params){
  params=Object.assign({},(typeof SRC!=='undefined'?SRC:{}),params||{});
- params.context='miniapp';if(typeof slug!=='undefined'&&slug)params.situation=slug;
+ params.surface='miniapp';if(!params.context)params.context='miniapp';if(typeof slug!=='undefined'&&slug)params.situation=slug;
  if(typeof COUNTRY!=='undefined'&&COUNTRY)params.country=COUNTRY;
  try{gtag('event',name,params)}catch(e){}
  try{fbq('trackCustom',name,params)}catch(e){}
@@ -190,25 +196,27 @@ function detectCountry(){
  next();
 }
 if(!COUNTRY)detectCountry();
-const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах.'},
-KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},note:'Оплата картой на защищённой странице оплаты, сумма в тенге.'},
+const LOCAL={UA:{razbor:{label:'799 ₴',value:799,currency:'UAH',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c9f51f7481f'},mini:{label:'399 ₴',value:399,currency:'UAH',provider:'dm',url:''},call:{label:'1 999 ₴',value:1999,currency:'UAH',provider:'dm',url:''},note:'Оплата картой на защищённой странице оплаты, сумма в гривнах. Материал отдельно и созвон пока оформляю лично в Telegram - напишите мне, пришлю ссылку в гривнах.'},
+KZ:{razbor:{label:'9 200 ₸',value:9200,currency:'KZT',provider:'wayforpay',url:'https://secure.wayforpay.com/button/b3c35d6aaea88'},mini:{label:'4 600 ₸',value:4600,currency:'KZT',provider:'dm',url:''},call:{label:'23 000 ₸',value:23000,currency:'KZT',provider:'dm',url:''},note:'Оплата картой на защищённой странице оплаты, сумма в тенге. Материал отдельно и созвон пока оформляю лично в Telegram - напишите мне, пришлю ссылку в тенге.'},
 RU:{razbor:{label:'1 900 ₽',value:1900,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/D91'},mini:{label:'950 ₽',value:950,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/QGl'},call:{label:'4 700 ₽',value:4700,currency:'RUB',provider:'tribute',url:'https://web.tribute.tg/p/IUs'},note:'Оплата картой МИР, Visa или Mastercard, T-Pay или SberPay на защищённой странице Tribute.'},
 BY:{razbor:{label:'64 BYN',value:64,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/4gMdRb0QibG12xceBa3ZK1u'},mini:{label:'32 BYN',value:32,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/00w5kFdD4dO94FkeBa3ZK1v'},call:{label:'160 BYN',value:160,currency:'BYN',provider:'stripe',url:'https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'},note:'Оплата картой на защищённой странице Stripe, сумма в белорусских рублях.'}};
 const EUR_PRICE={razbor:{label:'€19.99',value:19.99},call:{label:'€49.99',value:49.99},mini:{label:'€9.99',value:9.99},addon:{label:'€10.00',value:10}};
-/* UA and KZ: only the razbor has a verified local-currency link. Material and
-   call are hidden there instead of falling back to Stripe in euros. */
-function tierAvailable(tier){if(COUNTRY==='UA'||COUNTRY==='KZ')return tier==='razbor';return true}
+/* UA/KZ ladder prices are shown in her currency. No verified WayForPay link
+   exists yet for material-only or call there (existing 399/4600 links are for
+   specific guides, 2200/23000 for guide+consultation - different products),
+   so those buttons route to DM instead of a wrong-product checkout. UA never
+   falls back to Stripe. */
+function tierAvailable(tier){return true}
 function payInfo(tier){
  if(!COUNTRY)return null;
  const l=LOCAL[COUNTRY]&&LOCAL[COUNTRY][tier];
  if(l)return {label:l.label,value:l.value,currency:l.currency,provider:l.provider,url:l.url,country:COUNTRY};
- if(COUNTRY==='UA'||COUNTRY==='KZ')return null;
  const e=EUR_PRICE[tier];if(!e)return null;
  return {label:e.label,value:e.value,currency:'EUR',provider:'stripe',url:PAY[tier]||PAY.razbor,country:COUNTRY||''};
 }
 function priceLabel(tier){
  if(!COUNTRY)return '…';
- if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA'||COUNTRY==='KZ')return '';if(COUNTRY==='BY')return '32 BYN';return '€10.00'}
+ if(tier==='addon'){if(COUNTRY==='RU')return '950 ₽';if(COUNTRY==='UA')return '400 ₴';if(COUNTRY==='KZ')return '4 600 ₸';if(COUNTRY==='BY')return '32 BYN';return '€10.00'}
  const info=payInfo(tier);if(!info)return '';
  return info.label;
 }
@@ -222,26 +230,38 @@ function refreshPrices(){
  document.querySelectorAll('[data-paynote]').forEach(e=>{e.textContent=payNote()});
  document.querySelectorAll('[data-tier]').forEach(e=>{e.style.display=tierAvailable(e.dataset.tier)?'':'none'});
  document.querySelectorAll('[data-unavailable-note]').forEach(e=>{e.style.display=(COUNTRY==='UA'||COUNTRY==='KZ')?'':'none'});
+ if(typeof maybeTrackPrice==='function')maybeTrackPrice();
 }
 const EUROZONE=['AT','BE','HR','CY','EE','FI','FR','DE','GR','IE','IT','LV','LT','LU','MT','NL','PT','SK','SI','ES'];
 const THERAPY={
- UA:{cur:'₴',packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5']]},
- KZ:{cur:'₸',packs:[['4 сессии','82 800 ₸','https://secure.wayforpay.com/button/bb25dc8e1af9f'],['8 сессий','147 200 ₸','https://secure.wayforpay.com/button/bc9b7f34998e3'],['12 сессий','193 200 ₸','https://secure.wayforpay.com/button/b22d8cd484dec']]},
- BY:{cur:'BYN',packs:[['4 сессии','580 BYN','https://buy.stripe.com/fZu4gBdD425r0p48cM3ZK1x'],['8 сессий','1 030 BYN','https://buy.stripe.com/28EcN7dD4aBXefU64E3ZK1y'],['12 сессий','1 350 BYN','https://buy.stripe.com/bJe4gBgPg7pLefUakU3ZK1z']]},
- EUR:{cur:'€',packs:[['4 сессии','€179.99','https://buy.stripe.com/7sYaEZgPgbG1fjYakU3ZK1o'],['8 сессий','€319.99','https://buy.stripe.com/bJefZjdD4cK5fjY8cM3ZK1q'],['12 сессий','€419.99','https://buy.stripe.com/6oUfZjcz08tPefU78I3ZK1s']]},
- USD:{cur:'$',packs:[['4 сессии','$180','https://buy.stripe.com/28EaEZbuWdO91t88cM3ZK1p'],['8 сессий','$320','https://buy.stripe.com/5kQeVffLc25rdbQ3Ww3ZK1r'],['12 сессий','$420','https://buy.stripe.com/cNi8wR7eGfWhdbQfFe3ZK1t']]}};
-function therapyHTML(){return `<div class="card"><p><b>Если одной сессии мало</b></p>
- <p>Разбор отвечает на вопрос по вашей ситуации. Если вы возвращаетесь в одну и ту же точку снова и снова, дальше нужна личная терапия со мной: сессия 60 минут, аудио-созвон без камеры, раз в неделю. Начать можно с одной сессии, пакеты - 4, 8 или 12 сессий.</p>
+ UA:{cur:'₴',single:['2 200 ₴',''],packs:[['4 сессии','7 900 ₴','https://secure.wayforpay.com/button/bc5d7f0fbee94','1 975 ₴ за сессию'],['8 сессий','13 990 ₴','https://secure.wayforpay.com/button/b9050646f046d','≈1 749 ₴ за сессию'],['12 сессий','18 400 ₴','https://secure.wayforpay.com/button/b1103aebdfaf5','≈1 533 ₴ за сессию']]},
+ KZ:{cur:'₸',single:['23 000 ₸',''],packs:[['4 сессии','82 800 ₸','https://secure.wayforpay.com/button/bb25dc8e1af9f','20 700 ₸ за сессию'],['8 сессий','147 200 ₸','https://secure.wayforpay.com/button/bc9b7f34998e3','18 400 ₸ за сессию'],['12 сессий','193 200 ₸','https://secure.wayforpay.com/button/b22d8cd484dec','16 100 ₸ за сессию']]},
+ BY:{cur:'BYN',single:['160 BYN','https://buy.stripe.com/9B65kFfLc39vc7M50A3ZK1w'],packs:[['4 сессии','580 BYN','https://buy.stripe.com/fZu4gBdD425r0p48cM3ZK1x','145 BYN за сессию'],['8 сессий','1 030 BYN','https://buy.stripe.com/28EcN7dD4aBXefU64E3ZK1y','≈129 BYN за сессию'],['12 сессий','1 350 BYN','https://buy.stripe.com/bJe4gBgPg7pLefUakU3ZK1z','≈113 BYN за сессию']]},
+ RU:{cur:'₽',single:['4 700 ₽','https://web.tribute.tg/p/IUs'],packs:[['4 сессии','16 900 ₽','','4 225 ₽ за сессию'],['8 сессий','29 900 ₽','','≈3 738 ₽ за сессию'],['12 сессий','39 400 ₽','','≈3 283 ₽ за сессию']]},
+ EUR:{cur:'€',single:['€49.99','https://buy.stripe.com/28EfZj42ufWhgo264E3ZK1m'],packs:[['4 сессии','€179.99','https://buy.stripe.com/7sYaEZgPgbG1fjYakU3ZK1o','≈€45 за сессию'],['8 сессий','€319.99','https://buy.stripe.com/bJefZjdD4cK5fjY8cM3ZK1q','≈€40 за сессию'],['12 сессий','€419.99','https://buy.stripe.com/6oUfZjcz08tPefU78I3ZK1s','≈€35 за сессию']]},
+ USD:{cur:'$',single:['$50',''],packs:[['4 сессии','$180','https://buy.stripe.com/28EaEZbuWdO91t88cM3ZK1p','$45 за сессию'],['8 сессий','$320','https://buy.stripe.com/5kQeVffLc25rdbQ3Ww3ZK1r','$40 за сессию'],['12 сессий','$420','https://buy.stripe.com/cNi8wR7eGfWhdbQfFe3ZK1t','$35 за сессию']]}};
+function therapyHTML(){return `<div class="card"><p><b>Если одной сессии мало - личная терапия со мной</b></p>
+ <p>Созвон выше - это разбор плюс одна встреча 60 минут по вашей ситуации. Терапия - другое: работа по шагам раз в неделю, сессия 60 минут, аудио без камеры. Консультация с материалом на сайте - отдельный формат, здесь я предлагаю именно терапию.</p>
+ <p>Если вы возвращаетесь в одну и ту же точку снова и снова, одного разбора мало. Начать можно с одной сессии, дальше пакеты - 4, 8 или 12 сессий. Если в течение 7 дней после первой сессии возьмёте пакет, её цена засчитается.</p>
  <button class="btn quiet" onclick="showTherapy(this)">Показать пакеты терапии</button>
  <div id="therapyPacks"></div></div>`}
 function showTherapy(btn){
  track('therapy_view',{country:COUNTRY||''});
  const box=document.getElementById('therapyPacks');if(!box)return;
- if(COUNTRY==='RU'){box.innerHTML='<p class="small">Оплата терапии в рублях - напишите мне в Telegram, пришлю ссылку и предложу время первой сессии.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_ru\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
  if(!COUNTRY){box.innerHTML='<p class="small">Не удалось определить страну - напишите мне в Telegram, пришлю цену и ссылку оплаты для вашей страны.</p><a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track(\'dm_click\',{context:\'therapy_unknown_country\'})">Написать Роману о терапии</a>';if(btn)btn.style.display='none';return}
  const t=THERAPY[COUNTRY]||(EUROZONE.includes(COUNTRY)?THERAPY.EUR:THERAPY.USD);
- box.innerHTML=t.packs.map(x=>`<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]} · ${x[1]}</a>`).join('')
-  +'<p class="small">После оплаты напишите мне в Telegram - согласуем время первой сессии. Перенос сессии не позже чем за 24 часа.</p>';
+ const dmBtn=(label,ctx)=>`<a class="btn" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'${ctx}'})">${label} - написать мне</a>`;
+ const single=t.single[1]
+  ?`<a class="btn" href="${t.single[1]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'1 сессия',country:'${COUNTRY||''}'})">Первая сессия терапии, 60 минут · ${t.single[0]}</a>`
+  :dmBtn('Первая сессия терапии, 60 минут · '+t.single[0],'therapy_single_dm');
+ box.innerHTML=single+t.packs.map((x,i)=>{
+   const main=i===1?' · основной':'';
+   return x[2]
+    ?`<a class="btn" href="${x[2]}" target="_blank" rel="noopener" onclick="track('therapy_checkout',{pack:'${x[0]}',country:'${COUNTRY||''}'})">Терапия, ${x[0]}${main} · ${x[1]}<br><span class="small">${x[3]}</span></a>`
+    :dmBtn('Терапия, '+x[0]+main+' · '+x[1]+' ('+x[3]+')','therapy_pack_dm');
+  }).join('')
+  +'<p class="small">После оплаты напишите мне в Telegram - согласуем время первой сессии. Пакеты 8 и 12 можно двумя платежами. Перенос сессии не позже чем за 24 часа.</p>'
+  +(COUNTRY==='RU'?'<p class="small">Пакеты в рублях пока оформляю лично в Telegram: напишите мне, пришлю ссылку на оплату. Одна сессия оплачивается сразу по кнопке выше.</p>':'');
  if(btn)btn.style.display='none';
 }
 function animatePrices(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('.price-num').forEach(el=>{const t=parseFloat(el.dataset.val||'0');if(!t)return;const t0=performance.now();const step=n=>{const k=Math.min(1,(n-t0)/650),e=1-Math.pow(1-k,3);el.textContent=(t*e).toFixed(2).replace('.',',');if(k<1)requestAnimationFrame(step);else el.textContent=t.toFixed(2).replace('.',',')};requestAnimationFrame(step)})}
@@ -253,12 +273,23 @@ const app=document.getElementById('app');
 function render(html){document.querySelectorAll('body>.stickybar').forEach(el=>el.remove());app.innerHTML=html;const sb=app.querySelector('.stickybar');if(sb)document.body.appendChild(sb);window.scrollTo(0,0);app.classList.remove('screen-in');void app.offsetWidth;app.classList.add('screen-in');refreshPrices();animatePrices()}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 const QS=new URLSearchParams(location.search);
-const SRC={source:QS.get('source')||'direct',campaign:QS.get('campaign')||'',content_id:QS.get('content_id')||'',entry:QS.get('entry')||''};
+const SRC={source:QS.get('source')||QS.get('utm_source')||'direct',campaign:QS.get('campaign')||QS.get('utm_campaign')||'',content_id:QS.get('content_id')||'',entry:QS.get('entry')||QS.get('pain')||'',
+ utm_source:QS.get('utm_source')||'',utm_medium:QS.get('utm_medium')||'',utm_campaign:QS.get('utm_campaign')||'',pain:QS.get('pain')||QS.get('entry')||''};
 function saveProgress(){try{localStorage.setItem('b4h_progress',JSON.stringify({schema_version:1,slug,idx,answers,midwayShown,freeTexts,updated_at:Date.now()}))}catch(e){}}
 function restoreProgress(){try{const d=JSON.parse(localStorage.getItem('b4h_progress')||'null');
  if(d&&d.slug&&DATA[d.slug]&&Array.isArray(d.answers)){slug=d.slug;idx=d.idx;answers=d.answers;midwayShown=!!d.midwayShown;freeTexts=d.freeTexts||{};return true}}catch(e){}return false}
 function resetDiagnostic(){try{localStorage.removeItem('b4h_progress')}catch(e){}slug=null;idx=-1;answers=[];midwayShown=false;freeTexts={};}
-function start(){track('app_open',SRC);
+function checkPaidReturn(){
+ const paid=QS.get('paid');if(!paid)return;
+ let value=parseFloat(QS.get('value')||''),currency=QS.get('currency')||'';
+ if(!(value>0)&&payInfo(paid)){value=payInfo(paid).value;currency=payInfo(paid).currency}
+ const key='b4h_purchase_'+paid+'_'+(value||'')+'_'+currency;
+ try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
+ const params={product:paid};if(value>0){params.value=value;params.currency=currency}
+ track('purchase',params);track('purchase_return',params);
+ try{fbq('track','Purchase',value>0?{value,currency}:{})}catch(e){}
+}
+function start(){track('app_open',SRC);checkPaidReturn();
  try{const done=JSON.parse(localStorage.getItem('b4h_done')||'null');
  if(done&&done.slug&&DATA[done.slug]){slug=done.slug;answers=done.answers||[];freeTexts=done.freeTexts||{};
   render(`<h1>Ваш результат диагностики</h1><p>Можно вернуться к предложению или пройти диагностику заново.</p>
@@ -276,7 +307,7 @@ function start(){track('app_open',SRC);
 <p class="small">Роман Вельд · back4heart. Бесплатно и без обязательств.</p>`)}
 let showAll=false;
 function situations(){track('diagnostic_start');
- const pop=['deti','molchit','zabyt','kachali','ryadom'];
+ const pop=['razvod','deti','molchit','zabyt','kachali','ryadom'];
  const entries=Object.entries(DATA).filter(([k])=>showAll||pop.includes(k));
  render('<img class="face sm" src="'+PHOTO+'" alt="Роман Вельд"><h1>Что у вас сейчас?</h1>'+entries.map(([k,v])=>`<button class="btn" onclick="pick('${k}')"><span class="ico">${ICONS[k]||'💬'}</span>${esc(v.btn)}</button>`).join('')+(showAll?'':'<button class="btn" onclick="showAll=true;situations()">Другая ситуация</button>'))}
 function pick(k){slug=k;track('situation_pick',Object.assign({situation:k},SRC));idx=-1;answers=[];midwayShown=false;saveProgress();question()}
@@ -306,7 +337,7 @@ function answerNow(i){track('question_answer',{question:idx+1,answer:i});
  // Свободный ответ на вопросе безопасности - это не подтверждение угрозы.
  // Сохраняем описание и продолжаем; варианты с прямым указанием риска останавливают обычную воронку.
  if(idx==-1&&i===4){answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx,answer_type:'free_text'});question();return}
- if(idx==-1&&(i===2||i===3)){resetDiagnostic();render(`<h1>Стоп. Сначала безопасность</h1>
+ if(idx==-1&&(i===2||i===3)){track('safety_stop',{answer:i});resetDiagnostic();render(`<h1>Стоп. Сначала безопасность</h1>
  <p>Если есть угрозы, преследование, насилие или страх рядом с ним, это важнее любых планов про отношения. Если есть прямая угроза, звоните в местные экстренные службы. Расскажите человеку, которому доверяете.</p>
  <p>PDF-разбор проблему безопасности не решит. Мы не будем предлагать обычный разбор, пока вопрос безопасности не прояснён.</p><button class="btn" onclick="start()">В начало</button>`);return}
  answers[idx+1]=i;idx++;saveProgress();track('answer_saved',{question:idx});
@@ -379,30 +410,46 @@ function goalStep(goal){
 
 let offerSeen=false,priceSeen=false;
 function trackOfferOnce(){if(offerSeen)return;offerSeen=true;track('offer_view')}
-function trackPriceOnce(){if(priceSeen)return;priceSeen=true;track('price_view')}
+function maybeTrackPrice(force){if(priceSeen)return;const label=priceLabel('razbor');if(!/\d/.test(label))return;
+ const pr=document.getElementById('offerPrice');
+ if(pr){const q=pr.getBoundingClientRect();if(!(q.top<innerHeight&&q.bottom>0))return}else if(!force)return;
+ priceSeen=true;const info=payInfo('razbor');track('price_view',info?{value:info.value,currency:info.currency}:{})}
+function trackPriceOnce(force){maybeTrackPrice(force)}
 function dmLineHTML(){return `<p class="small" style="text-align:center">Вопрос по оплате или доступу? <a href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'payment_help'})" style="color:#e8c87a">Напишите мне в Telegram</a> - помогу с оплатой и доступом.</p>`}
 function afterPayHTML(){return `<p class="small"><b>Что будет после оплаты:</b> вы вернётесь в Telegram-бот, где придёт анкета для разбора или материал. Если бот не открылся или анкета не пришла, напишите мне в Telegram и пришлите подтверждение оплаты - отправлю вручную.</p>`}
-function offerBlockHTML(d){return `<div class="card main-tier offer-first" id="offerBlock">
- <p><b>Личный разбор вашей ситуации</b></p>
- <p>Анкета после оплаты - письменно или голосовым. Я лично изучу вашу историю: хронологию, его слова против действий. Пришлю аудио своим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён. Готово в течение 24 часов после ваших ответов.</p>
+function offerBlockHTML(d){
+ const last=d.questions.length-1;
+ const goal=(d.questions[last][1][answers[last+1]]||freeTexts[last]||'').trim();
+ return `<div class="card main-tier offer-first" id="offerBlock">
+ <div class="who-row"><img src="${PHOTO}" alt="Роман Вельд"><p><b>Роман Вельд, коуч по отношениям, разбор делаю сам</b></p></div>
+ <p>Ваш вопрос: ${esc(d.q)}.${goal?' Вы хотите: '+esc(goal.charAt(0).toLowerCase()+goal.slice(1))+'.':''}</p>
+ <ul class="offer-points">
+ <li>После оплаты придёт анкета - отвечаете письменно или голосовым, как удобно.</li>
+ <li>Я сам изучу вашу историю: хронологию, его слова против действий.</li>
+ <li>Пришлю аудио моим голосом 7-12 минут и PDF: план на 7 дней и готовые сообщения. Материал ${esc(d.mini)} уже включён.</li>
+ <li>Срок честно: готово в течение 24 часов после ваших ответов. От оплаты это 24 часа плюс время, пока вы отвечаете на анкету. Быстрее не обещаю.</li>
+ </ul>
  <p class="tier-price" id="offerPrice"><span data-price="razbor">…</span></p>
  <button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button>
  <p class="small" data-paynote>Определяем вашу страну для цены…</p>
- <button class="btn" onclick="track('sample_view');openSample()">👁 Посмотреть образец PDF-разбора</button>
+ <button class="btn quiet" onclick="result4()">Только материал - <span data-price="mini">…</span></button>
+ <button class="btn quiet" onclick="saveToBot()">Сохранить результат и вернуться позже в боте</button>
+ <p class="small" style="text-align:center;margin:2px 0">Бот получит код вашей ситуации и ответов. Текст своими словами в бот не передаётся.</p>
+</div>
+ <button class="btn" onclick="openSample()">👁 Посмотреть образец PDF-разбора</button>
  ${afterPayHTML()}
  <p class="small">Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени. Данные карты мне не передаются.</p>
  <button class="btn quiet" onclick="result4()">Все форматы: материал, разбор, созвон</button>
- ${dmLineHTML()}
-</div>`}
+ ${dmLineHTML()}`}
 function reviewsHTML(compact){return `<p style="margin:10px 0 2px"><b>Отзывы моих клиенток</b> <span class="small">анонимно, листайте вбок</span></p><div class="revs${compact?' compact':''}">${[1,2,3,4,5,6,7].map(i=>`<img src="img/rev${i}.jpg" alt="Отзыв клиентки" loading="lazy">`).join('')}</div>`}
 function watchOffer(){const el=document.getElementById('offerBlock');const pr=document.getElementById('offerPrice');if(!el)return;
  const check=()=>{const r=el.getBoundingClientRect();const offerVisible=r.top<innerHeight&&r.bottom>0;if(offerVisible)trackOfferOnce();
   const sb=document.querySelector('body>.stickybar');if(sb)sb.classList.toggle('hide',offerVisible);
-  if(pr){const q=pr.getBoundingClientRect();if(q.top<innerHeight&&q.bottom>0)trackPriceOnce()}};
+  if(pr){const q=pr.getBoundingClientRect();if(q.top<innerHeight&&q.bottom>0)maybeTrackPrice()}};
  check();requestAnimationFrame(check);setTimeout(check,350);
- if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(e.target===el)trackOfferOnce();if(e.target===pr)trackPriceOnce()}})},{threshold:[0,0.1,0.5]});
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){if(e.target===el)trackOfferOnce();if(e.target===pr)maybeTrackPrice()}})},{threshold:[0,0.1,0.5]});
   io.observe(el);if(pr)io.observe(pr);addEventListener('scroll',check,{passive:true})}}
-function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('result_view');
+function result(){const d=DATA[slug];track('result_view');
   const v=variantText(d);
   const selected=v.mine.slice(0,5);
   render(`<div class="result-top" style="text-align:center"><span class="badge">Предварительная диагностика завершена</span>
@@ -424,13 +471,11 @@ function result(){const d=DATA[slug];offerSeen=false;priceSeen=false;track('resu
    <p>${esc(v.missing)}</p>
    <p class="small">Диагностика основана только на ответах, которые вы дали сейчас. Она не устанавливает, что партнёр чувствует, не подтверждает измену и не предсказывает, вернётся ли человек. Полноценная работа с хронологией и перепиской - это личный разбор после анкеты.</p>
   </div>
-  <button class="btn quiet" onclick="saveToBot()">Продолжить в Telegram-боте</button>
-  <p class="small" style="text-align:center">Бот получит код вашей ситуации и ответов, чтобы вы могли вернуться к предложению. Текст, который вы писали своими словами, в бот не передаётся.</p>
   <button class="btn quiet" onclick="back()">← Назад к вопросам</button>
   <div class="stickybar"><button class="btn main" onclick="pay('razbor')">Хочу личный разбор - <span data-price="razbor">…</span></button></div>`);watchOffer()}
 function result2(){result4()}
 function result3(){result4()}
-function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];trackOfferOnce();trackPriceOnce();
+function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.stringify({slug,answers,freeTexts}))}catch(e){}const d=DATA[slug];trackOfferOnce();trackPriceOnce(true);
  render(`<img class="face sm" src="${PHOTO}" alt="Роман Вельд">
  <h1 style="font-size:22px;text-align:center">Выберите формат</h1>
  <div class="tiers">
@@ -442,12 +487,12 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
   <div class="tier" data-tier="call"><p class="tier-price"><span data-price="call">…</span></p><p><b>Разбор + созвон 60 минут</b></p><p class="small">Всё из личного разбора плюс встреча со мной, камера не обязательна. Время согласуем после анкеты.</p><button class="btn" onclick="pay('call')">Хочу разбор с созвоном · <span data-price="call">…</span></button></div>
  </div>
  ${reviewsHTML(true)}
- <div class="card" data-unavailable-note style="display:none"><p class="small">Материал отдельно и разбор с созвоном в вашей валюте пока оформляются через меня лично: напишите мне в Telegram, пришлю ссылку на оплату в вашей валюте. Личный разбор выше оплачивается сразу.</p><a class="btn quiet" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'tier_unavailable'})">Написать Роману</a></div>
+ <div class="card" data-unavailable-note style="display:none"><p class="small">Цены выше - в вашей валюте. Материал отдельно и созвон пока оформляю лично: нажмите кнопку формата или напишите мне в Telegram, пришлю ссылку на оплату в вашей валюте. Личный разбор оплачивается сразу.</p><a class="btn quiet" href="https://t.me/back4heart" target="_blank" rel="noopener" onclick="track('dm_click',{context:'tier_unavailable'})">Написать Роману</a></div>
  <p class="small" data-paynote>Определяем вашу страну для цены…</p>
  ${afterPayHTML()}
  <p class="small">Платёж разовый, подписки нет. Возврат в течение 7 дней без лишних вопросов. Анкету обрабатываю я лично, можно без настоящего имени, данные карты мне не передаются.</p>
  ${dmLineHTML()}
- <button class="btn" onclick="track('sample_view');openSample()">👁 Посмотреть образец PDF-разбора</button>
+ <button class="btn" onclick="openSample()">👁 Посмотреть образец PDF-разбора</button>
  <details><summary>Кто проводит разбор и как проходит работа</summary>
  <p>Роман Вельд, коуч по отношениям. Разбор делаю лично я: изучаю вашу анкету и хронологию, отделяю факты от предположений, сопоставляю слова и поступки, даю варианты действий с рисками, план на 7 дней и готовые формулировки. Аудио моим голосом 7-12 минут и PDF в течение 24 часов после ваших ответов.</p>
  <p>Я не врач и не психотерапевт, диагнозы не ставлю и не обещаю, что он вернётся, напишет или изменится. Если есть угрозы или насилие, это вопрос безопасности и местных служб помощи, а не разбора.</p></details>
@@ -458,11 +503,10 @@ function result4(){addonRazbor=false;try{localStorage.setItem('b4h_done',JSON.st
  <p><b>Когда будет готово?</b> Материал - в течение 24 часов после оплаты. Личный разбор - в течение 24 часов после ваших ответов на анкету.</p>
  <p><b>Если передумаю?</b> Возврат в течение 7 дней без лишних вопросов.</p></details>
  ${therapyHTML()}
- <button class="btn quiet" onclick="saveToBot()">Продолжить в Telegram-боте</button>
  <button class="btn quiet" onclick="result()">← Назад к результату</button>`)}
 function pay(tier){
  const info=payInfo(tier);
- if(!info){track('checkout_blocked',{tier,country:COUNTRY||''});location.href='https://t.me/back4heart';return}
+ if(!info||!info.url){track('checkout_blocked',{tier,country:COUNTRY||''});track('dm_click',{context:'tier_dm_fallback',tier});location.href='https://t.me/back4heart';return}
  const product=tier==='call'?'razbor_call':(tier==='mini'?'mini':'razbor');
  track('checkout_start',{product,tier,value:info.value,currency:info.currency,country:info.country,payment_system:info.provider});
  try{fbq('track','InitiateCheckout',{content_name:product,value:info.value,currency:info.currency})}catch(e){}
@@ -478,6 +522,9 @@ function payMini(){pay(addonRazbor?'razbor':'mini')}
 function openSample(){track('sample_view');let m=document.getElementById('sampleModal');if(!m){m=document.createElement('div');m.id='sampleModal';m.className='modal';m.innerHTML='<div class="modal-box"><button class="modal-x" onclick="closeSample()" aria-label="Закрыть">✕</button><h2>Образец разбора</h2><p class="small">Учебный обезличенный пример: структура, объём и тон. Не реальный клиентский кейс.</p><iframe src="primer.html" title="Образец разбора"></iframe><button class="btn main" onclick="closeSample()">Закрыть и вернуться</button></div>';document.body.appendChild(m)}m.style.display='flex';document.body.style.overflow='hidden'}
 function closeSample(){const m=document.getElementById('sampleModal');if(m)m.style.display='none';document.body.style.overflow=''}
 function copyText(t,btn){try{navigator.clipboard.writeText(t);if(btn)btn.textContent='Скопировано ✓'}catch(e){}}
-function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}location.href='https://t.me/kurs20262_bot?start=res_'+refCode()}
+function saveToBot(){track('save_to_bot');try{fbq('track','Lead')}catch(e){}
+ const clean=v=>String(v||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+ const payload='res_'+refCode()+'__s-'+clean(SRC.source)+'_c-'+clean(SRC.campaign)+'_e-'+clean(SRC.entry||slug);
+ location.href='https://t.me/kurs20262_bot?start='+payload}
 start();
 </script></body></html>
